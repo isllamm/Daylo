@@ -3,6 +3,7 @@ package app.daylo.feature.today
 import app.daylo.core.common.Money
 import app.daylo.feature.bills.api.BillDue
 import app.daylo.feature.medicine.api.MedicineDay
+import app.daylo.feature.reading.api.BookNow
 import app.daylo.feature.water.api.WaterDay
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -19,6 +20,10 @@ data class TodayState(
     val billsDue: List<BillDue> = emptyList(),
     /** Bills whose Mark paid tap is being saved. */
     val payingBills: Set<Long> = emptySet(),
+    /** The book you are reading; null when none. */
+    val readingNow: BookNow? = null,
+    /** "+10 pages" is being saved. */
+    val readingBusy: Boolean = false,
 ) {
     companion object {
         /** Today lists bills due this many days ahead (and any overdue). */
@@ -55,6 +60,8 @@ sealed interface TodayIntent {
     data object OpenExpenses : TodayIntent
     data object OpenBills : TodayIntent
     data class PayBill(val billId: Long) : TodayIntent
+    data object OpenReading : TodayIntent
+    data class ReadPages(val bookId: Long) : TodayIntent
 }
 
 sealed interface TodayEffect {
@@ -67,4 +74,5 @@ sealed interface TodayEffect {
     data object OpenExpenses : TodayEffect
     data object OpenBills : TodayEffect
     data object BillPaid : TodayEffect
+    data object OpenReading : TodayEffect
 }

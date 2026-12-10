@@ -15,12 +15,16 @@ import app.daylo.core.common.DefaultAppDispatchers
 import app.daylo.core.database.AppDatabase
 import app.daylo.core.database.DATABASE_VERSION
 import app.daylo.core.database.bill.BillEntity
+import app.daylo.core.database.book.BookEntity
 import app.daylo.core.database.buildDayloDatabase
 import app.daylo.core.database.category.CategoryEntity
 import app.daylo.core.database.expense.ExpenseEntity
 import app.daylo.core.database.medicine.DoseLogEntity
 import app.daylo.core.database.medicine.MedicineEntity
 import app.daylo.core.database.medicine.MedicineScheduleEntity
+import app.daylo.core.database.note.NoteEntity
+import app.daylo.core.database.note.NoteTagEntity
+import app.daylo.core.database.note.TagEntity
 import app.daylo.core.database.reminder.ReminderSnoozeEntity
 import app.daylo.core.database.savings.SavingsEntryEntity
 import app.daylo.core.database.savings.SavingsGoalEntity
@@ -74,6 +78,7 @@ class RoomBackupServiceTest {
         suspend fun tables() = listOf(
             dao.categories(), dao.medicines(), dao.medicineSchedules(), dao.doseLogs(), dao.waterEntries(),
             dao.bills(), dao.expenses(), dao.savingsGoals(), dao.savingsEntries(),
+            dao.books(), dao.notes(), dao.tags(), dao.noteTags(),
         )
 
         suspend fun settingsMap(): Map<String, Any> = settings.data.first().asMap().mapKeys { it.key.name }
@@ -96,7 +101,11 @@ class RoomBackupServiceTest {
         val restored = iphone.backup.restore(file, PASSPHRASE)
 
         assertEquals(android.tables(), iphone.tables())
-        assertEquals(android.tables().sumOf { it.size }, restored.itemCount)
+        // Tags and their links are not counted as items.
+        assertEquals(android.tables().dropLast(2).sumOf { it.size }, restored.itemCount)
+        // The search index is rebuilt with the notes: one word finds the saved link again.
+        assertEquals(listOf(1L), iphone.database.noteDao().observe("kotlin*", null).first().map { it.id })
+        assertEquals(listOf(2L), iphone.database.noteDao().observe("سياره*", "home").first().map { it.id })
         assertEquals(clock.instant, restored.createdAt)
 
         val expectedSettings = android.settingsMap().filterKeys { !it.startsWith("device_") } + ("device_only_thing" to "iphone")
@@ -261,6 +270,28 @@ class RoomBackupServiceTest {
                 SavingsEntryEntity(id = 2, goalId = 1, amountPiasters = -10_000, at = 10, note = ""),
             ),
         )
+        dao.insertBooks(
+            listOf(
+                BookEntity(
+                    id = 1, title = "Meditations", author = "Marcus Aurelius", status = "reading", totalPages = 254, currentPage = 112,
+                    rating = null, startedOn = 20_400, finishedOn = null, createdAt = 11, updatedAt = 12,
+                ),
+            ),
+        )
+        dao.insertNotes(
+            listOf(
+                NoteEntity(
+                    id = 1, kind = "link", title = "Navigation 3", body = "", url = "https://kotlinlang.org/docs/nav3", pinned = true,
+                    createdAt = 13, updatedAt = 14, searchText = "navigation 3 kotlinlang org docs nav3 kmp",
+                ),
+                NoteEntity(
+                    id = 2, kind = "note", title = "صيانة السيارة", body = "فحص الفرامل", url = "", pinned = false,
+                    createdAt = 15, updatedAt = 16, searchText = "صيانه السياره سياره فحص الفرامل فرامل home",
+                ),
+            ),
+        )
+        dao.insertTags(listOf(TagEntity(id = 1, name = "kmp"), TagEntity(id = 2, name = "home")))
+        dao.insertNoteTags(listOf(NoteTagEntity(noteId = 1, tagId = 1, position = 0), NoteTagEntity(noteId = 2, tagId = 2, position = 0)))
         settings.edit {
             it[stringPreferencesKey("language")] = "Arabic"
             it[intPreferencesKey("water_goal_ml")] = 3_000

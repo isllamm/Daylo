@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reading_now">Reading now</string>
+    <string name="reading_want">Want to read</string>
+    <string name="reading_finished">Finished</string>
+    <string name="reading_add">Add book</string>
+    <string name="reading_empty_title">No books yet</string>
+    <string name="reading_empty_body">Add the book you are reading now, or one you want to read next.</string>
+    <string name="reading_page_of">Page %1$s of %2$s</string>
+    <string name="reading_page">Page %1$s</string>
+    <string name="reading_more_pages">+%1$s pages</string>
+    <string name="reading_more_pages_label">Add %1$s pages to %2$s</string>
+    <string name="reading_mark_finished">Finished</string>
+    <string name="reading_mark_finished_label">Mark %1$s finished</string>
+    <string name="reading_finished_toast">Finished %1$s. Well done!</string>
+    <string name="reading_open">Open %1$s</string>
+    <string name="reading_no_author">No author</string>
+    <plurals name="reading_finished_this_year">
+        <item quantity="one">Finished this year: %1$s book</item>
+        <item quantity="other">Finished this year: %1$s books</item>
+    </plurals>
+    <string name="reading_stars">%1$s of 5 stars</string>
+    <string name="book_add_title">Add book</string>
+    <string name="book_edit_title">Edit book</string>
+    <string name="book_title">Title</string>
+    <string name="book_title_hint">For example: Atomic Habits</string>
+    <string name="book_author">Author (optional)</string>
+    <string name="book_status">Status</string>
+    <string name="book_status_want">Want to read</string>
+    <string name="book_status_reading">Reading</string>
+    <string name="book_status_finished">Finished</string>
+    <string name="book_pages">Pages</string>
+    <string name="book_total_pages">Number of pages (optional)</string>
+    <string name="book_current_page">Page you are on</string>
+    <string name="book_rating">Your rating</string>
+    <string name="book_rate">Give %1$s stars</string>
+    <string name="book_save">Save</string>
+    <string name="book_delete">Delete book</string>
+    <string name="book_delete_confirm">Delete this book?</string>
+    <string name="book_delete_yes">Delete</string>
+    <string name="book_cancel">Cancel</string>
+    <string name="book_saved">Book saved</string>
+    <string name="book_deleted">Book deleted</string>
+    <string name="book_error_title">Write the book’s title.</string>
+    <string name="book_error_page">The page is after the last page.</string>
+</resources>

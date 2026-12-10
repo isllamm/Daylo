@@ -59,4 +59,9 @@
         <item quantity="many">%1$s فاتورة أخرى</item>
         <item quantity="other">%1$s فاتورة أخرى</item>
     </plurals>
+    <string name="today_reading">أقرأ الآن</string>
+    <string name="today_reading_page_of">صفحة %1$s من %2$s</string>
+    <string name="today_reading_page">صفحة %1$s</string>
+    <string name="today_reading_more">+%1$s صفحات</string>
+    <string name="today_reading_more_label">إضافة %1$s صفحات إلى %2$s</string>
 </resources>

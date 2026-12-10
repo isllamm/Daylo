@@ -29,9 +29,10 @@ class ArchitectureTest {
             "TodayViewModel", "SettingsViewModel", "BackupViewModel", "MedicineViewModel", "WaterViewModel",
             "ExpensesViewModel", "ExpenseEditViewModel", "BillsViewModel", "BillEditViewModel",
             "SavingsViewModel", "SavingsGoalViewModel", "SavingsGoalEditViewModel",
+            "ReadingViewModel", "BookEditViewModel", "NotesViewModel", "NoteEditViewModel", "ShareViewModel",
         )
         kotlin.test.assertTrue(names.containsAll(expected), "ViewModels found: $names")
-        listOf("medicine", "water", "expenses", "bills").forEach { feature ->
+        listOf("medicine", "water", "expenses", "bills", "reading").forEach { feature ->
             kotlin.test.assertTrue(appFiles.any { "/feature/$feature/api/" in it.path }, "Api files of $feature not found")
         }
         kotlin.test.assertTrue(appFiles.any { "/core/backup/" in it.path }, "Backup files not found")

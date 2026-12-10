@@ -1,11 +1,15 @@
 package app.daylo.core.backup
 
 import app.daylo.core.database.bill.BillEntity
+import app.daylo.core.database.book.BookEntity
 import app.daylo.core.database.category.CategoryEntity
 import app.daylo.core.database.expense.ExpenseEntity
 import app.daylo.core.database.medicine.DoseLogEntity
 import app.daylo.core.database.medicine.MedicineEntity
 import app.daylo.core.database.medicine.MedicineScheduleEntity
+import app.daylo.core.database.note.NoteEntity
+import app.daylo.core.database.note.NoteTagEntity
+import app.daylo.core.database.note.TagEntity
 import app.daylo.core.database.savings.SavingsEntryEntity
 import app.daylo.core.database.savings.SavingsGoalEntity
 import app.daylo.core.database.water.WaterEntryEntity
@@ -30,12 +34,16 @@ internal data class BackupSnapshot(
     val expenses: List<ExpenseEntity> = emptyList(),
     val savingsGoals: List<SavingsGoalEntity> = emptyList(),
     val savingsEntries: List<SavingsEntryEntity> = emptyList(),
+    val books: List<BookEntity> = emptyList(),
+    val notes: List<NoteEntity> = emptyList(),
+    val tags: List<TagEntity> = emptyList(),
+    val noteTags: List<NoteTagEntity> = emptyList(),
     val settings: List<StoredSetting> = emptyList(),
 ) {
     /** How many things the file holds, shown after a restore. Settings are not counted. */
     val itemCount: Int
         get() = categories.size + medicines.size + medicineSchedules.size + doseLogs.size + waterEntries.size +
-            bills.size + expenses.size + savingsGoals.size + savingsEntries.size
+            bills.size + expenses.size + savingsGoals.size + savingsEntries.size + books.size + notes.size
 
     companion object {
         val json = Json {

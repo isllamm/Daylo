@@ -9,20 +9,27 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import app.daylo.core.database.backup.BackupDao
 import app.daylo.core.database.bill.BillDao
 import app.daylo.core.database.bill.BillEntity
+import app.daylo.core.database.book.BookDao
+import app.daylo.core.database.book.BookEntity
 import app.daylo.core.database.category.CategoryDao
+import app.daylo.core.database.category.CategoryEntity
 import app.daylo.core.database.expense.ExpenseDao
 import app.daylo.core.database.expense.ExpenseEntity
-import app.daylo.core.database.savings.SavingsDao
-import app.daylo.core.database.savings.SavingsEntryEntity
-import app.daylo.core.database.savings.SavingsGoalEntity
-import app.daylo.core.database.category.CategoryEntity
 import app.daylo.core.database.medicine.DoseLogDao
 import app.daylo.core.database.medicine.DoseLogEntity
 import app.daylo.core.database.medicine.MedicineDao
 import app.daylo.core.database.medicine.MedicineEntity
 import app.daylo.core.database.medicine.MedicineScheduleEntity
+import app.daylo.core.database.note.NoteDao
+import app.daylo.core.database.note.NoteEntity
+import app.daylo.core.database.note.NoteFtsEntity
+import app.daylo.core.database.note.NoteTagEntity
+import app.daylo.core.database.note.TagEntity
 import app.daylo.core.database.reminder.ReminderSnoozeDao
 import app.daylo.core.database.reminder.ReminderSnoozeEntity
+import app.daylo.core.database.savings.SavingsDao
+import app.daylo.core.database.savings.SavingsEntryEntity
+import app.daylo.core.database.savings.SavingsGoalEntity
 import app.daylo.core.database.water.WaterDao
 import app.daylo.core.database.water.WaterEntryEntity
 import kotlin.coroutines.CoroutineContext
@@ -45,6 +52,11 @@ import kotlin.coroutines.CoroutineContext
         BillEntity::class,
         SavingsGoalEntity::class,
         SavingsEntryEntity::class,
+        BookEntity::class,
+        NoteEntity::class,
+        NoteFtsEntity::class,
+        TagEntity::class,
+        NoteTagEntity::class,
     ],
     version = DATABASE_VERSION,
     exportSchema = true,
@@ -53,6 +65,8 @@ import kotlin.coroutines.CoroutineContext
         AutoMigration(from = 1, to = 2),
         // Version 3 (phase 3) only adds tables: expenses, bills and savings.
         AutoMigration(from = 2, to = 3),
+        // Version 4 (phase 4) only adds tables: books, notes with their search index, and tags.
+        AutoMigration(from = 3, to = 4),
     ],
 )
 @ConstructedBy(AppDatabaseConstructor::class)
@@ -65,6 +79,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun expenseDao(): ExpenseDao
     abstract fun billDao(): BillDao
     abstract fun savingsDao(): SavingsDao
+    abstract fun bookDao(): BookDao
+    abstract fun noteDao(): NoteDao
     abstract fun backupDao(): BackupDao
 }
 
@@ -77,7 +93,7 @@ expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {
 const val DATABASE_NAME = "daylo.db"
 
 /** Raise it with every schema change. Backup files remember it, so a newer backup is never loaded into older tables. */
-const val DATABASE_VERSION = 3
+const val DATABASE_VERSION = 4
 
 /** Same driver and threads on every platform: the bundled SQLite, queries off the main thread. */
 fun RoomDatabase.Builder<AppDatabase>.buildDayloDatabase(queryContext: CoroutineContext): AppDatabase =

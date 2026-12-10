@@ -9,6 +9,7 @@ import app.daylo.core.ui.MviViewModel
 import app.daylo.feature.bills.api.BillsToday
 import app.daylo.feature.expenses.api.ExpensesToday
 import app.daylo.feature.medicine.api.MedicineToday
+import app.daylo.feature.reading.api.ReadingToday
 import app.daylo.feature.water.api.WaterToday
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
@@ -19,6 +20,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.plus
@@ -33,6 +36,7 @@ class TodayViewModel(
     private val water: WaterToday,
     private val expenses: ExpensesToday,
     private val bills: BillsToday,
+    private val reading: ReadingToday,
     private val notifications: NotificationAccess,
 ) : MviViewModel<TodayState, TodayIntent, TodayEffect>(TodayState()) {
 
@@ -40,6 +44,9 @@ class TodayViewModel(
 
     init {
         observeDay()
+        reading.observeReadingNow()
+            .onEach { book -> reduce { copy(readingNow = book) } }
+            .launchIn(viewModelScope)
         onIntent(TodayIntent.Refresh)
     }
 
@@ -97,6 +104,16 @@ class TodayViewModel(
                     reduce { copy(payingBills = payingBills - intent.billId) }
                 }
                 send(TodayEffect.BillPaid)
+            }
+            TodayIntent.OpenReading -> send(TodayEffect.OpenReading)
+            is TodayIntent.ReadPages -> {
+                if (state.value.readingBusy) return
+                reduce { copy(readingBusy = true) }
+                try {
+                    reading.addPages(intent.bookId)
+                } finally {
+                    reduce { copy(readingBusy = false) }
+                }
             }
         }
     }

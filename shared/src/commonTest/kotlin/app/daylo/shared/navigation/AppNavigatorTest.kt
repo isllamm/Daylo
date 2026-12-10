@@ -1,5 +1,6 @@
 package app.daylo.shared.navigation
 
+import androidx.compose.runtime.saveable.SaverScope
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -81,6 +82,7 @@ class AppNavigatorTest {
             AppKey.MedicineDetail(12), AppKey.MedicineEdit(null), AppKey.MedicineEdit(7), AppKey.WaterSettings, AppKey.Gallery,
             AppKey.ExpenseEdit(null), AppKey.ExpenseEdit(3), AppKey.BillEdit(null), AppKey.BillEdit(4),
             AppKey.SavingsGoal(5), AppKey.SavingsGoalEdit(null), AppKey.SavingsGoalEdit(5), AppKey.Backup,
+            AppKey.BookEdit(null), AppKey.BookEdit(3), AppKey.NoteEdit(null), AppKey.NoteEdit(null, startAsLink = true), AppKey.NoteEdit(8),
         )
         keys.forEach { assertEquals(it, AppKey.fromId(it.id)) }
         assertEquals(null, AppKey.fromId("medicine/abc"))
@@ -100,10 +102,22 @@ class AppNavigatorTest {
     }
 
     @Test
-    fun segmentsSurviveTheSaver() {
-        val navigator = AppNavigator(initialHealthSegment = HealthSegment.Water, initialMoneySegment = MoneySegment.Savings)
-        assertEquals(HealthSegment.Water, navigator.healthSegment)
-        assertEquals(MoneySegment.Savings, navigator.moneySegment)
+    fun segmentsAndStacksSurviveTheSaver() {
+        val navigator = AppNavigator(
+            initialHealthSegment = HealthSegment.Water,
+            initialMoneySegment = MoneySegment.Savings,
+            initialLibrarySegment = LibrarySegment.Notes,
+        )
+        navigator.openInTab(Tab.Library, AppKey.NoteEdit(null, startAsLink = true))
+
+        val saved = with(AppNavigator.Saver) { SaverScope { true }.save(navigator) }
+        val restored = AppNavigator.Saver.restore(saved!!)!!
+
+        assertEquals(Tab.Library, restored.currentTab)
+        assertEquals(listOf(AppKey.LibraryRoot, AppKey.NoteEdit(null, startAsLink = true)), restored.stackOf(Tab.Library))
+        assertEquals(HealthSegment.Water, restored.healthSegment)
+        assertEquals(MoneySegment.Savings, restored.moneySegment)
+        assertEquals(LibrarySegment.Notes, restored.librarySegment)
     }
 
     @Test

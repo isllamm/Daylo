@@ -47,4 +47,9 @@
         <item quantity="one">%1$s more bill</item>
         <item quantity="other">%1$s more bills</item>
     </plurals>
+    <string name="today_reading">Reading now</string>
+    <string name="today_reading_page_of">Page %1$s of %2$s</string>
+    <string name="today_reading_page">Page %1$s</string>
+    <string name="today_reading_more">+%1$s pages</string>
+    <string name="today_reading_more_label">Add %1$s pages to %2$s</string>
 </resources>

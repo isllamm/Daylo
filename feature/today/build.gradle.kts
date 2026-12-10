@@ -10,6 +10,7 @@ kotlin {
             implementation(projects.feature.water.api)
             implementation(projects.feature.expenses.api)
             implementation(projects.feature.bills.api)
+            implementation(projects.feature.reading.api)
             implementation(projects.core.reminders)
         }
     }

@@ -51,6 +51,16 @@ sealed interface AppKey {
         override val id get() = "$SAVINGS_GOAL_EDIT${goalId ?: NEW}"
     }
 
+    /** [bookId] null adds a new book. */
+    data class BookEdit(val bookId: Long?) : AppKey {
+        override val id get() = "$BOOK_EDIT${bookId ?: NEW}"
+    }
+
+    /** [noteId] null writes a new note; [startAsLink] starts it as a link. */
+    data class NoteEdit(val noteId: Long?, val startAsLink: Boolean = false) : AppKey {
+        override val id get() = NOTE_EDIT + (noteId?.toString() ?: if (startAsLink) NEW_LINK else NEW)
+    }
+
     companion object {
         private const val MEDICINE = "medicine/"
         private const val MEDICINE_EDIT = "medicine-edit/"
@@ -58,7 +68,10 @@ sealed interface AppKey {
         private const val BILL_EDIT = "bill-edit/"
         private const val SAVINGS_GOAL = "savings-goal/"
         private const val SAVINGS_GOAL_EDIT = "savings-goal-edit/"
+        private const val BOOK_EDIT = "book-edit/"
+        private const val NOTE_EDIT = "note-edit/"
         private const val NEW = "new"
+        private const val NEW_LINK = "new-link"
         private val fixed by lazy { listOf(TodayRoot, HealthRoot, MoneyRoot, LibraryRoot, Settings, Gallery, WaterSettings, Backup) }
 
         fun fromId(id: String): AppKey? = fixed.firstOrNull { it.id == id } ?: when {
@@ -68,6 +81,9 @@ sealed interface AppKey {
             id.startsWith(BILL_EDIT) -> optionalId(id.removePrefix(BILL_EDIT), ::BillEdit)
             id.startsWith(SAVINGS_GOAL) -> id.removePrefix(SAVINGS_GOAL).toLongOrNull()?.let(::SavingsGoal)
             id.startsWith(SAVINGS_GOAL_EDIT) -> optionalId(id.removePrefix(SAVINGS_GOAL_EDIT), ::SavingsGoalEdit)
+            id.startsWith(BOOK_EDIT) -> optionalId(id.removePrefix(BOOK_EDIT), ::BookEdit)
+            id == NOTE_EDIT + NEW_LINK -> NoteEdit(null, startAsLink = true)
+            id.startsWith(NOTE_EDIT) -> optionalId(id.removePrefix(NOTE_EDIT)) { NoteEdit(it) }
             else -> null
         }
 
@@ -82,6 +98,9 @@ enum class HealthSegment { Medicine, Water }
 
 /** The three parts of the Money tab. */
 enum class MoneySegment { Expenses, Bills, Savings }
+
+/** The two parts of the Library tab. */
+enum class LibrarySegment { Reading, Notes }
 
 enum class Tab(val root: AppKey) {
     Today(AppKey.TodayRoot),
@@ -101,6 +120,7 @@ class AppNavigator(
     initialStacks: Map<Tab, List<AppKey>> = emptyMap(),
     initialHealthSegment: HealthSegment = HealthSegment.Medicine,
     initialMoneySegment: MoneySegment = MoneySegment.Expenses,
+    initialLibrarySegment: LibrarySegment = LibrarySegment.Reading,
 ) {
     var currentTab: Tab by mutableStateOf(initialTab)
         private set
@@ -108,6 +128,8 @@ class AppNavigator(
     var healthSegment: HealthSegment by mutableStateOf(initialHealthSegment)
 
     var moneySegment: MoneySegment by mutableStateOf(initialMoneySegment)
+
+    var librarySegment: LibrarySegment by mutableStateOf(initialLibrarySegment)
 
     private val stacks: Map<Tab, SnapshotStateList<AppKey>> = Tab.entries.associateWith { tab ->
         val saved = initialStacks[tab]?.takeIf { it.firstOrNull() == tab.root }
@@ -182,7 +204,8 @@ class AppNavigator(
                 listOf(navigator.currentTab.name) +
                     Tab.entries.map { tab -> navigator.stackOf(tab).joinToString(",") { it.id } } +
                     navigator.healthSegment.name +
-                    navigator.moneySegment.name
+                    navigator.moneySegment.name +
+                    navigator.librarySegment.name
             },
             restore = { saved ->
                 val tab = Tab.entries.firstOrNull { it.name == saved.first() } ?: Tab.Today
@@ -191,7 +214,14 @@ class AppNavigator(
                 }.toMap()
                 val health = HealthSegment.entries.firstOrNull { it.name == saved.getOrNull(Tab.entries.size + 1) }
                 val money = MoneySegment.entries.firstOrNull { it.name == saved.getOrNull(Tab.entries.size + 2) }
-                AppNavigator(tab, stacks, health ?: HealthSegment.Medicine, money ?: MoneySegment.Expenses)
+                val library = LibrarySegment.entries.firstOrNull { it.name == saved.getOrNull(Tab.entries.size + 3) }
+                AppNavigator(
+                    tab,
+                    stacks,
+                    health ?: HealthSegment.Medicine,
+                    money ?: MoneySegment.Expenses,
+                    library ?: LibrarySegment.Reading,
+                )
             },
         )
     }

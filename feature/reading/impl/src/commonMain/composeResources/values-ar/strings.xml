@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reading_now">أقرأ الآن</string>
+    <string name="reading_want">أريد قراءته</string>
+    <string name="reading_finished">انتهيت منه</string>
+    <string name="reading_add">إضافة كتاب</string>
+    <string name="reading_empty_title">لا توجد كتب بعد</string>
+    <string name="reading_empty_body">أضف الكتاب الذي تقرؤه الآن، أو كتابًا تريد قراءته لاحقًا.</string>
+    <string name="reading_page_of">صفحة %1$s من %2$s</string>
+    <string name="reading_page">صفحة %1$s</string>
+    <string name="reading_more_pages">+%1$s صفحات</string>
+    <string name="reading_more_pages_label">إضافة %1$s صفحات إلى %2$s</string>
+    <string name="reading_mark_finished">انتهيت</string>
+    <string name="reading_mark_finished_label">تحديد %1$s كمنتهٍ</string>
+    <string name="reading_finished_toast">أنهيت %1$s. أحسنت!</string>
+    <string name="reading_open">فتح %1$s</string>
+    <string name="reading_no_author">بدون مؤلف</string>
+    <plurals name="reading_finished_this_year">
+        <item quantity="zero">أنهيت هذا العام: %1$s كتاب</item>
+        <item quantity="one">أنهيت هذا العام: كتابًا واحدًا</item>
+        <item quantity="two">أنهيت هذا العام: كتابين</item>
+        <item quantity="few">أنهيت هذا العام: %1$s كتب</item>
+        <item quantity="many">أنهيت هذا العام: %1$s كتابًا</item>
+        <item quantity="other">أنهيت هذا العام: %1$s كتاب</item>
+    </plurals>
+    <string name="reading_stars">%1$s من ٥ نجوم</string>
+    <string name="book_add_title">إضافة كتاب</string>
+    <string name="book_edit_title">تعديل الكتاب</string>
+    <string name="book_title">العنوان</string>
+    <string name="book_title_hint">مثال: العادات الذرية</string>
+    <string name="book_author">المؤلف (اختياري)</string>
+    <string name="book_status">الحالة</string>
+    <string name="book_status_want">أريد قراءته</string>
+    <string name="book_status_reading">أقرؤه</string>
+    <string name="book_status_finished">انتهيت منه</string>
+    <string name="book_pages">الصفحات</string>
+    <string name="book_total_pages">عدد الصفحات (اختياري)</string>
+    <string name="book_current_page">الصفحة التي وصلت إليها</string>
+    <string name="book_rating">تقييمك</string>
+    <string name="book_rate">إعطاء %1$s نجوم</string>
+    <string name="book_save">حفظ</string>
+    <string name="book_delete">حذف الكتاب</string>
+    <string name="book_delete_confirm">حذف هذا الكتاب؟</string>
+    <string name="book_delete_yes">حذف</string>
+    <string name="book_cancel">إلغاء</string>
+    <string name="book_saved">تم حفظ الكتاب</string>
+    <string name="book_deleted">تم حذف الكتاب</string>
+    <string name="book_error_title">اكتب عنوان الكتاب.</string>
+    <string name="book_error_page">الصفحة بعد آخر صفحة في الكتاب.</string>
+</resources>

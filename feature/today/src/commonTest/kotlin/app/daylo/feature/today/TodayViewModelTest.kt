@@ -1,10 +1,10 @@
 package app.daylo.feature.today
 
 import app.cash.turbine.test
+import app.daylo.core.common.Money
 import app.daylo.core.testing.FakeNotificationAccess
 import app.daylo.core.testing.TestAppClock
 import app.daylo.core.testing.runViewModelTest
-import app.daylo.core.common.Money
 import app.daylo.feature.bills.api.BillDue
 import app.daylo.feature.bills.api.BillsToday
 import app.daylo.feature.expenses.api.ExpensesToday
@@ -12,6 +12,9 @@ import app.daylo.feature.medicine.api.DoseStatus
 import app.daylo.feature.medicine.api.MedicineDay
 import app.daylo.feature.medicine.api.MedicineToday
 import app.daylo.feature.medicine.api.PlannedDose
+import app.daylo.feature.reading.api.BookNow
+import app.daylo.feature.reading.api.ReadingDefaults
+import app.daylo.feature.reading.api.ReadingToday
 import app.daylo.feature.water.api.WaterDay
 import app.daylo.feature.water.api.WaterToday
 import kotlin.test.Test
@@ -31,10 +34,23 @@ class TodayViewModelTest {
     private val medicine = FakeMedicineToday()
     private val water = FakeWaterToday()
     private val expenses = FakeExpensesToday()
+    private val reading = FakeReadingToday()
     private val bills = FakeBillsToday()
 
     private fun viewModel(notifications: FakeNotificationAccess = FakeNotificationAccess()) =
-        TodayViewModel(clock, medicine, water, expenses, bills, notifications)
+        TodayViewModel(clock, medicine, water, expenses, bills, reading, notifications)
+
+    @Test
+    fun showsTheBookBeingReadAndAddsPages() = runViewModelTest {
+        val viewModel = viewModel()
+        assertEquals(null, viewModel.state.value.readingNow)
+        reading.book.value = BookNow(4, "Meditations", "Marcus Aurelius", currentPage = 112, totalPages = 254)
+        assertEquals("Meditations", viewModel.state.value.readingNow?.title)
+
+        viewModel.onIntent(TodayIntent.ReadPages(4))
+        assertEquals(122, viewModel.state.value.readingNow?.currentPage)
+        assertEquals(false, viewModel.state.value.readingBusy)
+    }
 
     @Test
     fun showsThisMonthsSpendAndBillsDueThisWeek() = runViewModelTest {
@@ -147,6 +163,16 @@ private class FakeExpensesToday : ExpensesToday {
     val totals = mutableMapOf<YearMonth, Money>()
 
     override fun observeMonthTotal(month: YearMonth): Flow<Money> = MutableStateFlow(totals[month] ?: Money.Zero)
+}
+
+private class FakeReadingToday : ReadingToday {
+    val book = MutableStateFlow<BookNow?>(null)
+
+    override fun observeReadingNow(): Flow<BookNow?> = book
+
+    override suspend fun addPages(bookId: Long) {
+        book.value = book.value?.let { it.copy(currentPage = it.currentPage + ReadingDefaults.QUICK_PAGES) }
+    }
 }
 
 private class FakeBillsToday : BillsToday {

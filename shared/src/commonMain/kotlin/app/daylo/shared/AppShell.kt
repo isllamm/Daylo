@@ -12,49 +12,64 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import app.daylo.core.designsystem.component.DayloIcons
+import app.daylo.core.designsystem.component.DayloToastHost
 import app.daylo.core.designsystem.component.GlassTabBar
 import app.daylo.core.designsystem.component.GlassTabBarDefaults
 import app.daylo.core.designsystem.component.GlassTabItem
+import app.daylo.core.designsystem.component.LocalDayloToast
 import app.daylo.core.designsystem.component.LocalTabBarInset
 import app.daylo.core.designsystem.component.dayloGlassSource
 import app.daylo.core.designsystem.component.rememberDayloGlassState
+import app.daylo.core.designsystem.component.rememberDayloToastState
 import app.daylo.core.designsystem.gallery.DayloGalleryScreen
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloSection
-import androidx.compose.ui.unit.dp
-import app.daylo.core.designsystem.component.DayloToastHost
-import app.daylo.core.designsystem.component.LocalDayloToast
-import app.daylo.core.designsystem.component.rememberDayloToastState
+import app.daylo.core.ui.CollectEffects
+import app.daylo.feature.bills.impl.presentation.BillEditRoute
+import app.daylo.feature.expenses.impl.presentation.ExpenseEditRoute
 import app.daylo.feature.medicine.impl.presentation.MedicineDetailRoute
 import app.daylo.feature.medicine.impl.presentation.MedicineEditRoute
-import app.daylo.feature.water.impl.presentation.WaterSettingsRoute
-import app.daylo.shared.health.HealthHub
-import app.daylo.shared.navigation.HealthSegment
+import app.daylo.feature.notes.presentation.NoteEditRoute
+import app.daylo.feature.notes.presentation.ShareEffect
+import app.daylo.feature.notes.presentation.ShareIntent
+import app.daylo.feature.notes.presentation.ShareViewModel
+import app.daylo.feature.reading.impl.presentation.BookEditRoute
+import app.daylo.feature.savings.presentation.SavingsGoalEditRoute
+import app.daylo.feature.savings.presentation.SavingsGoalRoute
 import app.daylo.feature.settings.SettingsRoute
 import app.daylo.feature.settings.backup.BackupRoute
 import app.daylo.feature.today.TodayRoute
+import app.daylo.feature.water.impl.presentation.WaterSettingsRoute
+import app.daylo.shared.health.HealthHub
+import app.daylo.shared.library.LibraryHub
+import app.daylo.shared.money.MoneyHub
 import app.daylo.shared.navigation.AppKey
 import app.daylo.shared.navigation.AppNavigator
-import app.daylo.shared.navigation.Tab
-import app.daylo.shared.placeholder.LibraryPlaceholder
-import app.daylo.shared.money.MoneyHub
+import app.daylo.shared.navigation.HealthSegment
+import app.daylo.shared.navigation.LibrarySegment
 import app.daylo.shared.navigation.MoneySegment
-import app.daylo.feature.bills.impl.presentation.BillEditRoute
-import app.daylo.feature.expenses.impl.presentation.ExpenseEditRoute
-import app.daylo.feature.savings.presentation.SavingsGoalEditRoute
-import app.daylo.feature.savings.presentation.SavingsGoalRoute
+import app.daylo.shared.navigation.Tab
 import app.daylo.shared.resources.Res
+import app.daylo.shared.resources.share_known
+import app.daylo.shared.resources.share_saved
 import app.daylo.shared.resources.tab_health
 import app.daylo.shared.resources.tab_library
 import app.daylo.shared.resources.tab_money
 import app.daylo.shared.resources.tab_today
+import app.daylo.shared.share.SharedText
+import dev.zacsweers.metrox.viewmodel.metroViewModel
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 /** Tab roots swap with a fade, not a slide, so switching tabs feels calm. */
@@ -65,9 +80,14 @@ private val tabRootMetadata = NavDisplay.transitionSpec { fadeIn() togetherWith 
 internal fun AppShell(
     navigator: AppNavigator,
     showDeveloperTools: Boolean,
+    shares: StateFlow<SharedText?>,
+    onShareHandled: () -> Unit,
 ) {
     val glass = rememberDayloGlassState()
     val toast = rememberDayloToastState()
+    ReceiveShares(navigator, shares, onShareHandled, onSaved = { isNew ->
+        toast.show(getString(if (isNew) Res.string.share_saved else Res.string.share_known))
+    })
     val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val tabBarInset = GlassTabBarDefaults.Height + GlassTabBarDefaults.Margin + navigationBar
 
@@ -104,6 +124,10 @@ internal fun AppShell(
                             onOpenBills = {
                                 navigator.moneySegment = MoneySegment.Bills
                                 navigator.openInTab(Tab.Money)
+                            },
+                            onOpenReading = {
+                                navigator.librarySegment = LibrarySegment.Reading
+                                navigator.openInTab(Tab.Library)
                             },
                         )
                     }
@@ -142,7 +166,13 @@ internal fun AppShell(
                             },
                         )
                     }
-                    entry<AppKey.LibraryRoot>(metadata = tabRootMetadata) { LibraryPlaceholder() }
+                    entry<AppKey.LibraryRoot>(metadata = tabRootMetadata) { LibraryHub(navigator) }
+                    entry<AppKey.BookEdit> { key ->
+                        BookEditRoute(bookId = key.bookId, onDone = { navigator.goBack() })
+                    }
+                    entry<AppKey.NoteEdit> { key ->
+                        NoteEditRoute(noteId = key.noteId, startAsLink = key.startAsLink, onDone = { navigator.goBack() })
+                    }
                     entry<AppKey.Settings> {
                         SettingsRoute(
                             onBack = { navigator.goBack() },
@@ -174,6 +204,35 @@ internal fun AppShell(
                 .padding(horizontal = GlassTabBarDefaults.Margin)
                 .padding(bottom = navigationBar + GlassTabBarDefaults.Margin),
         )
+    }
+}
+
+/**
+ * Text shared from another app is saved as a note or link, then opened so you can add tags.
+ * Handled here, above the tabs, because it can arrive while any screen is open.
+ */
+@Composable
+private fun ReceiveShares(
+    navigator: AppNavigator,
+    shares: StateFlow<SharedText?>,
+    onShareHandled: () -> Unit,
+    onSaved: suspend (isNew: Boolean) -> Unit,
+    viewModel: ShareViewModel = metroViewModel(),
+) {
+    LaunchedEffect(shares) {
+        shares.filterNotNull().collect { shared ->
+            onShareHandled()
+            viewModel.onIntent(ShareIntent.Receive(shared.text, shared.subject))
+        }
+    }
+    CollectEffects(viewModel.effects) { effect ->
+        when (effect) {
+            is ShareEffect.Saved -> {
+                navigator.librarySegment = LibrarySegment.Notes
+                navigator.openInTab(Tab.Library, AppKey.NoteEdit(effect.noteId))
+                onSaved(effect.isNew)
+            }
+        }
     }
 }
 

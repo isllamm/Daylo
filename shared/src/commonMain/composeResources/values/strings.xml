@@ -7,11 +7,13 @@
     <string name="money_expenses">Expenses</string>
     <string name="money_bills">Bills</string>
     <string name="money_savings">Savings</string>
-    <string name="library_empty_title">Your library is empty</string>
-    <string name="library_empty_body">Books, links and notes will show up here.</string>
     <string name="health_medicine">Medicine</string>
     <string name="health_water">Water</string>
     <string name="reminders_channel_general">Reminders</string>
     <string name="reminders_keep_alive_title">Open Daylo to keep reminders on</string>
     <string name="reminders_keep_alive_body">Daylo planned all the reminders it can. Open the app to plan the next ones.</string>
+    <string name="library_reading">Reading</string>
+    <string name="library_notes">Notes</string>
+    <string name="share_saved">Saved to Daylo</string>
+    <string name="share_known">You saved this link before</string>
 </resources>

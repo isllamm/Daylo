@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notes_search">Search notes and links</string>
+    <string name="notes_all">All</string>
+    <string name="notes_new_note">New note</string>
+    <string name="notes_new_link">New link</string>
+    <string name="notes_empty_title">No notes yet</string>
+    <string name="notes_empty_body">Write a note, or share a link to Daylo from your browser.</string>
+    <string name="notes_nothing_found">Nothing found.</string>
+    <string name="notes_pinned">Pinned</string>
+    <string name="notes_open">Open %1$s</string>
+    <string name="notes_untitled">Untitled</string>
+    <string name="note_new_title">New note</string>
+    <string name="note_edit_title">Edit note</string>
+    <string name="note_kind_note">Note</string>
+    <string name="note_kind_link">Link</string>
+    <string name="note_url">Web address</string>
+    <string name="note_url_hint">example.com/page</string>
+    <string name="note_title">Title</string>
+    <string name="note_body">Write here…</string>
+    <string name="note_tags">Tags</string>
+    <string name="note_tags_hint">For example: kmp, home</string>
+    <string name="note_pin">Pin to the top</string>
+    <string name="note_pin_hint">Pinned notes come first.</string>
+    <string name="note_save">Save</string>
+    <string name="note_open_link">Open link</string>
+    <string name="note_delete">Delete note</string>
+    <string name="note_delete_confirm">Delete this note?</string>
+    <string name="note_delete_yes">Delete</string>
+    <string name="note_cancel">Cancel</string>
+    <string name="note_saved">Note saved</string>
+    <string name="note_deleted">Note deleted</string>
+    <string name="note_error_empty">Write a title or some text.</string>
+    <string name="note_error_link">Add a web address, like example.com.</string>
+</resources>

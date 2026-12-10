@@ -7,11 +7,13 @@
     <string name="money_expenses">المصروفات</string>
     <string name="money_bills">الفواتير</string>
     <string name="money_savings">الادخار</string>
-    <string name="library_empty_title">مكتبتك فارغة</string>
-    <string name="library_empty_body">الكتب والروابط والملاحظات ستظهر هنا.</string>
     <string name="health_medicine">الأدوية</string>
     <string name="health_water">الماء</string>
     <string name="reminders_channel_general">التذكيرات</string>
     <string name="reminders_keep_alive_title">افتح Daylo لتستمر التذكيرات</string>
     <string name="reminders_keep_alive_body">خطط Daylo كل التذكيرات الممكنة. افتح التطبيق ليخطط التالية.</string>
+    <string name="library_reading">القراءة</string>
+    <string name="library_notes">الملاحظات</string>
+    <string name="share_saved">تم الحفظ في Daylo</string>
+    <string name="share_known">حفظت هذا الرابط من قبل</string>
 </resources>

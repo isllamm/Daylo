@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notes_search">ابحث في الملاحظات والروابط</string>
+    <string name="notes_all">الكل</string>
+    <string name="notes_new_note">ملاحظة جديدة</string>
+    <string name="notes_new_link">رابط جديد</string>
+    <string name="notes_empty_title">لا توجد ملاحظات بعد</string>
+    <string name="notes_empty_body">اكتب ملاحظة، أو شارك رابطًا إلى Daylo من المتصفح.</string>
+    <string name="notes_nothing_found">لم يتم العثور على شيء.</string>
+    <string name="notes_pinned">مثبّتة</string>
+    <string name="notes_open">فتح %1$s</string>
+    <string name="notes_untitled">بدون عنوان</string>
+    <string name="note_new_title">ملاحظة جديدة</string>
+    <string name="note_edit_title">تعديل الملاحظة</string>
+    <string name="note_kind_note">ملاحظة</string>
+    <string name="note_kind_link">رابط</string>
+    <string name="note_url">عنوان الويب</string>
+    <string name="note_url_hint">example.com/page</string>
+    <string name="note_title">العنوان</string>
+    <string name="note_body">اكتب هنا…</string>
+    <string name="note_tags">الوسوم</string>
+    <string name="note_tags_hint">مثال: عمل، بيت</string>
+    <string name="note_pin">تثبيت في الأعلى</string>
+    <string name="note_pin_hint">الملاحظات المثبّتة تظهر أولًا.</string>
+    <string name="note_save">حفظ</string>
+    <string name="note_open_link">فتح الرابط</string>
+    <string name="note_delete">حذف الملاحظة</string>
+    <string name="note_delete_confirm">حذف هذه الملاحظة؟</string>
+    <string name="note_delete_yes">حذف</string>
+    <string name="note_cancel">إلغاء</string>
+    <string name="note_saved">تم حفظ الملاحظة</string>
+    <string name="note_deleted">تم حذف الملاحظة</string>
+    <string name="note_error_empty">اكتب عنوانًا أو نصًا.</string>
+    <string name="note_error_link">أضف عنوان ويب، مثل example.com.</string>
+</resources>

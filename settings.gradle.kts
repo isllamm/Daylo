@@ -53,5 +53,8 @@ include(":feature:expenses:impl")
 include(":feature:bills:api")
 include(":feature:bills:impl")
 include(":feature:savings")
+include(":feature:reading:api")
+include(":feature:reading:impl")
+include(":feature:notes")
 
 include(":konsist")

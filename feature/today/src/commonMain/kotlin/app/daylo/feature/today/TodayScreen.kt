@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.daylo.core.common.Money
 import app.daylo.core.designsystem.component.DayloCard
 import app.daylo.core.designsystem.component.DayloIcon
 import app.daylo.core.designsystem.component.DayloIconButton
@@ -42,17 +43,17 @@ import app.daylo.core.designsystem.theme.DayloSection
 import app.daylo.core.ui.CollectEffects
 import app.daylo.core.ui.DayloFormat
 import app.daylo.core.ui.LocalAppLocale
-import app.daylo.core.common.Money
 import app.daylo.core.ui.moneyText
 import app.daylo.core.ui.moneyTextShort
 import app.daylo.feature.bills.api.BillDue
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.daysUntil
-import org.jetbrains.compose.resources.pluralStringResource
 import app.daylo.feature.medicine.api.DoseStatus
 import app.daylo.feature.medicine.api.MedicineDay
+import app.daylo.feature.reading.api.BookNow
+import app.daylo.feature.reading.api.ReadingDefaults
 import app.daylo.feature.today.resources.Res
 import app.daylo.feature.today.resources.today_add_medicine
+import app.daylo.feature.today.resources.today_add_water
+import app.daylo.feature.today.resources.today_add_water_label
 import app.daylo.feature.today.resources.today_bill_due_in_days
 import app.daylo.feature.today.resources.today_bill_due_today
 import app.daylo.feature.today.resources.today_bill_due_tomorrow
@@ -60,25 +61,28 @@ import app.daylo.feature.today.resources.today_bill_overdue_days
 import app.daylo.feature.today.resources.today_bill_paid
 import app.daylo.feature.today.resources.today_bills_more
 import app.daylo.feature.today.resources.today_bills_soon
-import app.daylo.feature.today.resources.today_mark_paid
-import app.daylo.feature.today.resources.today_mark_paid_label
-import app.daylo.feature.today.resources.today_money
-import app.daylo.feature.today.resources.today_no_bills_soon
-import app.daylo.feature.today.resources.today_add_water
-import app.daylo.feature.today.resources.today_add_water_label
 import app.daylo.feature.today.resources.today_dose_taken
 import app.daylo.feature.today.resources.today_greeting_afternoon
 import app.daylo.feature.today.resources.today_greeting_evening
 import app.daylo.feature.today.resources.today_greeting_morning
 import app.daylo.feature.today.resources.today_greeting_night
+import app.daylo.feature.today.resources.today_mark_paid
+import app.daylo.feature.today.resources.today_mark_paid_label
 import app.daylo.feature.today.resources.today_medicine
 import app.daylo.feature.today.resources.today_medicine_all_done
 import app.daylo.feature.today.resources.today_medicine_count
 import app.daylo.feature.today.resources.today_medicine_empty
 import app.daylo.feature.today.resources.today_medicine_next
 import app.daylo.feature.today.resources.today_medicine_none_today
+import app.daylo.feature.today.resources.today_money
+import app.daylo.feature.today.resources.today_no_bills_soon
 import app.daylo.feature.today.resources.today_notifications_off_body
 import app.daylo.feature.today.resources.today_notifications_off_title
+import app.daylo.feature.today.resources.today_reading
+import app.daylo.feature.today.resources.today_reading_more
+import app.daylo.feature.today.resources.today_reading_more_label
+import app.daylo.feature.today.resources.today_reading_page
+import app.daylo.feature.today.resources.today_reading_page_of
 import app.daylo.feature.today.resources.today_refill
 import app.daylo.feature.today.resources.today_separator
 import app.daylo.feature.today.resources.today_settings
@@ -89,7 +93,10 @@ import app.daylo.feature.today.resources.today_water
 import app.daylo.feature.today.resources.today_water_added
 import app.daylo.feature.today.resources.today_water_progress
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val QUICK_WATER_ML = 250
@@ -103,6 +110,7 @@ fun TodayRoute(
     onOpenWater: () -> Unit,
     onOpenExpenses: () -> Unit,
     onOpenBills: () -> Unit,
+    onOpenReading: () -> Unit,
     viewModel: TodayViewModel = metroViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -120,6 +128,7 @@ fun TodayRoute(
             TodayEffect.OpenExpenses -> onOpenExpenses()
             TodayEffect.OpenBills -> onOpenBills()
             TodayEffect.BillPaid -> toast.show(getString(Res.string.today_bill_paid))
+            TodayEffect.OpenReading -> onOpenReading()
         }
     }
     TodayScreen(state, viewModel::onIntent)
@@ -169,6 +178,39 @@ fun TodayScreen(
         val today = state.date
         if (spent != null && today != null) {
             item { MoneyTile(spent, state.billsDue, state.payingBills, today, onIntent) }
+        }
+        state.readingNow?.let { book -> item { ReadingTile(book, state.readingBusy, onIntent) } }
+    }
+}
+
+@Composable
+private fun ReadingTile(book: BookNow, busy: Boolean, onIntent: (TodayIntent) -> Unit) {
+    val numbers = LocalDayloNumbers.current
+    DayloTile(color = DayloSection.Reading.color, onClick = { onIntent(TodayIntent.OpenReading) }) {
+        TileTitle(DayloIcons.Book, stringResource(Res.string.today_reading))
+        DayloText(book.title, style = Daylo.type.title, maxLines = 2)
+        val total = book.totalPages
+        val page = if (total == null) {
+            stringResource(Res.string.today_reading_page, numbers(book.currentPage.toLong()))
+        } else {
+            stringResource(Res.string.today_reading_page_of, numbers(book.currentPage.toLong()), numbers(total.toLong()))
+        }
+        DayloText(listOf(book.author, page).filter { it.isNotEmpty() }.joinToString(" · "), style = Daylo.type.caption, maxLines = 1)
+        if (total != null && total > 0) {
+            DayloProgressBar(book.currentPage.toFloat() / total, Modifier.padding(top = 10.dp))
+        }
+        val atEnd = total != null && book.currentPage >= total
+        if (!atEnd) {
+            val pages = numbers(ReadingDefaults.QUICK_PAGES.toLong())
+            val label = stringResource(Res.string.today_reading_more_label, pages, book.title)
+            DayloPillButton(
+                text = stringResource(Res.string.today_reading_more, pages),
+                onClick = { onIntent(TodayIntent.ReadPages(book.bookId)) },
+                enabled = !busy,
+                color = DayloPalette.White,
+                compact = true,
+                modifier = Modifier.padding(top = 8.dp).semantics { contentDescription = label },
+            )
         }
     }
 }
