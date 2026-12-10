@@ -1,0 +1,3 @@
+plugins {
+    id("daylo.feature")
+}

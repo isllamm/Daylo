@@ -1,0 +1,34 @@
+plugins {
+    id("daylo.kmp.compose")
+}
+
+kotlin {
+    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
+        target.binaries.framework {
+            baseName = "Shared"
+            isStatic = true
+        }
+    }
+
+    sourceSets {
+        commonMain.dependencies {
+            implementation(projects.core.common)
+            implementation(projects.core.ui)
+            implementation(projects.core.designsystem)
+            implementation(projects.core.database)
+            implementation(projects.core.datastore)
+            implementation(projects.feature.today)
+            implementation(projects.feature.settings)
+
+            implementation(libs.navigation3.ui)
+            implementation(libs.lifecycle.viewmodel.navigation3)
+            implementation(libs.lifecycle.viewmodel.compose)
+            implementation(libs.lifecycle.runtime.compose)
+            // The app graph type is part of this module's public API, so the app modules need to see it.
+            api(libs.metrox.viewmodel.compose)
+        }
+        commonTest.dependencies {
+            implementation(projects.core.testing)
+        }
+    }
+}

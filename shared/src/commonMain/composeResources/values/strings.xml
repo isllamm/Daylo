@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_today">Today</string>
+    <string name="tab_health">Health</string>
+    <string name="tab_money">Money</string>
+    <string name="tab_library">Library</string>
+    <string name="health_empty_title">Nothing to track yet</string>
+    <string name="health_empty_body">Medicine, water and workouts will show up here.</string>
+    <string name="money_empty_title">No money yet</string>
+    <string name="money_empty_body">Expenses, bills and savings goals will show up here.</string>
+    <string name="library_empty_title">Your library is empty</string>
+    <string name="library_empty_body">Books, links and notes will show up here.</string>
+</resources>

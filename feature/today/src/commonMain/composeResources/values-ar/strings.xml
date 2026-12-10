@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today_greeting_morning">صباح الخير</string>
+    <string name="today_greeting_afternoon">نهارك سعيد</string>
+    <string name="today_greeting_evening">مساء الخير</string>
+    <string name="today_greeting_night">تصبح على خير</string>
+    <string name="today_settings">الإعدادات</string>
+    <string name="today_empty_title">يومك يبدأ هنا</string>
+    <string name="today_empty_body">الأدوية والماء والمال والقراءة ستظهر هنا عندما تضيفها.</string>
+</resources>

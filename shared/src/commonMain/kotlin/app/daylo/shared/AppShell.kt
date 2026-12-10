@@ -1,0 +1,105 @@
+package app.daylo.shared
+
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import app.daylo.core.designsystem.component.DayloIcons
+import app.daylo.core.designsystem.component.GlassTabBar
+import app.daylo.core.designsystem.component.GlassTabBarDefaults
+import app.daylo.core.designsystem.component.GlassTabItem
+import app.daylo.core.designsystem.component.LocalTabBarInset
+import app.daylo.core.designsystem.component.dayloGlassSource
+import app.daylo.core.designsystem.component.rememberDayloGlassState
+import app.daylo.core.designsystem.gallery.DayloGalleryScreen
+import app.daylo.core.designsystem.theme.Daylo
+import app.daylo.core.designsystem.theme.DayloSection
+import app.daylo.feature.settings.SettingsRoute
+import app.daylo.feature.today.TodayRoute
+import app.daylo.shared.navigation.AppKey
+import app.daylo.shared.navigation.AppNavigator
+import app.daylo.shared.navigation.Tab
+import app.daylo.shared.placeholder.PlaceholderTab
+import app.daylo.shared.resources.Res
+import app.daylo.shared.resources.tab_health
+import app.daylo.shared.resources.tab_library
+import app.daylo.shared.resources.tab_money
+import app.daylo.shared.resources.tab_today
+import org.jetbrains.compose.resources.stringResource
+
+/** Tab roots swap with a fade, not a slide, so switching tabs feels calm. */
+private val tabRootMetadata = NavDisplay.transitionSpec { fadeIn() togetherWith fadeOut() } +
+    NavDisplay.popTransitionSpec { fadeIn() togetherWith fadeOut() }
+
+@Composable
+internal fun AppShell(
+    navigator: AppNavigator,
+    showDeveloperTools: Boolean,
+) {
+    val glass = rememberDayloGlassState()
+    val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val tabBarInset = GlassTabBarDefaults.Height + GlassTabBarDefaults.Margin + navigationBar
+
+    Box(Modifier.fillMaxSize().background(Daylo.colors.background)) {
+        CompositionLocalProvider(LocalTabBarInset provides tabBarInset) {
+            NavDisplay(
+                backStack = navigator.backStack,
+                modifier = Modifier.fillMaxSize().dayloGlassSource(glass),
+                onBack = { navigator.goBack() },
+                entryDecorators = listOf(
+                    rememberSaveableStateHolderNavEntryDecorator(),
+                    rememberViewModelStoreNavEntryDecorator(),
+                ),
+                entryProvider = entryProvider {
+                    entry<AppKey.TodayRoot>(metadata = tabRootMetadata) {
+                        TodayRoute(onOpenSettings = { navigator.navigate(AppKey.Settings) })
+                    }
+                    entry<AppKey.HealthRoot>(metadata = tabRootMetadata) { PlaceholderTab(Tab.Health) }
+                    entry<AppKey.MoneyRoot>(metadata = tabRootMetadata) { PlaceholderTab(Tab.Money) }
+                    entry<AppKey.LibraryRoot>(metadata = tabRootMetadata) { PlaceholderTab(Tab.Library) }
+                    entry<AppKey.Settings> {
+                        SettingsRoute(
+                            onBack = { navigator.goBack() },
+                            onOpenGallery = { navigator.navigate(AppKey.Gallery) },
+                            showDeveloperTools = showDeveloperTools,
+                        )
+                    }
+                    entry<AppKey.Gallery> { DayloGalleryScreen(onBack = { navigator.goBack() }) }
+                },
+            )
+        }
+
+        GlassTabBar(
+            items = Tab.entries.map { it.item() },
+            selectedIndex = navigator.currentTab.ordinal,
+            onSelect = { navigator.selectTab(Tab.entries[it]) },
+            glass = glass,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(horizontal = GlassTabBarDefaults.Margin)
+                .padding(bottom = navigationBar + GlassTabBarDefaults.Margin),
+        )
+    }
+}
+
+@Composable
+private fun Tab.item(): GlassTabItem = when (this) {
+    Tab.Today -> GlassTabItem(stringResource(Res.string.tab_today), DayloIcons.Today, color = null)
+    Tab.Health -> GlassTabItem(stringResource(Res.string.tab_health), DayloIcons.Health, DayloSection.Medicine.color)
+    Tab.Money -> GlassTabItem(stringResource(Res.string.tab_money), DayloIcons.Money, DayloSection.Expenses.color)
+    Tab.Library -> GlassTabItem(stringResource(Res.string.tab_library), DayloIcons.Library, DayloSection.Reading.color)
+}

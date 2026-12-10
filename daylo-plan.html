@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daylo plan and prototype</title>
+<meta name="claude:search" content="A build plan and clickable phone prototype for Daylo, a personal helper app for Android and iOS made with Kotlin Multiplatform, Compose Multiplatform and MVI. The prototype uses a bold, colorful custom design with one color per section, a liquid glass tab bar and the Readex Pro font, and works in English or Arabic with Egyptian pounds. The plan covers the design system, architecture, data model, reminders, tech stack, phases, testing and risks, like a technical spec.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday and bold: a build spec that looks like the app it describes
+   IDEA the app's own colour tiles: each part of the plan is a tile or band in Daylo's palette
+   PICTURE the working prototype standing on a three-colour stage (Health green, Money orange, Library blue)
+   COLOUR white / near-black ground, ink #111; green, aqua, coral, orange, yellow, lime, blue, violet tiles with ink text
+   TYPE Readex Pro 700 for titles (Latin and Arabic in one family), Inter for body, JetBrains Mono for code
+   LAYOUT laptop: big title, then stage with phone left and decision tiles right; phone: title, phone, controls; then tiles and bands */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0d0f);--ink:light-dark(#111111,#f4f4f6);--mut:light-dark(#5f5f69,#a2a2ad);--rule:light-dark(#e6e6eb,#2a2a31);--soft:light-dark(#f4f4f6,#17171b);
+--green:#2ED47A;--aqua:#3CC8FF;--coral:#FF6B6B;--orange:#FF8A1F;--yellow:#FFD23F;--lime:#C5F05A;--blue:#6E86FF;--violet:#B98CFF;
+--a-bg:light-dark(#F4F4F6,#0D0D0F);--a-sf:light-dark(#FFFFFF,#1B1B20);--a-sf2:light-dark(#ECECF0,#2A2A31);--a-tx:light-dark(#111111,#F4F4F6);--a-mut:light-dark(#5F5F69,#A2A2AD);--a-btn:light-dark(#111111,#F4F4F6);--a-onbtn:light-dark(#FFFFFF,#111111);--a-ln:light-dark(#ECECF0,#26262C);--a-nav:light-dark(#111111,#222228);--fen:'Readex Pro';--far:'Readex Pro';
+--glass:light-dark(rgba(255,255,255,.38),rgba(34,34,40,.45));--glass-hi:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.32));--glass-lo:light-dark(rgba(255,255,255,.45),rgba(255,255,255,.08));--glass-edge:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.12));--glass-sheen:light-dark(rgba(255,255,255,.5),rgba(255,255,255,.1))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;--sec:var(--bg)}
+h1,h2,h3{font-family:'Readex Pro',Inter,sans-serif;font-weight:700;letter-spacing:-.025em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,6.5vw,68px)}
+h2{font-size:clamp(28px,3.6vw,42px);margin-bottom:14px}
+.h3{font-size:22px;margin-bottom:12px;letter-spacing:-.015em}
+p{margin:0 0 12px}
+a{color:inherit;text-decoration-thickness:2px;text-underline-offset:3px}
+.w{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.soft{background:var(--soft);--sec:var(--soft)}
+.ylw{background:var(--yellow);color:#111;--sec:var(--yellow)}
+.lim{background:var(--lime);color:#111;--sec:var(--lime)}
+.ylw code,.lim code,.tile code,.sw code{background:rgba(255,255,255,.55);color:#111}
+.top{padding-bottom:28px}
+.lede{max-width:60ch;color:var(--mut);font-size:18px;margin:16px 0 0}
+.first{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:900px){.first{grid-template-columns:minmax(0,1fr)}}
+.stage{border-radius:36px;padding:clamp(16px,4vw,40px) 12px;background:linear-gradient(90deg,var(--green) 0 33.34%,var(--orange) 0 66.67%,var(--blue) 0)}
+.decs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dec{background:var(--c);color:#111;border-radius:20px;padding:14px 16px}
+.dec b{display:block;font:700 13px/1.3 'Readex Pro',sans-serif;opacity:.7;margin-bottom:2px}
+.dec span{font-size:15px;line-height:1.4}
+.dec.wide{grid-column:1/-1}
+@media(max-width:420px){.decs{grid-template-columns:minmax(0,1fr)}}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+.lseg{display:inline-flex;background:var(--soft);border-radius:24px;padding:4px;gap:4px}
+.lseg button{height:40px;padding:0 16px;border:0;border-radius:20px;background:none;color:var(--ink);font:600 15px Inter,'Readex Pro',sans-serif;cursor:pointer}
+.lseg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn{height:48px;padding:0 22px;border-radius:24px;border:0;background:var(--ink);color:var(--bg);font:600 15px Inter,sans-serif;cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.try{margin:0 0 14px;padding-inline-start:1.2em}.try li{margin:5px 0}
+.small{font-size:14px;color:var(--mut)}
+.toc{background:var(--bg);border-block:1px solid var(--rule);padding-inline:max(5vw,16px);z-index:9}
+@media(min-width:900px){.toc{position:sticky;top:0}}
+.toc .scroll{display:flex;gap:8px;max-width:1240px;margin:0 auto;padding-block:10px}
+.toc a{flex:none;padding:8px 14px;border-radius:20px;background:var(--soft);text-decoration:none;font-size:14px;font-weight:500;white-space:nowrap}
+.toc a:hover{background:var(--ink);color:var(--bg)}
+.intro{max-width:70ch;margin-bottom:22px;font-size:17px}
+.swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+@media(max-width:760px){.swatches{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sw{background:var(--c);color:#111;border-radius:24px;padding:16px;min-height:136px;display:grid;align-content:space-between;gap:10px}
+.sw b{font:700 18px/1.15 'Readex Pro',sans-serif}
+.sw span{font-size:13px;opacity:.78;line-height:1.4}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.card{border:1px solid var(--rule);border-radius:24px;padding:20px 22px;background:var(--bg)}
+.card h3,.tile h3{font-size:20px;margin-bottom:10px}
+.card ul,.tile ul,.list{margin:0;padding-inline-start:1.15em}.card li,.tile li,.list li{margin:6px 0}
+.card pre{padding:0;font-size:13px}
+.tile{background:var(--c);color:#111;border-radius:28px;padding:22px 24px}
+.ty{display:flex;justify-content:space-between;align-items:baseline;gap:6px 14px;border-bottom:1px solid var(--rule);padding:10px 0;flex-wrap:wrap}
+.ty span{font-family:var(--fen),var(--far),sans-serif;line-height:1.2}
+.ty span[lang=ar]{font-family:var(--far),var(--fen),sans-serif}
+.ty small{color:var(--mut);font-size:13px;white-space:nowrap}
+.comps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.comps span{padding:6px 12px;border-radius:16px;background:var(--soft);font-size:14px;font-weight:500}
+figure{margin:0 0 24px}figcaption{color:var(--mut);font-size:14px;margin-top:10px;max-width:84ch}
+pre,.scroll{overflow-x:auto}
+.dg{min-width:760px;width:100%;height:auto;display:block}
+.dg .bx{fill:var(--bg);stroke:var(--rule);stroke-width:1.5}
+.dg .inv{fill:var(--ink)}
+.dg .it{font:600 14px Inter,sans-serif;fill:var(--bg)}
+.dg .is{font:12px Inter,sans-serif;fill:var(--bg);opacity:.75}
+.dg .t{font:600 14px Inter,sans-serif;fill:var(--ink)}
+.dg .c{font:500 12.5px Inter,sans-serif;fill:var(--ink)}
+.dg .tk{font:600 12.5px Inter,sans-serif;fill:#111}
+.dg .s{font:12px Inter,sans-serif;fill:var(--mut)}
+.dg .sk{font:12px Inter,sans-serif;fill:#111;opacity:.75}
+.dg .rl{font:700 13px 'Readex Pro',sans-serif;fill:var(--mut)}
+.dg .ln{stroke:var(--mut);stroke-width:1.5;fill:none}
+.dg .lb{font:600 12px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--sec);stroke-width:5px}
+.dg .dash{stroke-dasharray:6 5}
+code{font:14px 'JetBrains Mono',ui-monospace,monospace;background:var(--soft);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+.soft code{background:var(--bg)}
+.codebox{border-radius:20px;overflow:hidden;background:#111;color:#f1f1f3;box-shadow:inset 0 0 0 1px #2a2a31}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 8px 8px 16px;border-bottom:1px solid #2a2a31;font-size:14px;color:#a9a9b3}
+.copy{height:36px;padding:0 16px;border-radius:18px;border:0;background:var(--lime);color:#111;cursor:pointer;font:600 14px Inter,sans-serif}
+pre{margin:0;padding:16px 18px;font:13.5px/1.6 'JetBrains Mono',ui-monospace,monospace}
+pre code{background:none!important;padding:0;font:inherit;color:inherit}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:start;font:700 13px 'Readex Pro',sans-serif;color:var(--mut);padding:10px 14px 10px 0;border-bottom:2px solid var(--ink)}
+td{padding:12px 14px 12px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td:first-child{font-weight:600}
+.sq{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--c);margin-inline-end:8px;vertical-align:-1px}
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:1000px){.phases{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.phases{grid-template-columns:minmax(0,1fr)}}
+.ph{background:var(--c);color:#111;border-radius:28px;padding:22px;display:grid;gap:12px;align-content:start}
+.ph header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ph h3{font-size:24px}
+.ph .sz{background:#111;color:#fff;border-radius:14px;padding:4px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.ph p{margin:0;font-size:15px}
+.ph .done{background:rgba(255,255,255,.6);border-radius:18px;padding:12px 14px;font-size:14px}
+.ph .done b{display:block;font:700 13px 'Readex Pro',sans-serif;margin-bottom:2px}
+.qs{margin:0;padding-inline-start:1.3em;max-width:80ch;font-size:17px}.qs li{margin:8px 0}
+footer ul{margin:0;padding-inline-start:1.1em;font-size:14px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-weight:600;font-size:13px}.stack td:empty{display:none}}
+
+/* phone prototype */
+.phone{width:100%;max-width:380px;margin-inline:auto;padding:10px;border-radius:52px;background:#141416;box-shadow:inset 0 0 0 1.5px #34343a,0 30px 50px -30px rgba(0,0,0,.6)}
+.scr{position:relative;height:clamp(640px,84svh,780px);border-radius:42px;overflow:hidden;background:var(--a-bg);color:var(--a-tx);display:flex;flex-direction:column;font:15px/1.4 var(--fen),var(--far),system-ui,sans-serif}
+.scr[lang=ar]{font-family:var(--far),var(--fen),system-ui,sans-serif}
+.scr h2,.scr h3{font-family:inherit;letter-spacing:0}
+.scr[lang=ar] *{letter-spacing:0!important}
+.scr button,.scr input{font-family:inherit}
+.scr svg{flex:none}
+.scr button:focus-visible{outline:2px solid var(--a-tx);outline-offset:2px}
+.a-hd{padding:0 18px 14px;flex:none}
+.a-hd.on{background:var(--tab);color:#111;border-radius:0 0 30px 30px;padding-bottom:16px}
+.a-st{display:flex;justify-content:space-between;align-items:center;padding:14px 10px 4px;font-size:13px;font-weight:600}
+.a-hd h2{font-size:32px;font-weight:700;line-height:1.1;letter-spacing:-.02em;margin:8px 0 0}
+.a-date{margin:4px 0 0;color:var(--a-mut);font-size:15px}
+.a-seg{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+.a-seg button{height:40px;padding:0 16px;border-radius:20px;border:0;background:rgba(17,17,17,.1);color:#111;font-size:14px;font-weight:600;cursor:pointer}
+.a-seg .on{background:#111;color:#fff}
+.a-body{flex:1;overflow-y:auto;padding:14px 14px 104px;scrollbar-width:none;display:grid;gap:12px;align-content:start}
+.a-tile{background:var(--c);color:#111;border-radius:28px;padding:18px;display:grid;gap:4px;align-content:start}
+.a-card{background:var(--a-sf);border-radius:24px;padding:16px;display:grid;gap:2px}
+.a-card h3{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 4px}
+.a-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.a-th{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.a-lab{font-size:14px;font-weight:600;opacity:.75}
+.a-num{font-size:40px;font-weight:700;line-height:1.05;letter-spacing:-.02em;margin:2px 0;white-space:nowrap}
+.a-num small{font-size:18px;font-weight:600;opacity:.6}
+.a-num.s{font-size:30px}
+.a-g2 .a-num{font-size:32px}
+.a-sm{font-size:13px;opacity:.75}
+.a-bar{height:10px;border-radius:5px;background:rgba(17,17,17,.14);overflow:hidden;margin:8px 0 4px}
+.a-bar i{display:block;height:100%;border-radius:5px;background:#111;transition:width .35s ease}
+.a-bar.n{background:var(--a-sf2)}.a-bar.n i{background:var(--c)}
+.a-mr{display:flex;align-items:center;gap:10px;padding-top:10px;margin-top:6px;border-top:1.5px solid rgba(17,17,17,.12)}
+.a-tx{flex:1;display:grid;gap:1px}
+.a-tx b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a-tx span{font-size:13px;opacity:.75}
+.a-card .a-tx span{opacity:1;color:var(--a-mut)}
+.a-btn,.a-btn2{height:44px;padding:0 18px;border-radius:22px;border:0;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;flex:none}
+.a-btn{background:#111;color:#fff}
+.a-btn2{background:var(--a-btn);color:var(--a-onbtn)}
+.a-full{width:100%;margin-top:8px}
+.a-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.a-btns.end{justify-content:flex-end}
+.a-ok{width:36px;height:36px;border-radius:18px;background:#111;color:var(--green);display:grid;place-items:center;flex:none}
+.a-ok svg{width:20px;height:20px}
+.a-amt{white-space:nowrap;flex:none;font-weight:600}
+.a-li{display:flex;align-items:center;gap:12px;min-height:60px;padding:6px 0}
+.a-card .a-li+.a-li{border-top:1px solid var(--a-ln)}
+.a-sq{width:44px;height:44px;border-radius:14px;background:var(--c);color:#111;display:grid;place-items:center;flex:none}
+.a-sq svg{width:22px;height:22px}
+.a-end{display:grid;justify-items:end;gap:4px;text-align:end}
+.a-mut{color:var(--a-mut);font-size:13px;margin:0}
+.a-tx .a-pill,.a-pill{display:inline-block;justify-self:start;background:var(--c);color:#111;opacity:1;font-size:12px;font-weight:600;padding:3px 10px;border-radius:12px;white-space:nowrap}
+.a-sub2{font-size:13px;font-weight:600;opacity:.75;margin-top:10px}
+.a-bk{font-size:22px;font-weight:700;line-height:1.15;margin:2px 0}
+.a-center{justify-items:center;text-align:center;padding:22px 18px}
+.a-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:12px;color:var(--a-mut);margin-top:8px}
+.a-dot{display:block;width:16px;height:16px;border-radius:8px;margin:6px auto 0;background:var(--green)}
+.a-dot.no{background:var(--coral)}.a-dot.fut{background:var(--a-sf2)}.a-dot.wait{background:none;border:2px solid var(--a-mut)}
+.a-cols{display:flex;align-items:flex-end;gap:8px;height:120px;margin:10px 0 4px}
+.a-cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:12px;font-weight:600}
+.a-cols i{width:100%;border-radius:10px;background:rgba(17,17,17,.3)}
+.a-cols div:last-child i{background:#111}
+.a-stack{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:12px 0 10px;gap:2px}
+.a-stack i{display:block;height:100%}
+.a-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+.a-lg{display:flex;align-items:center;gap:8px;font-size:13px}
+.a-lg i{width:10px;height:10px;border-radius:5px;background:var(--c);flex:none}
+.a-lg span{flex:1;color:var(--a-mut)}
+.a-book{display:flex;gap:14px;align-items:flex-start}
+.a-cover{width:64px;height:92px;border-radius:12px;background:var(--c);color:#111;display:grid;place-items:center;flex:none}
+.a-search{display:flex;align-items:center;gap:10px;height:54px;border-radius:27px;background:var(--a-sf);padding:0 18px;color:var(--a-mut)}
+.a-search input{flex:1;border:0;background:none;color:var(--a-tx);font-size:16px;outline:none;height:100%}
+.a-chips{display:flex;gap:8px;flex-wrap:wrap}
+.a-chip{height:36px;padding:0 14px;border-radius:18px;border:0;background:var(--a-sf);color:var(--a-tx);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.a-chip.on{background:var(--a-btn);color:var(--a-onbtn)}
+.a-chip.cc{background:var(--a-sf2)}.a-chip.cc.on{background:var(--c);color:#111}
+.a-notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.a-note{background:var(--c);color:#111;border-radius:22px;padding:14px;display:grid;gap:6px;align-content:start;min-height:124px}
+.a-note b{font-weight:600;font-size:15px;line-height:1.25}
+.a-note span{font-size:12.5px;opacity:.75;overflow-wrap:anywhere}
+.a-note svg{width:20px;height:20px}
+.a-c{text-align:center}
+.a-fab{position:absolute;inset-inline-end:18px;bottom:92px;width:60px;height:60px;border-radius:30px;border:0;background:var(--f);color:var(--fo);box-shadow:0 8px 20px rgba(0,0,0,.25);display:grid;place-items:center;cursor:pointer;z-index:3}
+.a-fab svg{width:28px;height:28px}
+.a-nav{position:absolute;bottom:14px;inset-inline:14px;height:64px;border-radius:32px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;z-index:3;isolation:isolate;background:var(--glass);-webkit-backdrop-filter:blur(10px) saturate(190%) brightness(1.06);backdrop-filter:blur(10px) saturate(190%) brightness(1.06);box-shadow:inset 0 1.5px 0 var(--glass-hi),inset 0 -1px 0 var(--glass-lo),inset 0 0 0 1px var(--glass-edge),0 0 0 .5px rgba(0,0,0,.08),0 14px 30px rgba(0,0,0,.18)}
+.a-nav::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,var(--glass-sheen),transparent 55%);pointer-events:none;z-index:-1}
+.a-nav button{height:48px;min-width:48px;border-radius:24px;border:0;background:none;color:var(--a-tx);display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;cursor:pointer;font-size:14px;font-weight:600}
+.a-nav button span{display:none}
+.a-nav .on{background:var(--c);color:var(--co,#111);padding:0 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 10px rgba(0,0,0,.14)}
+.a-nav .on span{display:inline}
+@media(prefers-reduced-transparency:reduce){.a-nav{background:var(--a-sf);-webkit-backdrop-filter:none;backdrop-filter:none}}
+.a-scrim{position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:5}
+.a-sheet{position:absolute;inset-inline:0;bottom:0;z-index:6;background:var(--a-sf);border-radius:32px 32px 0 0;padding:10px 20px 28px;display:grid;gap:12px;animation:up .22s ease-out}
+.a-sheet h3{font-size:24px;font-weight:700;line-height:1.2;margin:0}
+.a-handle{width:40px;height:5px;border-radius:3px;background:var(--a-mut);opacity:.35;margin:0 auto 4px}
+.a-qa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.a-qa button{background:var(--c);color:#111;border:0;border-radius:22px;min-height:108px;display:grid;justify-items:center;align-content:center;gap:8px;font-size:14px;font-weight:600;cursor:pointer;padding:10px;text-align:center}
+.a-qa svg{width:28px;height:28px}
+.a-fl{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--a-mut)}
+.a-in{height:54px;border-radius:16px;border:0;background:var(--a-sf2);color:var(--a-tx);padding:0 16px;font-size:16px;width:100%}
+.a-in.big{height:70px;font-size:34px;font-weight:700}
+.a-in:focus{outline:2px solid var(--a-tx)}
+.a-err{color:var(--coral);font-size:13px;font-weight:600;margin:0;min-height:1.2em}
+.a-act{display:grid;grid-template-columns:auto 1fr;gap:10px}
+.a-link{height:52px;padding:0 18px;border-radius:26px;border:0;background:var(--a-sf2);color:var(--a-tx);font-size:15px;font-weight:600;cursor:pointer}
+.a-act .a-btn2{height:52px;border-radius:26px;font-size:15px}
+.a-toast{position:absolute;inset-inline:20px;bottom:92px;margin-inline:auto;width:fit-content;max-width:calc(100% - 40px);background:var(--a-btn);color:var(--a-onbtn);padding:12px 18px;border-radius:22px;font-size:14px;font-weight:600;text-align:center;z-index:7;animation:up .2s ease-out;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.a-notif{position:absolute;top:42px;inset-inline:10px;z-index:8;background:var(--a-sf);border-radius:24px;padding:12px 14px;box-shadow:0 14px 34px rgba(0,0,0,.3);animation:down .25s ease-out}
+.a-notif b{display:block;font-weight:600;font-size:15px}
+.a-notif p{margin:0;color:var(--a-mut);font-size:13px}
+.a-nh{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--a-mut);margin-bottom:4px}
+.a-nh .a-sq{width:22px;height:22px;border-radius:7px}.a-nh .a-sq svg{width:14px;height:14px}
+.a-nb{display:flex;gap:8px;margin-top:10px}
+.a-nb button{flex:1;height:40px;border-radius:20px;border:0;background:var(--a-sf2);color:var(--a-tx);font-weight:600;font-size:14px;cursor:pointer}
+.a-nb button:first-child{background:var(--green);color:#111}
+@keyframes up{from{transform:translateY(16px);opacity:0}}
+@keyframes down{from{transform:translateY(-16px);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+  <div class="w">
+    <h1>Daylo build plan</h1>
+    <p class="lede">One personal app for medicines, water, workouts, reading, savings, bills, expenses and notes. Android and iOS from one Kotlin codebase, a bold custom design, clean layers with MVI, and all data kept on the phone.</p>
+  </div>
+</header>
+
+<section class="band" style="padding-top:0" aria-label="Prototype">
+  <div class="w first">
+    <div class="stage"><div class="phone"><div class="scr" id="scr" aria-label="Daylo prototype"></div></div></div>
+    <div>
+      <h2 class="h3">Decisions so far</h2>
+      <div class="decs">
+        <div class="dec" style="--c:var(--blue)"><b>Platforms</b><span>Android and iOS from one codebase, UI included</span></div>
+        <div class="dec" style="--c:var(--green)"><b>Data</b><span>On the phone only. No account. Encrypted backup file.</span></div>
+        <div class="dec" style="--c:var(--yellow)"><b>Languages</b><span>English and Arabic with Arabic digits (١٢٣), right-to-left ready</span></div>
+        <div class="dec" style="--c:var(--orange)"><b>Money</b><span>Egyptian pound (EGP) only</span></div>
+        <div class="dec" style="--c:var(--violet)"><b>Look</b><span>Own bold design: one color per section, big rounded tiles, glass tab bar, Readex Pro font, light and dark</span></div>
+        <div class="dec" style="--c:var(--aqua)"><b>Architecture</b><span>Clean layers, MVI per screen, feature modules</span></div>
+        <div class="dec" style="--c:var(--coral)"><b>Units and week</b><span>kg and ml only. The week starts on Sunday.</span></div>
+        <div class="dec" style="--c:var(--lime)"><b>Build order</b><span>Six phases, each one a usable app. App lock comes in phase 6.</span></div>
+      </div>
+      <div class="ctl">
+        <div class="lseg" role="group" aria-label="Prototype language">
+          <button id="lang-en" aria-pressed="true">English</button>
+          <button id="lang-ar" aria-pressed="false" lang="ar">العربية</button>
+        </div>
+        <button id="ping" class="btn">Send a test reminder</button>
+        <button id="reset" class="btn ghost">Reset</button>
+      </div>
+      <h2 class="h3">Try this</h2>
+      <ul class="try">
+        <li>Tap <b>Take</b> on Omega-3 in the green tile. The week grid on Health updates too.</li>
+        <li>Add water from Today or Health, then Water.</li>
+        <li>Money, then Bills, then <b>Mark paid</b>. The bill moves to its next date and shows up in Expenses.</li>
+        <li>Tap <b>+</b> to add an expense or a note.</li>
+        <li>Switch to <b>العربية</b> to see the right-to-left layout and Arabic digits.</li>
+        <li><b>Send a test reminder</b>, then use the notification buttons.</li>
+        <li>Scroll Today and watch the colored tiles blur under the glass tab bar.</li>
+      </ul>
+      <p class="small">Sample data, in Egyptian pounds (EGP).</p>
+    </div>
+  </div>
+</section>
+
+<nav class="toc" aria-label="Sections"><div class="scroll">
+  <a href="#design">Design</a><a href="#architecture">Architecture</a><a href="#mvi">MVI</a><a href="#data">Data</a><a href="#reminders">Reminders</a><a href="#arabic">Arabic</a><a href="#stack">Tech stack</a><a href="#structure">Structure</a><a href="#phases">Phases</a><a href="#testing">Testing</a><a href="#risks">Risks</a><a href="#answers">Answers</a>
+</div></nav>
+
+<section class="band" id="design">
+  <div class="w">
+    <h2>Own design system: one bold color for each part of your day</h2>
+    <p class="intro">No Material. Daylo has its own small design system in <code>core/designsystem</code>, built only on Compose foundation and UI. Text on a colored tile is always ink black, so it stays easy to read in light and dark mode.</p>
+    <div class="swatches" id="swatches"></div>
+    <p class="small" style="margin-bottom:28px">Neutrals: ink <code>#111111</code> for text on color; background <code>#F4F4F6</code> (dark <code>#0D0D0F</code>); plain cards white (dark <code>#1B1B20</code>). Coral also marks warnings such as "refill soon" and "due in 3 days".</p>
+    <div class="cols">
+      <div>
+        <h3 class="h3">Type: Readex Pro, one family for English and Arabic</h3>
+        <div id="types"></div>
+        <p class="small" style="margin-top:12px">Shapes: tiles 28, cards 24, inputs 16, buttons fully round. Spacing on a 4-point grid: 4, 8, 12, 16, 24.</p>
+      </div>
+      <div>
+        <h3 class="h3">Components to build once</h3>
+        <div class="comps"><span>Tile</span><span>Card</span><span>Pill button</span><span>Segments</span><span>Glass tab bar</span><span>Add button</span><span>Progress ring</span><span>Progress bar</span><span>Chip</span><span>Text field</span><span>Amount field</span><span>Bottom sheet</span><span>Toast</span><span>List row</span><span>Time picker</span><span>Date picker</span><span>Empty state</span></div>
+        <ul class="list">
+          <li><code>DayloTheme</code> gives colors, type, shapes and spacing through CompositionLocals. Dark mode swaps the neutrals; section colors stay.</li>
+          <li>Own press feedback (a small scale-down) as an <code>Indication</code>. Touch targets at least 48 dp. Semantics roles on every component.</li>
+          <li>The sheet drags with <code>AnchoredDraggable</code>. Time and date pickers are the hardest parts, so they get built early.</li>
+          <li>The tab bar is liquid glass: screens scroll under it and show through, blurred and brighter, with a light edge on top. Compose draws its own UI, so this is our own glass effect, not Apple's system glass. Built with Haze 2.2 (haze-glass), which bends and blurs what is behind it on both phones. Older Android and phones with "Reduce transparency" on get a frosted or solid bar.</li>
+          <li>A gallery screen (debug builds only) shows every component in light, dark, English and Arabic. Each one also gets a screenshot test.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="codebox" style="margin-top:24px">
+      <div class="codebar"><span>core/designsystem/DayloTheme.kt</span><button class="copy" data-copy="code-theme">Copy</button></div>
+<pre id="code-theme"><code>@Immutable
+data class DayloColors(
+    val background: Color, val surface: Color, val text: Color, val muted: Color,
+    val ink: Color = Color(0xFF111111),          // text on every colored tile
+    val health: Color = Color(0xFF2ED47A), val water: Color = Color(0xFF3CC8FF),
+    val workout: Color = Color(0xFFFF6B6B), val money: Color = Color(0xFFFF8A1F),
+    val bills: Color = Color(0xFFFFD23F), val savings: Color = Color(0xFFC5F05A),
+    val reading: Color = Color(0xFF6E86FF), val notes: Color = Color(0xFFB98CFF),
+)
+
+val LocalDayloColors = staticCompositionLocalOf&lt;DayloColors&gt; { error("Wrap the UI in DayloTheme") }
+
+@Composable
+fun DayloTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -&gt; Unit) {
+    CompositionLocalProvider(
+        LocalDayloColors provides if (dark) DarkColors else LightColors,
+        LocalDayloType provides dayloType(readexPro()), // one family for English + Arabic
+        LocalDayloShapes provides DayloShapes(),
+        LocalIndication provides PressScale,
+        content = content,
+    )
+}
+
+object Daylo {
+    val colors: DayloColors @Composable get() = LocalDayloColors.current
+    val type: DayloType @Composable get() = LocalDayloType.current
+    val shapes: DayloShapes @Composable get() = LocalDayloShapes.current
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="band soft" id="architecture">
+  <div class="w">
+    <h2>Features sit on shared core modules, and nothing points upward</h2>
+    <p class="intro">Each feature is its own Gradle module. Features never import each other's code. When one feature needs another's data (Today shows medicines, bills and spending), it uses that feature's small <code>api</code> module: models and a read-only interface.</p>
+    <figure>
+      <div class="scroll">
+      <svg class="dg" viewBox="0 0 960 345" role="img" aria-label="Module graph: androidApp and iosApp host the shared module, which wires ten feature modules, which all use eight core modules">
+        <defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path style="fill:var(--mut)" d="M0 0L10 5L0 10z"/></marker></defs>
+        <text class="rl" x="8" y="42">Platform</text>
+        <text class="rl" x="8" y="130">App</text>
+        <text class="rl" x="8" y="216">Features</text>
+        <text class="rl" x="8" y="316">Core</text>
+        <rect class="bx" x="370" y="16" width="170" height="44" rx="12"/><text class="t" x="455" y="43" text-anchor="middle">androidApp</text>
+        <rect class="bx" x="580" y="16" width="170" height="44" rx="12"/><text class="t" x="665" y="43" text-anchor="middle">iosApp (Xcode)</text>
+        <line class="ln" x1="455" y1="60" x2="455" y2="98" marker-end="url(#m1)"/>
+        <line class="ln" x1="665" y1="60" x2="665" y2="98" marker-end="url(#m1)"/>
+        <text class="lb" x="560" y="84" text-anchor="middle">host</text>
+        <rect class="inv" x="330" y="100" width="460" height="50" rx="14"/>
+        <text class="it" x="560" y="121" text-anchor="middle">shared</text>
+        <text class="is" x="560" y="139" text-anchor="middle">App(), Metro graph, Navigation 3 host, tab bar</text>
+        <line class="ln" x1="560" y1="150" x2="560" y2="172"/>
+        <line class="ln" x1="196" y1="172" x2="907" y2="172"/>
+        <text class="lb" x="572" y="166">wires and navigates</text>
+        <g id="feat"></g>
+        <line class="ln" x1="206" y1="268" x2="904" y2="268"/>
+        <text class="lb" x="945" y="262" text-anchor="end">all features use</text>
+        <g id="core"></g>
+      </svg>
+      </div>
+      <figcaption>Arrows point at what a module depends on. Feature boxes use their section color. A black dot marks a feature that also publishes an <code>api</code> module (Today reads medicine, water, expenses, bills and reading; Bills writes an expense when you mark it paid).</figcaption>
+    </figure>
+    <div class="cols">
+      <div class="card">
+        <h3>Inside each feature</h3>
+        <pre><code>feature/water/
+  api/      WaterDay, WaterRepository (interface)
+  impl/
+    domain/        AddWater, ObserveTodayWater
+    data/          WaterRepositoryImpl, mappers
+    presentation/  WaterContract, WaterViewModel,
+                   WaterScreen
+    di/            bindings for Metro</code></pre>
+      </div>
+      <div class="card">
+        <h3>Rules the build checks (Konsist tests)</h3>
+        <ul>
+          <li>Domain code imports no Compose, Room, Android or iOS types.</li>
+          <li>ViewModels call use cases, never DAOs.</li>
+          <li>A feature can use another feature's <code>api</code>, never its <code>impl</code>.</li>
+          <li>Every screen has one State, one Intent and one Effect type. State is an immutable data class.</li>
+          <li>Screens are stateless: <code>Screen(state, onIntent)</code>.</li>
+          <li>UI uses only Daylo components. No Material imports anywhere.</li>
+          <li>Money is a <code>Money</code> value class over Long piasters (EGP 12.50 is 1250). No Double for money.</li>
+          <li>Time comes from an injected <code>AppClock</code>, so tests control "now".</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="mvi">
+  <div class="w">
+    <h2>Every screen runs the same MVI loop</h2>
+    <p class="intro">The screen only draws state and sends intents. The ViewModel is the only place that changes state, and it does so in one function. Data flows back from Room by itself, so after a reminder action or a backup restore every screen updates without extra code.</p>
+    <figure>
+      <div class="scroll">
+      <svg class="dg" viewBox="0 0 960 245" role="img" aria-label="MVI loop: the screen sends intents to the ViewModel, which calls use cases and repositories; data flows back to the ViewModel, which reduces it into a new state for the screen, and sends one-off effects">
+        <defs>
+          <marker id="mm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path style="fill:var(--mut)" d="M0 0L10 5L0 10z"/></marker>
+          <marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path style="fill:var(--orange)" d="M0 0L10 5L0 10z"/></marker>
+          <marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path style="fill:var(--green)" d="M0 0L10 5L0 10z"/></marker>
+          <marker id="mc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path style="fill:var(--coral)" d="M0 0L10 5L0 10z"/></marker>
+        </defs>
+        <rect x="20" y="70" width="170" height="60" rx="16" style="fill:var(--blue)"/><text class="tk" style="font-size:14px" x="105" y="96" text-anchor="middle">Screen</text><text class="sk" x="105" y="115" text-anchor="middle">Compose, stateless</text>
+        <rect class="inv" x="330" y="70" width="190" height="60" rx="16"/><text class="it" x="425" y="96" text-anchor="middle">ViewModel</text><text class="is" x="425" y="115" text-anchor="middle">handle(intent), reduce()</text>
+        <rect class="bx" x="610" y="70" width="140" height="60" rx="16"/><text class="t" x="680" y="96" text-anchor="middle">Use case</text><text class="s" x="680" y="115" text-anchor="middle">pure Kotlin</text>
+        <rect class="bx" x="800" y="70" width="150" height="60" rx="16"/><text class="t" x="875" y="96" text-anchor="middle">Repository</text><text class="s" x="875" y="115" text-anchor="middle">Room, DataStore</text>
+        <line x1="190" y1="88" x2="324" y2="88" style="stroke:var(--orange);stroke-width:3" marker-end="url(#mo)"/><text class="lb" x="258" y="78" text-anchor="middle">Intent</text>
+        <line x1="330" y1="114" x2="196" y2="114" style="stroke:var(--green);stroke-width:3" marker-end="url(#mg)"/><text class="lb" x="260" y="136" text-anchor="middle">State</text>
+        <line class="ln" x1="520" y1="88" x2="607" y2="88" marker-end="url(#mm)"/><text class="lb" x="565" y="80" text-anchor="middle">calls</text>
+        <line class="ln" x1="750" y1="88" x2="797" y2="88" marker-end="url(#mm)"/><text class="lb" x="775" y="58" text-anchor="middle">reads, writes</text>
+        <polyline class="ln" points="875,130 875,178 470,178 470,133" marker-end="url(#mm)"/><text class="lb" x="680" y="170" text-anchor="middle">Flow of data, updates by itself</text>
+        <polyline class="dash" points="380,130 380,222 105,222 105,134" style="stroke:var(--coral);stroke-width:2.5;fill:none" marker-end="url(#mc)"/><text class="lb" x="242" y="214" text-anchor="middle">Effect, once: toast, navigate</text>
+      </svg>
+      </div>
+      <figcaption>State is a StateFlow the screen collects. Effects go through a Channel, so a toast or a navigation happens exactly once, even after rotation.</figcaption>
+    </figure>
+    <div class="codebox">
+      <div class="codebar"><span>core/ui and feature/water, the whole pattern</span><button class="copy" data-copy="code-mvi">Copy</button></div>
+<pre id="code-mvi"><code>// core/ui: one small base class for every screen
+abstract class MviViewModel&lt;S : Any, I : Any, E : Any&gt;(initial: S) : ViewModel() {
+    private val _state = MutableStateFlow(initial)
+    val state: StateFlow&lt;S&gt; = _state.asStateFlow()
+
+    private val _effects = Channel&lt;E&gt;(Channel.BUFFERED)
+    val effects: Flow&lt;E&gt; = _effects.receiveAsFlow()
+
+    fun onIntent(intent: I) { viewModelScope.launch { handle(intent) } }
+
+    protected abstract suspend fun handle(intent: I)
+    protected fun reduce(change: S.() -&gt; S) = _state.update(change)
+    protected suspend fun send(effect: E) = _effects.send(effect)
+}
+
+// feature/water: the contract
+@Immutable
+data class WaterState(
+    val drankMl: Int = 0,
+    val goalMl: Int = 2500,
+    val entries: List&lt;WaterEntryUi&gt; = emptyList(),
+    val loading: Boolean = true,
+)
+sealed interface WaterIntent {
+    data class Add(val ml: Int) : WaterIntent
+    data class Undo(val entryId: Long) : WaterIntent
+}
+sealed interface WaterEffect {
+    data class ShowUndo(val entryId: Long) : WaterEffect
+}
+
+// feature/water: the ViewModel (Metro injects the constructor)
+class WaterViewModel(
+    observeToday: ObserveTodayWater,
+    private val addWater: AddWater,
+    private val removeWater: RemoveWater,
+) : MviViewModel&lt;WaterState, WaterIntent, WaterEffect&gt;(WaterState()) {
+
+    init {
+        observeToday()
+            .onEach { day -&gt;
+                reduce { copy(drankMl = day.totalMl, goalMl = day.goalMl,
+                              entries = day.entries.map { it.toUi() }, loading = false) }
+            }
+            .launchIn(viewModelScope)
+    }
+
+    override suspend fun handle(intent: WaterIntent) {
+        when (intent) {
+            is WaterIntent.Add  -&gt; send(WaterEffect.ShowUndo(addWater(intent.ml)))
+            is WaterIntent.Undo -&gt; removeWater(intent.entryId)
+        }
+    }
+}
+
+// feature/water: route (wiring) and screen (pure UI, easy to preview and test)
+@Composable
+fun WaterRoute(vm: WaterViewModel = metroViewModel()) {
+    val state by vm.state.collectAsStateWithLifecycle()
+    CollectEffects(vm.effects) { effect -&gt; /* show a Daylo toast with Undo */ }
+    WaterScreen(state, vm::onIntent)
+}
+
+@Composable
+fun WaterScreen(state: WaterState, onIntent: (WaterIntent) -&gt; Unit) { /* Daylo tiles only */ }</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="band soft" id="data">
+  <div class="w">
+    <h2>One Room database: money in piasters, schedules in local time</h2>
+    <p class="intro">One database file holds everything, so a backup is one file and a transaction can touch two features (marking a bill paid also writes an expense). Settings live in DataStore: language, theme, water goal and hours. Currency (EGP), units (kg, ml) and week start (Sunday) are fixed in one place in code (<code>AppConfig</code> in core/common), so they are easy to change later.</p>
+    <div class="tw">
+      <table class="stack">
+        <thead><tr><th>Table</th><th>Main fields</th><th>Why it looks like this</th></tr></thead>
+        <tbody>
+          <tr><td><span class="sq" style="--c:var(--green)"></span>medicine</td><td>name, dose, unit, form, stockCount, refillAt, startDate, endDate, active</td><td>Stock goes down by one with each dose taken; a warning shows at refillAt</td></tr>
+          <tr><td><span class="sq" style="--c:var(--green)"></span>medicine_schedule</td><td>medicineId, time (LocalTime), days of week</td><td>Local times keep working when you travel or the clock changes</td></tr>
+          <tr><td><span class="sq" style="--c:var(--green)"></span>dose_log</td><td>medicineId, scheduledAt, status, actedAt</td><td>Status is taken, skipped or missed; it feeds history and the week grid</td></tr>
+          <tr><td><span class="sq" style="--c:var(--aqua)"></span>water_entry</td><td>amountMl, at</td><td>A day's total is a sum query, so undo is just a delete</td></tr>
+          <tr><td><span class="sq" style="--c:var(--coral)"></span>exercise, workout, workout_set</td><td>name, type / startedAt, endedAt / exerciseId, reps, weightGrams, seconds</td><td>Grams avoid rounding errors; the screen shows kg</td></tr>
+          <tr><td><span class="sq" style="--c:var(--blue)"></span>book</td><td>title, author, status, totalPages, currentPage, rating, startedOn, finishedOn</td><td>Status is want, reading or finished</td></tr>
+          <tr><td><span class="sq" style="--c:var(--orange)"></span>category</td><td>name, icon, color</td><td>Shared by expenses and bills</td></tr>
+          <tr><td><span class="sq" style="--c:var(--orange)"></span>expense</td><td>amountPiasters, categoryId, note, date, billId</td><td>billId is set when the expense came from a paid bill</td></tr>
+          <tr><td><span class="sq" style="--c:var(--yellow)"></span>bill</td><td>name, amountPiasters, kind, cycle, nextDue, remindDaysBefore, active</td><td>Kind is subscription or bill; cycle is weekly, monthly, yearly or every N days</td></tr>
+          <tr><td><span class="sq" style="--c:var(--lime)"></span>savings_goal, savings_entry</td><td>name, targetPiasters, deadline / goalId, amountPiasters, at</td><td>Progress is the sum of entries, so taking money out is a negative entry</td></tr>
+          <tr><td><span class="sq" style="--c:var(--violet)"></span>note, tag, note_tag, note_fts</td><td>kind, title, body, url, pinned, createdAt, updatedAt</td><td>The FTS table makes search fast across thousands of notes</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small" style="margin-top:12px">Every schema version is exported to <code>/schemas</code> and has a migration test. Instants are stored in UTC; anything a person schedules is stored as a local date or time.</p>
+  </div>
+</section>
+
+<section class="band" id="reminders">
+  <div class="w">
+    <h2>Reminders: one shared planner, two platform schedulers</h2>
+    <p class="intro">This is the part that must never fail, so it gets built first and tested on real phones. The planner decides <em>when</em>; each platform only knows <em>how</em> to show a notification.</p>
+    <div class="cols">
+      <div class="tile" style="--c:var(--violet)">
+        <h3>Shared (commonMain)</h3>
+        <ul>
+          <li><b>ReminderPlanner</b>: a pure function. In: medicines, water settings, bills, now. Out: the next reminder times. Fully unit tested.</li>
+          <li><b>ReminderScheduler</b> interface: <code>replaceAll(reminders)</code>, <code>cancel(id)</code>.</li>
+          <li><b>ReminderActions</b>: Taken, Snooze, Skip. Each calls a use case, writes to the database, and Today updates.</li>
+          <li>Re-plan when data changes, the app opens, a reminder fires, the phone restarts or the time zone changes.</li>
+        </ul>
+      </div>
+      <div class="tile" style="--c:var(--green)">
+        <h3>Android</h3>
+        <ul>
+          <li>Exact alarms (<code>setExactAndAllowWhileIdle</code>), so battery saving can't delay a dose.</li>
+          <li><code>USE_EXACT_ALARM</code> permission. Fine here because the app is not on the Play Store.</li>
+          <li>Ask for notification permission (Android 13+). Channels: Medicine (high), Water (quiet), Bills.</li>
+          <li>Receivers for: alarm fired, action buttons, restart, time set, time zone change.</li>
+          <li>If a dose was already taken in the app, the alarm fires silently and shows nothing.</li>
+          <li>Settings links to "battery optimization: don't optimize".</li>
+        </ul>
+      </div>
+      <div class="tile" style="--c:var(--blue)">
+        <h3>iOS</h3>
+        <ul>
+          <li>UNUserNotificationCenter, with categories for the action buttons.</li>
+          <li>iOS keeps at most 64 waiting notifications. Budget: water uses repeating daily triggers (one slot per time), bills use one-off triggers, medicine gets one-off triggers for as many days as fit (3 doses a day is about 2 weeks).</li>
+          <li>The last slot says "Open Daylo to keep reminders on".</li>
+          <li>Re-plan on app open, after each action, and in background refresh when iOS allows it.</li>
+          <li>A small Swift delegate in iosApp passes the tapped action to shared Kotlin.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band ylw" id="arabic">
+  <div class="w">
+    <h2>Arabic and right-to-left from the first commit</h2>
+    <div class="cols">
+      <ul class="list">
+        <li>All text lives in <code>composeResources/values</code> and <code>values-ar</code>. No text in Kotlin code.</li>
+        <li>Layouts use start and end, never left and right. Icons with a direction are mirrored in right-to-left.</li>
+        <li>Numbers, money and dates go through one formatter per platform (<code>expect/actual</code> over NumberFormat and NSNumberFormatter), so digits and separators follow the language. In Arabic, digits are always Arabic-Indic (١٢٣): the formatter uses <code>ar-EG</code> with the <code>arab</code> number system, so it does not depend on phone settings.</li>
+      </ul>
+      <ul class="list">
+        <li>Font: bundle Readex Pro, only the weights we use (400, 600, 700). One family covers English and Arabic, so a line that mixes both languages (an Arabic note with "KMP" in it) looks even, on both phones. It is free under the SIL Open Font License.</li>
+        <li>Language follows the phone by default. Settings can switch it inside the app by overriding the locale with a CompositionLocal (the pattern in the Compose Multiplatform resources docs). Add <code>ar</code> to <code>CFBundleLocalizations</code> on iOS.</li>
+        <li>Screenshot tests run each component and screen in English and Arabic, light and dark.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="stack">
+  <div class="w">
+    <h2>Tech stack, checked on 10 December 2026</h2>
+    <div class="tw">
+      <table class="stack">
+        <thead><tr><th>Area</th><th>Choice</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Language</td><td>Kotlin 2.5.x (stable since 2 Dec 2026)</td><td>Newest stable. Drop to 2.4.21 if a library is not ready yet.</td></tr>
+          <tr><td>UI</td><td>Compose Multiplatform 1.11+, foundation and UI only</td><td>One UI for both phones, same look on each. iOS is stable; 1.11 renders on its own thread by default.</td></tr>
+          <tr><td>Design system</td><td>Own Daylo components, no Material dependency</td><td>The bold look you picked, with full control over every part.</td></tr>
+          <tr><td>Font</td><td>Readex Pro (weights 400, 600, 700), bundled in compose resources</td><td>One family covers English and Arabic, so both languages look the same on both phones. Free under the SIL Open Font License.</td></tr>
+          <tr><td>Glass tab bar</td><td>Haze 2.2 (haze-glass)</td><td>Compose has no built-in blur of what is behind a view. Haze 2.2 adds real liquid glass with fallbacks, on Android and iOS.</td></tr>
+          <tr><td>Build</td><td>Gradle 9.1+, AGP 9, version catalog, convention plugins in <code>build-logic</code></td><td>AGP 9 needs the Android app in its own <code>androidApp</code> module and <code>com.android.kotlin.multiplatform.library</code> for shared modules.</td></tr>
+          <tr><td>Navigation</td><td>Navigation 3 (multiplatform since CMP 1.10)</td><td>The back stack is a plain list you own, which fits MVI. One stack per tab.</td></tr>
+          <tr><td>ViewModel</td><td>androidx lifecycle-viewmodel, multiplatform</td><td>Same ViewModel on both platforms, with viewModelScope.</td></tr>
+          <tr><td>DI</td><td>Metro 1.x</td><td>Compile-time checked: a missing binding fails the build, not the app. Fallback: Koin.</td></tr>
+          <tr><td>Database</td><td>Room 3.0 with the bundled SQLite driver, KSP</td><td>Room 3 is built for KMP. Flow queries, migrations, FTS. Same SQLite version on both phones.</td></tr>
+          <tr><td>Settings</td><td>DataStore Preferences</td><td>Small key-value settings, observed as Flow.</td></tr>
+          <tr><td>Async, time, JSON</td><td>kotlinx-coroutines, kotlinx-datetime, kotlinx-serialization</td><td>Standard KMP basics; serialization also writes navigation keys and the backup file.</td></tr>
+          <tr><td>Strings</td><td>Compose Multiplatform resources</td><td>English and Arabic files, type-safe access.</td></tr>
+          <tr><td>Charts</td><td>Drawn with Compose Canvas in the design system</td><td>The charts are simple (bars, rings, stacked bar), and a library would bring its own look.</td></tr>
+          <tr><td>Files and images</td><td>FileKit, Coil 3</td><td>Save and open the backup file; receipt photos later.</td></tr>
+          <tr><td>Backup encryption</td><td>cryptography-kotlin (AES-GCM, key from your passphrase)</td><td>The backup file is useless to anyone without your passphrase.</td></tr>
+          <tr><td>Logging</td><td>Kermit</td><td>One logger for both platforms.</td></tr>
+          <tr><td>Code quality</td><td>Spotless with ktlint, detekt with Compose rules</td><td>Same style everywhere, Compose mistakes caught early.</td></tr>
+          <tr><td>Dev speed</td><td>Compose Hot Reload, shared @Preview</td><td>See UI changes without restarting.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band soft" id="structure">
+  <div class="w">
+    <h2>Project layout</h2>
+    <div class="codebox">
+      <div class="codebar"><span>daylo/</span><button class="copy" data-copy="code-tree">Copy</button></div>
+<pre id="code-tree"><code>daylo/
+├─ build-logic/          convention plugins: kmp-library, feature, compose, room
+├─ gradle/libs.versions.toml
+├─ androidApp/           Application, MainActivity, alarm, action and boot receivers
+├─ iosApp/               Xcode project, SwiftUI host, notification delegate
+├─ shared/               App(), Metro graph, Navigation 3 host, tab bar; iOS framework
+├─ core/
+│  ├─ common/            Money, AppClock, AppConfig, dispatchers, AppResult
+│  ├─ designsystem/      DayloTheme, tokens, fonts, components, charts, gallery
+│  ├─ ui/                MviViewModel, CollectEffects, formatters (expect/actual)
+│  ├─ database/          Room database, entities, DAOs, migrations, schemas
+│  ├─ datastore/         settings
+│  ├─ reminders/         ReminderPlanner + Android and iOS schedulers
+│  ├─ backup/            export and import of the encrypted file
+│  └─ testing/           fakes, test clock, in-memory database
+└─ feature/
+   ├─ today/
+   ├─ medicine/   api/  impl/
+   ├─ water/      api/  impl/
+   ├─ workout/
+   ├─ expenses/   api/  impl/
+   ├─ bills/      api/  impl/
+   ├─ savings/
+   ├─ reading/    api/  impl/
+   ├─ notes/
+   └─ settings/</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="phases">
+  <div class="w">
+    <h2>Six phases, each ending with an app you use</h2>
+    <p class="intro">The design system comes first, because every screen is built from it. Reminders come right after, because they matter most. Backup comes as soon as there is money data worth keeping. New ideas go to a backlog, not into the current phase.</p>
+    <div class="phases" id="phase-tiles"></div>
+  </div>
+</section>
+
+<section class="band soft" id="testing">
+  <div class="w">
+    <h2>Tests at every layer, plus a real-phone checklist</h2>
+    <div class="tw">
+      <table class="stack">
+        <thead><tr><th>Layer</th><th>Tool</th><th>What it proves</th></tr></thead>
+        <tbody>
+          <tr><td>Domain</td><td>kotlin.test in commonTest</td><td>Planner times, next due dates (a monthly bill on 31 January is due 28 February), money math</td></tr>
+          <tr><td>Data</td><td>In-memory Room, migration tests</td><td>Queries return the right rows; every old schema upgrades without data loss</td></tr>
+          <tr><td>ViewModel</td><td>Fakes, Turbine, coroutines-test</td><td>Given an intent, the right state and effects come out</td></tr>
+          <tr><td>UI</td><td>Compose UI tests (v2 APIs)</td><td>Key flows: add a medicine, take a dose, add an expense, restore a backup</td></tr>
+          <tr><td>Design system</td><td>Roborazzi screenshots</td><td>Every component and screen in light, dark, English and Arabic; layout breaks get caught</td></tr>
+          <tr><td>Architecture</td><td>Konsist</td><td>The layer rules above stay true as the code grows</td></tr>
+          <tr><td>Real phones</td><td>Manual checklist each release</td><td>Reminder fires after restart, time zone change, low battery mode, app swiped away, Do Not Disturb</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="risks">
+  <div class="w">
+    <h2>Risks and how the plan handles them</h2>
+    <div class="tw">
+      <table class="stack">
+        <thead><tr><th>Risk</th><th>What we do</th></tr></thead>
+        <tbody>
+          <tr><td>Medicine reminder late or missing</td><td>Exact alarms, re-plan on restart and time changes, battery help screen, real-phone checklist before each release</td></tr>
+          <tr><td>iOS 64-notification limit</td><td>Planner budget with medicine first, refill on every app open, final "open Daylo" notice</td></tr>
+          <tr><td>A fully custom UI takes longer than Material</td><td>One small component set built once in the design system; time and date pickers built early; gallery screen and screenshot tests keep it consistent</td></tr>
+          <tr><td>Accessibility gaps in custom parts</td><td>Ink text on every colored tile (contrast 4.5:1 or more), 48 dp touch targets, semantics roles, font scaling tested</td></tr>
+          <tr><td>Glass tab bar is slow or hard to read on some phones</td><td>Blur only the tab bar; solid bar on Android 11 and older and when "Reduce transparency" is on; test on a cheap Android phone</td></tr>
+          <tr><td>Losing data (nothing in the cloud)</td><td>Encrypted backup from phase 3, monthly backup reminder, restore tested Android to iOS</td></tr>
+          <tr><td>Database changes break old data</td><td>Exported schemas and a migration test for each version</td></tr>
+          <tr><td>Metro is a compiler plugin, so a Kotlin update can break it</td><td>Pin Kotlin in the version catalog, upgrade on purpose; Koin as fallback</td></tr>
+          <tr><td>Right-to-left layout bugs</td><td>Start and end only, mirrored icons, Arabic screenshot tests</td></tr>
+          <tr><td>Time zones and daylight saving</td><td>Schedules stored as local times; re-plan when the time zone changes</td></tr>
+          <tr><td>Too much at once</td><td>Each phase ships something usable; a backlog for new ideas</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band lim" id="answers">
+  <div class="w">
+    <h2>Your answers, now part of the plan</h2>
+    <ul class="qs">
+      <li>Arabic uses Arabic-Indic digits (١٢٣) for numbers, money, dates and times.</li>
+      <li>Units are kg for workouts and ml for water. No unit setting.</li>
+      <li>The week starts on Sunday: the medicine week grid, weekly charts and schedules.</li>
+      <li>App lock with fingerprint or Face ID comes in phase 6.</li>
+    </ul>
+    <p style="margin:14px 0 0">No open questions left.</p>
+  </div>
+</section>
+
+<footer class="band soft">
+  <div class="w">
+    <h2 class="h3">Sources for the versions</h2>
+    <ul>
+      <li><a href="https://kotlinlang.org/docs/releases.html">Kotlin releases</a></li>
+      <li><a href="https://blog.jetbrains.com/kotlin/2026/05/compose-multiplatform-1-11-0">Compose Multiplatform 1.11.0</a></li>
+      <li><a href="https://kotlinlang.org/docs/multiplatform/compose-navigation-3.html">Navigation 3 in Compose Multiplatform</a></li>
+      <li><a href="https://developer.android.com/jetpack/androidx/releases/room3">Room 3 release notes</a></li>
+      <li><a href="https://kotlinlang.org/docs/multiplatform/multiplatform-project-agp-9-migration.html">KMP projects on AGP 9</a></li>
+      <li><a href="https://zacsweers.github.io/metro">Metro</a></li>
+      <li><a href="https://chrisbanes.github.io/haze/latest/">Haze</a></li>
+      <li><a href="https://github.com/Kyant0/AndroidLiquidGlass/releases">Backdrop (Kyant) releases</a></li>
+      <li><a href="https://kotlinlang.org/docs/multiplatform/ios-liquid-glass.html">Liquid Glass and Compose Multiplatform on iOS</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* design system: swatches and type */
+const SW = [['Health and medicine','var(--green)','#2ED47A','Health tab, medicines, taken doses'],['Water','var(--aqua)','#3CC8FF','Water tile, ring and reminders'],['Workout','var(--coral)','#FF6B6B','Workouts, and warnings'],['Money and expenses','var(--orange)','#FF8A1F','Money tab and expenses'],['Bills','var(--yellow)','#FFD23F','Bills and subscriptions'],['Savings','var(--lime)','#C5F05A','Savings goals'],['Library and reading','var(--blue)','#6E86FF','Library tab and books'],['Notes','var(--violet)','#B98CFF','Notes and links']];
+$('#swatches').innerHTML = SW.map(([n,c,h,u])=>`<div class="sw" style="--c:${c}"><b>${n}</b><div><code>${h}</code><br><span>${u}</span></div></div>`).join('');
+const TY = [['40 / 700','40px','700','1,250 ml','١٬٢٥٠ مل','Display'],['32 / 700','32px','700','Good morning','صباح الخير','Title'],['16 / 600','16px','600','Medicines','الأدوية','Heading'],['15 / 400','15px','400','1 tablet · 8:00 AM','قرص واحد · ٨:٠٠ ص','Body'],['13 / 600','13px','600','Spent this month','مصروف هذا الشهر','Label']];
+$('#types').innerHTML = TY.map(([s,fs,fw,en,ar,n])=>`<div class="ty"><span style="font-size:${fs};font-weight:${fw}">${en} <span lang="ar" dir="rtl">${ar}</span></span><small>${n} ${s}</small></div>`).join('');
+
+/* architecture diagram rows */
+const feats = [['today',''],['medicine','var(--green)'],['water','var(--aqua)'],['workout','var(--coral)'],['expenses','var(--orange)'],['bills','var(--yellow)'],['savings','var(--lime)'],['reading','var(--blue)'],['notes','var(--violet)'],['settings','']];
+const apiF = ['medicine','water','expenses','bills','reading'];
+let fg = '';
+feats.forEach(([f,c],i)=>{const x=160+i*79;fg+=`<line class="ln" x1="${x+36}" y1="172" x2="${x+36}" y2="188" marker-end="url(#m1)"/>`+(c?`<rect x="${x}" y="190" width="72" height="44" rx="12" style="fill:${c}"/><text class="tk" x="${x+36}" y="216" text-anchor="middle">${f}</text>`:`<rect class="bx" x="${x}" y="190" width="72" height="44" rx="12"/><text class="c" x="${x+36}" y="216" text-anchor="middle">${f}</text>`)+(apiF.includes(f)?`<circle cx="${x+62}" cy="199" r="4" style="fill:#111"/>`:'')});
+[['Today tab',0,0],['Health tab',1,3],['Money tab',4,6],['Library tab',7,8]].forEach(([n,a,b])=>{const x1=160+a*79,x2=160+b*79+72;fg+=`<line class="ln" x1="${x1}" y1="241" x2="${x2}" y2="241" style="stroke-width:1"/><text class="lb" x="${(x1+x2)/2}" y="256" text-anchor="middle">${n}</text>`});
+$('#feat').innerHTML = fg;
+let cg = '';
+['common','designsystem','ui (MVI)','database','datastore','reminders','backup','testing'].forEach((c,i)=>{const x=160+i*99.7;cg+=`<line class="ln" x1="${x+46}" y1="268" x2="${x+46}" y2="288" marker-end="url(#m1)"/><rect class="bx" x="${x}" y="290" width="92" height="44" rx="12"/><text class="c" x="${x+46}" y="316" text-anchor="middle">${c}</text>`});
+$('#core').innerHTML = cg;
+
+/* phases */
+const PH = [
+ ['Foundation','Medium','var(--aqua)','Project with build-logic and version catalog; androidApp, iosApp and shared modules; core modules; Metro graph; Daylo design system (colors, Readex Pro, shapes, core components, glass tab bar, gallery screen); MVI base class; Navigation 3 with four tabs; Room database v1; English and Arabic strings; Konsist rules; GitHub Actions running tests.','The empty app runs on both phones with the glass tab bar, each tab keeps its own back stack, Arabic flips the layout, and CI is green.'],
+ ['Health basics','Large','var(--green)','ReminderPlanner and both schedulers; time picker component; Medicine (add, schedule, take or skip, stock and refill alert, 7-day history); Water (goal, quick add, reminders by interval); Today screen v1.','A medicine reminder arrives on time on both phones, also after a restart, and "Mark taken" in the notification updates Today.'],
+ ['Money and backup','Large','var(--orange)','Date picker and amount field; Expenses (categories, month view, chart); Bills and subscriptions (due reminders, Mark paid writes an expense); Savings goals; Today shows bills due and month spend; encrypted backup export and import.','A backup made on Android restores on iOS with nothing missing.'],
+ ['Library','Medium','var(--blue)','Reading list (status, pages, progress, rating); Notes and links (tags, pin, full-text search); share a link into Daylo from the browser (Android first, iOS share extension later).','You save a link from the browser and find it again by typing one word.'],
+ ['Workout','Medium','var(--coral)','Exercise list, fast set logging with "repeat last set", rest timer, history, progress chart per exercise.','Logging a repeated set takes two taps.'],
+ ['Polish','Medium','var(--violet)','App lock (fingerprint or Face ID), home-screen widgets (Glance on Android, WidgetKit on iOS), receipt photos, tablet layout, performance pass.','You use Daylo every day for two weeks with no missed reminder.']
+];
+$('#phase-tiles').innerHTML = PH.map(([n,s,c,w,d])=>`<article class="ph" style="--c:${c}"><header><h3>${n}</h3><span class="sz">${s}</span></header><p>${w}</p><div class="done"><b>Done when</b>${d}</div></article>`).join('');
+
+/* copy buttons */
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click', async()=>{
+  try{ await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent); b.textContent='Copied'; }
+  catch(e){ b.textContent='Select and copy'; }
+  setTimeout(()=>{ b.textContent='Copy'; },1800);
+}));
+
+/* prototype */
+const sv = d => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
+const I = {
+ today: sv('M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2zM5 9v10h14V9zm2 2h4v4H7z'),
+ health: sv('M12 21l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z'),
+ money: sv('M4 5h14a2 2 0 0 1 2 2v1h-7a3 3 0 0 0-3 3v2a3 3 0 0 0 3 3h7v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm9 5h8v4h-8a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1zm1.5 1a1 1 0 1 0 0 2 1 1 0 0 0 0-2z'),
+ library: sv('M6 2h12a2 2 0 0 1 2 2v14H7a1 1 0 0 0 0 2h13v2H7a3 3 0 0 1-3-3V4a2 2 0 0 1 2-2zm2 4v2h8V6z'),
+ plus: sv('M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z'),
+ check: sv('M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'),
+ pill: sv('M4.93 12.36l7.43-7.43a5.25 5.25 0 0 1 7.42 7.42l-7.42 7.43a5.25 5.25 0 0 1-7.43-7.42zm1.41 1.42a3.25 3.25 0 0 0 4.6 4.6l3.7-3.71-4.6-4.6z'),
+ drop: sv('M12 2.5S5 10 5 14.5a7 7 0 0 0 14 0C19 10 12 2.5 12 2.5z'),
+ lift: sv('M1 10h2V8h2v8H3v-2H1zm5-3h3v10H6zm9 0h3v10h-3zm4 1h2v2h2v4h-2v2h-2zM9 11h6v2H9z'),
+ book: sv('M6 2h12a2 2 0 0 1 2 2v14H7a1 1 0 0 0 0 2h13v2H7a3 3 0 0 1-3-3V4a2 2 0 0 1 2-2z'),
+ note: sv('M5 3h10l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm9 1.5V8h3.5zM7 11v2h10v-2zm0 4v2h7v-2z'),
+ link: sv('M8 11h8v2H8zM7 7h3v2H7a3 3 0 0 0 0 6h3v2H7A5 5 0 0 1 7 7zm7 0h3a5 5 0 0 1 0 10h-3v-2h3a3 3 0 0 0 0-6h-3z'),
+ search: sv('M10 3a7 7 0 0 1 5.6 11.19l5.1 5.1-1.41 1.42-5.1-5.1A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z'),
+ bill: sv('M6 2h12v20l-3-2-3 2-3-2-3 2zm3 5v2h6V7zm0 4v2h6v-2z')
+};
+const STATUS = '<svg width="40" height="12" viewBox="0 0 40 12" aria-hidden="true"><path fill="currentColor" d="M2 9h2v3H2zm4-3h2v6H6zm4-3h2v9h-2zm4-3h2v12h-2z"/><rect x="21" y="1" width="16" height="10" rx="2.5" fill="none" stroke="currentColor"/><rect x="23" y="3" width="10" height="6" rx="1" fill="currentColor"/><rect x="37.5" y="4" width="1.5" height="4" fill="currentColor"/></svg>';
+
+const L = {
+ en:{today:'Today',health:'Health',money:'Money',library:'Library',med:'Medicine',water:'Water',workout:'Workout',exp:'Expenses',bills:'Bills',sav:'Savings',read:'Reading',notes:'Notes',
+  hi:'Good morning',meds:'Medicines',take:'Take',markTaken:'Mark taken',dosesDone:'{a} of {b} taken',ml:'ml',mlOf:'of {a} ml',goal:'Goal {a} ml',billsSoon:'Bills due soon',spent:'Spent this month',readingNow:'Reading now',pageOf:'Page {a} of {b}',stock:'{a} left',refill:'Refill soon',daily:'Every day',thisWeek:'This week',addMed:'Add medicine',
+  waterRule:'Reminders every 2 hours, 8 AM to 10 PM',todayLog:"Today's log",lastWorkouts:'Recent workouts',exN:'{a} exercises · {b} min',bench:'Bench press, top set (kg)',weeks6:'Last 6 weeks',startWorkout:'Start workout',
+  thisMonth:'This month',recent:'Recent',perMonth:'Subscriptions and bills, per month',nBills:'{a} active',monthly:'Monthly',yearly:'Yearly',markPaid:'Mark paid',paidToast:'Paid. Added to expenses.',ofAmt:'of {a}',addedGoal:'Added to {a}',addGoal:'New goal',
+  wantRead:'Want to read',plus10:'+{a} pages',finished:'Finished this year: {a} books',search:'Search notes and links',all:'All',noMatch:'Nothing found',
+  quick:'Quick add',qExp:'Expense',qWater:'Water {a} ml',qNote:'Note',amount:'Amount',category:'Category',noteLbl:'Note (optional)',title:'Title',save:'Save',cancel:'Cancel',expSaved:'Expense saved',noteSaved:'Note saved',waterAdded:'{a} ml added',
+  takenToast:'{a}: marked as taken',snoozed:'Reminder again in {a} min',snooze:'Snooze {a} min',timeFor:'Time for {a}',now:'now',allDone:'All doses are taken today',amountErr:'Enter an amount',titleErr:'Enter a title',soon:'In the real app this opens its own screen',
+  c_food:'Food',c_transport:'Transport',c_home:'Home',c_fun:'Fun',c_bills:'Bills',c_health:'Health',t_kmp:'KMP',t_home:'Home',t_personal:'Personal',t_food:'Food'},
+ ar:{today:'اليوم',health:'الصحة',money:'المال',library:'المكتبة',med:'الأدوية',water:'الماء',workout:'التمارين',exp:'المصروفات',bills:'الفواتير',sav:'الادخار',read:'القراءة',notes:'الملاحظات',
+  hi:'صباح الخير',meds:'الأدوية',take:'تناول',markTaken:'تم التناول',dosesDone:'تم {a} من {b}',ml:'مل',mlOf:'من {a} مل',goal:'الهدف {a} مل',billsSoon:'فواتير قريبة',spent:'مصروف هذا الشهر',readingNow:'أقرأ الآن',pageOf:'صفحة {a} من {b}',stock:'متبقٍ {a}',refill:'قارب على النفاد',daily:'كل يوم',thisWeek:'هذا الأسبوع',addMed:'إضافة دواء',
+  waterRule:'تذكير كل ساعتين من ٨ صباحًا إلى ١٠ مساءً',todayLog:'سجل اليوم',lastWorkouts:'آخر التمارين',exN:'{a} تمارين · {b} دقيقة',bench:'ضغط البنش، أعلى مجموعة (كغ)',weeks6:'آخر ٦ أسابيع',startWorkout:'ابدأ التمرين',
+  thisMonth:'هذا الشهر',recent:'الأحدث',perMonth:'الاشتراكات والفواتير شهريًا',nBills:'{a} نشطة',monthly:'شهري',yearly:'سنوي',markPaid:'تم الدفع',paidToast:'تم الدفع وأُضيف إلى المصروفات.',ofAmt:'من {a}',addedGoal:'أُضيف إلى {a}',addGoal:'هدف جديد',
+  wantRead:'أريد قراءتها',plus10:'+{a} صفحات',finished:'أنهيت هذا العام: {a} كتب',search:'ابحث في الملاحظات والروابط',all:'الكل',noMatch:'لا توجد نتائج',
+  quick:'إضافة سريعة',qExp:'مصروف',qWater:'ماء {a} مل',qNote:'ملاحظة',amount:'المبلغ',category:'الفئة',noteLbl:'ملاحظة (اختياري)',title:'العنوان',save:'حفظ',cancel:'إلغاء',expSaved:'تم حفظ المصروف',noteSaved:'تم حفظ الملاحظة',waterAdded:'أُضيف {a} مل',
+  takenToast:'{a}: تم تسجيل الجرعة',snoozed:'سنذكرك بعد {a} دقائق',snooze:'تأجيل {a} د',timeFor:'حان وقت {a}',now:'الآن',allDone:'تم تناول كل جرعات اليوم',amountErr:'أدخل المبلغ',titleErr:'أدخل العنوان',soon:'في التطبيق الحقيقي تُفتح هنا شاشة خاصة',
+  c_food:'طعام',c_transport:'مواصلات',c_home:'المنزل',c_fun:'ترفيه',c_bills:'فواتير',c_health:'صحة',t_kmp:'KMP',t_home:'المنزل',t_personal:'شخصي',t_food:'طعام'}
+};
+
+const init = () => ({
+ lang:'en', tab:'today', seg:{health:'med',money:'exp',library:'read'}, q:'', tag:'all', cat:'food', sheet:null, toast:'', notif:null,
+ water:1250, goal:2500, wlog:[['07:40',250],['09:15',500],['11:30',250],['13:05',250]],
+ meds:[{id:'m1',name:{en:'Vitamin D',ar:'فيتامين د'},dose:{en:'1 tablet',ar:'قرص واحد'},time:'08:00',st:'taken',stock:18},
+       {id:'m2',name:{en:'Omega-3',ar:'أوميغا 3'},dose:{en:'1 capsule',ar:'كبسولة واحدة'},time:'14:00',st:'due',stock:6},
+       {id:'m3',name:{en:'Magnesium',ar:'مغنيسيوم'},dose:{en:'1 tablet',ar:'قرص واحد'},time:'21:00',st:'later',stock:24}],
+ week:[[1,1,1],[1,1,1],[1,0,1],[1,1,1],[1,1,0],[1,1,1]],
+ works:[{name:{en:'Push day',ar:'تمارين الدفع'},ago:2,ex:5,min:48},{name:{en:'Legs',ar:'تمارين الأرجل'},ago:4,ex:4,min:41},{name:{en:'Pull day',ar:'تمارين السحب'},ago:6,ex:5,min:52}],
+ bench:[60,62.5,62.5,65,67.5,70],
+ base:{food:6200,transport:2400,home:3800,fun:1300,bills:1650,health:900},
+ exps:[{cat:'food',note:{en:'Groceries',ar:'بقالة'},amt:1840.5,ago:0},{cat:'transport',note:{en:'Fuel',ar:'وقود'},amt:900,ago:1},{cat:'food',note:{en:'Coffee',ar:'قهوة'},amt:85,ago:1},{cat:'home',note:{en:'Cleaning supplies',ar:'مواد تنظيف'},amt:420,ago:3},{cat:'fun',note:{en:'Cinema',ar:'سينما'},amt:350,ago:5}],
+ bills:[{id:'b1',name:{en:'Internet',ar:'الإنترنت'},amt:650,cyc:'m',due:3},{id:'b2',name:{en:'Phone plan',ar:'باقة الجوال'},amt:300,cyc:'m',due:6},{id:'b3',name:{en:'Music streaming',ar:'بث الموسيقى'},amt:100,cyc:'m',due:12},{id:'b4',name:{en:'Cloud storage',ar:'التخزين السحابي'},amt:1200,cyc:'y',due:41}],
+ goals:[{id:'g1',name:{en:'Emergency fund',ar:'صندوق الطوارئ'},saved:48000,target:90000},{id:'g2',name:{en:'New laptop',ar:'حاسوب جديد'},saved:18000,target:60000},{id:'g3',name:{en:'Summer trip',ar:'رحلة الصيف'},saved:9000,target:30000}],
+ books:[{id:'k1',st:'now',title:{en:'Meditations',ar:'التأملات'},author:{en:'Marcus Aurelius',ar:'ماركوس أوريليوس'},page:112,pages:254},
+        {id:'k2',st:'now',title:{en:'Clean Architecture',ar:'العمارة النظيفة'},author:{en:'Robert C. Martin',ar:'روبرت سي. مارتن'},page:210,pages:432},
+        {id:'k3',st:'want',title:{en:'Deep Work',ar:'العمل العميق'},author:{en:'Cal Newport',ar:'كال نيوبورت'}},
+        {id:'k4',st:'want',title:{en:'The Pragmatic Programmer',ar:'المبرمج العملي'},author:{en:'Andrew Hunt, David Thomas',ar:'أندرو هانت وديفيد توماس'}}],
+ notes:[{k:'link',title:{en:'Navigation 3 in Compose Multiplatform',ar:'Navigation 3 في Compose Multiplatform'},host:'kotlinlang.org',tags:['kmp']},
+        {k:'note',title:{en:'Car service',ar:'صيانة السيارة'},sub:{en:'Check brakes and oil at next visit',ar:'فحص الفرامل والزيت في الزيارة القادمة'},tags:['home']},
+        {k:'link',title:{en:'Room 3.0 release notes',ar:'ملاحظات إصدار Room 3.0'},host:'developer.android.com',tags:['kmp']},
+        {k:'note',title:{en:'Gift ideas',ar:'أفكار هدايا'},sub:{en:'Book light, warm scarf, a plant',ar:'مصباح قراءة، وشاح دافئ، نبتة'},tags:['personal']},
+        {k:'link',title:{en:'Easy lentil soup',ar:'شوربة عدس سهلة'},host:'example.com',tags:['food']}]
+});
+let S = init();
+const CATS = ['food','transport','home','fun','health'];
+const TABC = {today:'',health:'var(--green)',money:'var(--orange)',library:'var(--blue)'};
+const CATC = {food:'var(--orange)',transport:'var(--blue)',home:'var(--violet)',fun:'var(--coral)',bills:'var(--yellow)',health:'var(--green)'};
+const TAGC = {kmp:'var(--blue)',home:'var(--orange)',personal:'var(--violet)',food:'var(--coral)'};
+const SEG = {health:['med','water','workout'],money:['exp','bills','sav'],library:['read','notes']};
+const SEGK = {med:'med',water:'water',workout:'workout',exp:'exp',bills:'bills',sav:'sav',read:'read',notes:'notes'};
+
+const loc = () => S.lang === 'ar' ? 'ar-EG-u-nu-arab' : 'en';
+const t = (k,a,b) => (L[S.lang][k] ?? k).replace('{a}',a).replace('{b}',b);
+const raw = o => o ? (o[S.lang] ?? o.en) : '';
+const nm = o => esc(raw(o));
+const num = (n,d=0) => new Intl.NumberFormat(loc(),{minimumFractionDigits:d,maximumFractionDigits:d}).format(n);
+const cur = (n,d=2) => new Intl.NumberFormat(loc(),{style:'currency',currency:'EGP',minimumFractionDigits:d,maximumFractionDigits:d}).format(n);
+const pct = p => new Intl.NumberFormat(loc(),{style:'percent'}).format(p);
+const hmDate = hm => { const [h,m] = hm.split(':').map(Number); const d = new Date(); d.setHours(h,m,0,0); return d; };
+const time = hm => new Intl.DateTimeFormat(loc(),{hour:'numeric',minute:'2-digit'}).format(hmDate(hm));
+const rel = d => new Intl.RelativeTimeFormat(loc(),{numeric:'auto'}).format(d,'day');
+const latin = s => s.replace(/[٠-٩]/g, c => String(c.charCodeAt(0)-1632)).replace(/[٫,]/g,'.');
+const pad = n => String(n).padStart(2,'0');
+const pw = (a,b) => Math.min(100, a/b*100).toFixed(1);
+
+const ring = (size,stroke) => { const r=(size-stroke)/2, c=2*Math.PI*r, p=Math.min(1,S.water/S.goal), h=size/2;
+ return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${pct(p)}"><circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="rgba(17,17,17,.15)" stroke-width="${stroke}"/><circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="#111" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 ${h} ${h})" style="transition:stroke-dasharray .4s ease"/><text x="${h}" y="${h}" text-anchor="middle" dominant-baseline="central" font-size="${Math.round(size/5)}" font-weight="700" fill="#111">${pct(p)}</text></svg>`; };
+const catTotals = () => { const o = {...S.base}; S.exps.forEach(x => { o[x.cat] = (o[x.cat]||0) + x.amt; }); return o; };
+const monthTotal = () => Object.values(catTotals()).reduce((a,b)=>a+b,0);
+
+function vToday(){
+ const done = S.meds.filter(m=>m.st==='taken').length;
+ const g = S.goals[0], book = S.books.find(b=>b.st==='now');
+ const soon = [...S.bills].sort((a,b)=>a.due-b.due).slice(0,2);
+ return `<section class="a-tile" style="--c:var(--green)"><div class="a-th"><span class="a-lab">${t('meds')}</span><span class="a-num s">${num(done)}<small>/${num(S.meds.length)}</small></span></div>
+  ${S.meds.map(m=>`<div class="a-mr"><div class="a-tx"><b>${nm(m.name)}</b><span>${nm(m.dose)} · ${time(m.time)}</span></div>${m.st==='taken'?`<span class="a-ok" aria-label="${t('markTaken')}">${I.check}</span>`:`<button class="a-btn" data-act="take" data-id="${m.id}">${t('take')}</button>`}</div>`).join('')}</section>
+ <div class="a-g2">
+  <section class="a-tile" style="--c:var(--aqua)"><span class="a-lab">${t('water')}</span><p class="a-num">${num(S.water)}</p><span class="a-sm">${t('mlOf',num(S.goal))}</span><div class="a-bar"><i style="width:${pw(S.water,S.goal)}%"></i></div><button class="a-btn a-full" data-act="water" data-v="250">+${num(250)} ${t('ml')}</button></section>
+  <section class="a-tile" style="--c:var(--lime)"><span class="a-lab">${t('sav')}</span><p class="a-num">${pct(g.saved/g.target)}</p><span class="a-sm">${nm(g.name)}</span><div class="a-bar"><i style="width:${pw(g.saved,g.target)}%"></i></div><span class="a-sm">${cur(g.saved,0)}</span></section>
+ </div>
+ <section class="a-tile" style="--c:var(--orange)"><span class="a-lab">${t('spent')}</span><p class="a-num">${cur(monthTotal(),0)}</p><span class="a-sub2">${t('billsSoon')}</span>
+  ${soon.map(b=>`<div class="a-mr"><div class="a-tx"><b>${nm(b.name)}</b><span>${rel(b.due)}</span></div><span class="a-amt">${cur(b.amt)}</span></div>`).join('')}</section>
+ <section class="a-tile" style="--c:var(--blue)"><span class="a-lab">${t('readingNow')}</span><p class="a-bk">${nm(book.title)}</p><span class="a-sm">${nm(book.author)} · ${t('pageOf',num(book.page),num(book.pages))}</span><div class="a-bar"><i style="width:${pw(book.page,book.pages)}%"></i></div></section>`;
+}
+function vMed(){
+ const now = new Date(), dow = now.getDay();
+ const days = [...Array(7)].map((_,i)=>{const d=new Date(now);d.setDate(d.getDate()-dow+i);return new Intl.DateTimeFormat(loc(),{weekday:'narrow'}).format(d)});
+ const grid = [...S.week.slice(6-dow), S.meds.map(m=>m.st==='taken'?1:2), ...Array(6-dow).fill([3,3,3])];
+ const taken = grid.flat().filter(v=>v===1).length;
+ return `<section class="a-card"><div class="a-th"><h3>${t('thisWeek')}</h3><span class="a-mut">${t('dosesDone',num(taken),num((dow+1)*3))}</span></div>
+  <div class="a-week">${grid.map((col,i)=>`<div>${days[i]}${col.map(v=>`<i class="a-dot ${v===0?'no':v===2?'wait':v===3?'fut':''}"></i>`).join('')}</div>`).join('')}</div></section>
+ <section class="a-card">${S.meds.map(m=>`<div class="a-li"><span class="a-sq" style="--c:var(--green)">${I.pill}</span><div class="a-tx"><b>${nm(m.name)}</b><span>${nm(m.dose)} · ${t('daily')}</span><span>${time(m.time)}</span></div><div class="a-end"><span class="a-mut">${t('stock',num(m.stock))}</span>${m.stock<10?`<span class="a-pill" style="--c:var(--coral)">${t('refill')}</span>`:''}</div></div>`).join('')}</section>
+ <button class="a-btn2 a-full" data-act="soon">${t('addMed')}</button>`;
+}
+function vWater(){
+ return `<section class="a-tile a-center" style="--c:var(--aqua)">${ring(170,16)}<p class="a-num">${num(S.water)} <small>${t('ml')}</small></p><span class="a-sm">${t('goal',num(S.goal))}</span>
+  <div class="a-btns">${[250,500].map(v=>`<button class="a-btn" data-act="water" data-v="${v}">+${num(v)} ${t('ml')}</button>`).join('')}</div><span class="a-sm" style="margin-top:8px">${t('waterRule')}</span></section>
+ <section class="a-card"><h3>${t('todayLog')}</h3>${S.wlog.slice().reverse().map(([hm,ml])=>`<div class="a-li"><span class="a-sq" style="--c:var(--aqua)">${I.drop}</span><div class="a-tx"><b>${num(ml)} ${t('ml')}</b></div><span class="a-mut a-amt">${time(hm)}</span></div>`).join('')}</section>`;
+}
+function vWork(){
+ return `<section class="a-tile" style="--c:var(--coral)"><span class="a-lab">${t('bench')}</span><div class="a-cols">${S.bench.map(v=>`<div><span>${num(v,v%1?1:0)}</span><i style="height:${Math.round(18+(v-55)/15*72)}px"></i></div>`).join('')}</div><span class="a-sm">${t('weeks6')}</span></section>
+ <section class="a-card"><h3>${t('lastWorkouts')}</h3>${S.works.map(w=>`<div class="a-li"><span class="a-sq" style="--c:var(--coral)">${I.lift}</span><div class="a-tx"><b>${nm(w.name)}</b><span>${t('exN',num(w.ex),num(w.min))}</span></div><span class="a-mut a-amt">${rel(-w.ago)}</span></div>`).join('')}</section>
+ <button class="a-btn2 a-full" data-act="soon">${t('startWorkout')}</button>`;
+}
+function vExp(){
+ const arr = Object.entries(catTotals()).sort((a,b)=>b[1]-a[1]), total = monthTotal();
+ return `<section class="a-card"><span class="a-mut">${t('thisMonth')}</span><p class="a-num">${cur(total,0)}</p>
+  <div class="a-stack">${arr.map(([c,v])=>`<i style="width:${(v/total*100).toFixed(2)}%;background:${CATC[c]}"></i>`).join('')}</div>
+  <div class="a-legend">${arr.map(([c,v])=>`<div class="a-lg" style="--c:${CATC[c]}"><i></i><span>${t('c_'+c)}</span><b class="a-amt">${cur(v,0)}</b></div>`).join('')}</div></section>
+ <section class="a-card"><h3>${t('recent')}</h3>${S.exps.slice(0,6).map(x=>`<div class="a-li"><span class="a-sq" style="--c:${CATC[x.cat]}">${x.cat==='bills'?I.bill:I.money}</span><div class="a-tx"><b>${nm(x.note)}</b><span>${t('c_'+x.cat)} · ${rel(-x.ago)}</span></div><span class="a-amt">${cur(x.amt)}</span></div>`).join('')}</section>`;
+}
+function vBills(){
+ const pm = S.bills.reduce((s,b)=>s+(b.cyc==='m'?b.amt:b.amt/12),0);
+ return `<section class="a-tile" style="--c:var(--yellow)"><span class="a-lab">${t('perMonth')}</span><p class="a-num">${cur(pm,0)}</p><span class="a-sm">${t('nBills',num(S.bills.length))}</span></section>
+ <section class="a-card">${[...S.bills].sort((a,b)=>a.due-b.due).map(b=>`<div class="a-li"><span class="a-sq" style="--c:var(--yellow)">${I.bill}</span><div class="a-tx"><b>${nm(b.name)}</b><span>${cur(b.amt)} · ${t(b.cyc==='m'?'monthly':'yearly')}</span>${b.due<=3?`<span class="a-pill" style="--c:var(--coral)">${rel(b.due)}</span>`:`<span>${rel(b.due)}</span>`}</div><button class="a-btn2" data-act="paid" data-id="${b.id}">${t('markPaid')}</button></div>`).join('')}</section>`;
+}
+function vSav(){
+ return S.goals.map(g=>`<section class="a-tile" style="--c:var(--lime)"><div class="a-th"><span class="a-lab">${nm(g.name)}</span><span class="a-lab">${pct(g.saved/g.target)}</span></div><p class="a-num">${cur(g.saved,0)}</p><span class="a-sm">${t('ofAmt',cur(g.target,0))}</span>
+  <div class="a-bar"><i style="width:${pw(g.saved,g.target)}%"></i></div><div class="a-btns end"><button class="a-btn" data-act="goal" data-id="${g.id}">+ ${cur(500,0)}</button></div></section>`).join('')
+  + `<button class="a-btn2 a-full" data-act="soon">${t('addGoal')}</button>`;
+}
+function vRead(){
+ const now = S.books.filter(b=>b.st==='now'), want = S.books.filter(b=>b.st==='want');
+ return now.map((b,i)=>`<section class="a-card a-book"><span class="a-cover" style="--c:${i%2?'var(--violet)':'var(--blue)'}">${I.book}</span><div class="a-tx"><b>${nm(b.title)}</b><span>${nm(b.author)}</span><span>${t('pageOf',num(b.page),num(b.pages))}</span>
+  <div class="a-bar n" style="--c:${i%2?'var(--violet)':'var(--blue)'}"><i style="width:${pw(b.page,b.pages)}%"></i></div><div class="a-btns"><button class="a-btn2" data-act="pages" data-id="${b.id}">${t('plus10',num(10))}</button></div></div></section>`).join('')
+ + `<section class="a-card"><h3>${t('wantRead')}</h3>${want.map(b=>`<div class="a-li"><span class="a-sq" style="--c:var(--blue)">${I.book}</span><div class="a-tx"><b>${nm(b.title)}</b><span>${nm(b.author)}</span></div></div>`).join('')}</section>
+ <p class="a-mut a-c">${t('finished',num(7))}</p>`;
+}
+function noteList(){
+ const q = S.q.trim().toLowerCase();
+ const list = S.notes.filter(n=>(S.tag==='all'||n.tags.includes(S.tag)) && (!q || (raw(n.title)+' '+(n.host||raw(n.sub))).toLowerCase().includes(q)));
+ if(!list.length) return `<p class="a-mut a-c" style="padding:16px">${t('noMatch')}</p>`;
+ return `<div class="a-notes">${list.map(n=>`<article class="a-note" style="--c:${TAGC[n.tags[0]]||'var(--violet)'}">${n.k==='link'?I.link:I.note}<b>${nm(n.title)}</b><span>${n.k==='link'?esc(n.host):nm(n.sub)}</span></article>`).join('')}</div>`;
+}
+function vNotes(){
+ return `<label class="a-search">${I.search}<input id="q" type="search" placeholder="${t('search')}" aria-label="${t('search')}" autocomplete="off"></label>
+ <div class="a-chips">${['all','kmp','home','personal','food'].map(g=>`<button class="a-chip ${S.tag===g?'on':''}" data-act="tag" data-v="${g}">${g==='all'?t('all'):t('t_'+g)}</button>`).join('')}</div><div id="nl">${noteList()}</div>`;
+}
+const VIEWS = {
+ today: vToday,
+ health: () => ({med:vMed,water:vWater,workout:vWork})[S.seg.health](),
+ money: () => ({exp:vExp,bills:vBills,sav:vSav})[S.seg.money](),
+ library: () => ({read:vRead,notes:vNotes})[S.seg.library]()
+};
+const segs = () => `<div class="a-seg" role="tablist">${SEG[S.tab].map(k=>{const on=S.seg[S.tab]===k;return `<button role="tab" aria-selected="${on}" class="${on?'on':''}" data-act="seg" data-v="${k}">${t(SEGK[k])}</button>`}).join('')}</div>`;
+function vSheet(){
+ if(!S.sheet) return '';
+ let b = '';
+ if(S.sheet==='menu') b = `<h3>${t('quick')}</h3><div class="a-qa">
+  <button style="--c:var(--orange)" data-act="sheet" data-v="exp">${I.money}<span>${t('qExp')}</span></button>
+  <button style="--c:var(--aqua)" data-act="water" data-v="250">${I.drop}<span>${t('qWater',num(250))}</span></button>
+  <button style="--c:var(--violet)" data-act="sheet" data-v="note">${I.note}<span>${t('qNote')}</span></button></div>`;
+ if(S.sheet==='exp') b = `<h3>${t('qExp')}</h3>
+  <label class="a-fl">${t('amount')}<input id="f-amt" class="a-in big" inputmode="decimal" autocomplete="off" placeholder="${num(0,2)}"></label>
+  <div class="a-fl">${t('category')}<div class="a-chips">${CATS.map(c=>`<button class="a-chip cc ${S.cat===c?'on':''}" style="--c:${CATC[c]}" data-act="cat" data-v="${c}">${t('c_'+c)}</button>`).join('')}</div></div>
+  <label class="a-fl">${t('noteLbl')}<input id="f-note" class="a-in" autocomplete="off"></label>
+  <p class="a-err" id="f-err" role="alert"></p>
+  <div class="a-act"><button class="a-link" data-act="close">${t('cancel')}</button><button class="a-btn2" data-act="saveExp">${t('save')}</button></div>`;
+ if(S.sheet==='note') b = `<h3>${t('qNote')}</h3>
+  <label class="a-fl">${t('title')}<input id="f-title" class="a-in" autocomplete="off"></label>
+  <p class="a-err" id="f-err" role="alert"></p>
+  <div class="a-act"><button class="a-link" data-act="close">${t('cancel')}</button><button class="a-btn2" data-act="saveNote">${t('save')}</button></div>`;
+ return `<div class="a-scrim" data-act="close"></div><div class="a-sheet" role="dialog" aria-modal="true"><div class="a-handle"></div>${b}</div>`;
+}
+function vNotif(){
+ if(!S.notif) return '';
+ const m = S.meds.find(x=>x.id===S.notif);
+ return `<div class="a-notif" role="alert"><div class="a-nh"><span class="a-sq" style="--c:var(--green)">${I.pill}</span><span>Daylo · ${t('now')}</span></div><b>${t('timeFor',nm(m.name))}</b><p>${nm(m.dose)} · ${time(m.time)}</p>
+  <div class="a-nb"><button data-act="nTake">${t('markTaken')}</button><button data-act="nSnooze">${t('snooze',num(10))}</button></div></div>`;
+}
+
+const scr = $('#scr');
+function render(){
+ const key = S.tab + (S.seg[S.tab]||'');
+ const old = scr.querySelector('.a-body');
+ const top = old && scr.dataset.k===key ? old.scrollTop : 0;
+ scr.lang = S.lang; scr.dir = S.lang==='ar' ? 'rtl' : 'ltr'; scr.dataset.k = key;
+ const col = TABC[S.tab];
+ scr.style.setProperty('--tab', col || 'transparent');
+ const tabs = [['today',I.today],['health',I.health],['money',I.money],['library',I.library]];
+ scr.innerHTML = `<header class="a-hd ${col?'on':''}"><div class="a-st"><span>${new Intl.DateTimeFormat(loc(),{hour:'numeric',minute:'2-digit'}).format(new Date())}</span>${STATUS}</div>
+  <h2>${S.tab==='today'?t('hi'):t(S.tab)}</h2>${S.tab==='today'?`<p class="a-date">${new Intl.DateTimeFormat(loc(),{weekday:'long',day:'numeric',month:'long'}).format(new Date())}</p>`:segs()}</header>
+ <div class="a-body">${VIEWS[S.tab]()}</div>
+ <button class="a-fab" style="--f:${col||'var(--a-btn)'};--fo:${col?'#111':'var(--a-onbtn)'}" data-act="sheet" data-v="menu" aria-label="${t('quick')}">${I.plus}</button>
+ <nav class="a-nav">${tabs.map(([k,ic])=>`<button class="${S.tab===k?'on':''}" style="--c:${TABC[k]||'var(--a-btn)'};--co:${TABC[k]?'#111':'var(--a-onbtn)'}" data-act="tab" data-v="${k}" aria-label="${t(k)}" ${S.tab===k?'aria-current="page"':''}>${ic}<span>${t(k)}</span></button>`).join('')}</nav>
+ ${vSheet()}${S.toast?`<div class="a-toast" role="status">${esc(S.toast)}</div>`:''}${vNotif()}`;
+ scr.querySelector('.a-body').scrollTop = top;
+ const q = scr.querySelector('#q'); if(q) q.value = S.q;
+ const f = scr.querySelector('.a-sheet input'); if(f) f.focus({preventScroll:true});
+}
+let tt;
+function toast(m){ S.toast = m; render(); clearTimeout(tt); tt = setTimeout(()=>{ S.toast=''; scr.querySelector('.a-toast')?.remove(); }, 2600); }
+function addWater(ml){ const d = new Date(); S.water += ml; S.wlog.push([pad(d.getHours())+':'+pad(d.getMinutes()), ml]); }
+function takeMed(id){ const m = S.meds.find(x=>x.id===id); m.st='taken'; m.stock=Math.max(0,m.stock-1); if(S.notif===id) S.notif=null; toast(t('takenToast',raw(m.name))); }
+function err(k){ const e = scr.querySelector('#f-err'); if(e) e.textContent = t(k); }
+
+scr.addEventListener('click', e => {
+ const b = e.target.closest('[data-act]'); if(!b) return;
+ const a = b.dataset.act, v = b.dataset.v, id = b.dataset.id;
+ switch(a){
+  case 'tab': S.tab = v; S.sheet = null; break;
+  case 'seg': S.seg[S.tab] = v; break;
+  case 'take': return takeMed(id);
+  case 'nTake': return takeMed(S.notif);
+  case 'nSnooze': S.notif = null; return toast(t('snoozed',num(10)));
+  case 'water': addWater(+v); S.sheet = null; return toast(t('waterAdded',num(+v)));
+  case 'sheet': S.sheet = v; S.cat = 'food'; break;
+  case 'close': S.sheet = null; break;
+  case 'cat': S.cat = v; scr.querySelectorAll('[data-act=cat]').forEach(c=>c.classList.toggle('on', c.dataset.v===v)); return;
+  case 'saveExp': {
+   const amt = parseFloat(latin(scr.querySelector('#f-amt').value.trim()));
+   if(!(amt > 0)) return err('amountErr');
+   const txt = scr.querySelector('#f-note').value.trim();
+   S.exps.unshift({cat:S.cat, note: txt ? {en:txt, ar:txt} : {en:L.en['c_'+S.cat], ar:L.ar['c_'+S.cat]}, amt:Math.round(amt*100)/100, ago:0});
+   S.sheet = null; return toast(t('expSaved'));
+  }
+  case 'saveNote': {
+   const txt = scr.querySelector('#f-title').value.trim();
+   if(!txt) return err('titleErr');
+   S.notes.unshift({k:'note', title:{en:txt, ar:txt}, sub:{en:'',ar:''}, tags:['personal']});
+   S.sheet = null; return toast(t('noteSaved'));
+  }
+  case 'paid': {
+   const bl = S.bills.find(x=>x.id===id); bl.due += bl.cyc==='m' ? 30 : 365;
+   S.exps.unshift({cat:'bills', note:bl.name, amt:bl.amt, ago:0});
+   return toast(t('paidToast'));
+  }
+  case 'goal': { const g = S.goals.find(x=>x.id===id); g.saved = Math.min(g.target, g.saved+500); return toast(t('addedGoal',raw(g.name))); }
+  case 'pages': { const k = S.books.find(x=>x.id===id); k.page = Math.min(k.pages, k.page+10); break; }
+  case 'tag': S.tag = v; break;
+  case 'soon': return toast(t('soon'));
+ }
+ render();
+});
+scr.addEventListener('input', e => { if(e.target.id==='q'){ S.q = e.target.value; const nl = scr.querySelector('#nl'); if(nl) nl.innerHTML = noteList(); } });
+scr.addEventListener('keydown', e => {
+ if(e.key==='Escape' && S.sheet){ S.sheet = null; render(); }
+ if(e.key==='Enter' && e.target.closest('.a-sheet input')){ const s = scr.querySelector('[data-act=saveExp],[data-act=saveNote]'); if(s) s.click(); }
+});
+
+function setLang(l){ S.lang = l; $('#lang-en').setAttribute('aria-pressed', String(l==='en')); $('#lang-ar').setAttribute('aria-pressed', String(l==='ar')); render(); }
+$('#lang-en').addEventListener('click', ()=>setLang('en'));
+$('#lang-ar').addEventListener('click', ()=>setLang('ar'));
+$('#ping').addEventListener('click', ()=>{ const m = S.meds.find(x=>x.st!=='taken'); if(!m) return toast(t('allDone')); S.notif = m.id; S.sheet = null; render(); });
+$('#reset').addEventListener('click', ()=>{ const l = S.lang; S = init(); S.lang = l; render(); });
+
+render();
+}
+</script>
+</body>
+</html>

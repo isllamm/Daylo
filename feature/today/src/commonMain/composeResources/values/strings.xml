@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today_greeting_morning">Good morning</string>
+    <string name="today_greeting_afternoon">Good afternoon</string>
+    <string name="today_greeting_evening">Good evening</string>
+    <string name="today_greeting_night">Good night</string>
+    <string name="today_settings">Settings</string>
+    <string name="today_empty_title">Your day starts here</string>
+    <string name="today_empty_body">Medicine, water, money and reading will show up here as you add them.</string>
+</resources>

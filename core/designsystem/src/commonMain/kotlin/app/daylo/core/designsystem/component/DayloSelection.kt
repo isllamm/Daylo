@@ -1,0 +1,74 @@
+package app.daylo.core.designsystem.component
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import app.daylo.core.designsystem.theme.Daylo
+import app.daylo.core.designsystem.theme.DayloPalette
+import app.daylo.core.designsystem.theme.DayloShapes
+
+/** Pick one of a few options, such as Theme: System / Light / Dark. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun <T> DayloSegments(
+    options: List<T>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    label: @Composable (T) -> String,
+    modifier: Modifier = Modifier,
+) {
+    FlowRow(
+        modifier.selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        options.forEach { option ->
+            val isSelected = option == selected
+            val background by animateColorAsState(if (isSelected) Daylo.colors.button else Daylo.colors.surfaceAlt)
+            val content by animateColorAsState(if (isSelected) Daylo.colors.onButton else Daylo.colors.text)
+            Box(
+                Modifier
+                    .selectable(selected = isSelected, role = Role.RadioButton, onClick = { onSelect(option) })
+                    .height(40.dp)
+                    .clip(DayloShapes.pill)
+                    .background(background)
+                    .padding(horizontal = 16.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                DayloText(label(option), style = Daylo.type.label, color = content, maxLines = 1)
+            }
+        }
+    }
+}
+
+/** A small bright label, such as "Refill soon". */
+@Composable
+fun DayloChip(
+    text: String,
+    color: Color,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier
+            .clip(DayloShapes.chip)
+            .background(color)
+            .padding(horizontal = 10.dp, vertical = 3.dp),
+    ) {
+        DayloText(text, style = Daylo.type.caption, color = DayloPalette.Ink, maxLines = 1)
+    }
+}
