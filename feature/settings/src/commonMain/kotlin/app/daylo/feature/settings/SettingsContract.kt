@@ -2,6 +2,7 @@ package app.daylo.feature.settings
 
 import app.daylo.core.common.settings.AppLanguage
 import app.daylo.core.common.settings.AppTheme
+import kotlinx.datetime.LocalDate
 
 data class SettingsState(
     val language: AppLanguage = AppLanguage.System,
@@ -11,6 +12,8 @@ data class SettingsState(
     /** Android only: battery saving can delay reminders. */
     val batteryRowShown: Boolean = false,
     val batteryUnrestricted: Boolean = true,
+    /** When the last backup was made; null when there is none. */
+    val lastBackup: LocalDate? = null,
 )
 
 sealed interface SettingsIntent {
@@ -23,11 +26,13 @@ sealed interface SettingsIntent {
     data object OpenBatterySettings : SettingsIntent
     data object SendTestReminder : SettingsIntent
     data object OpenGallery : SettingsIntent
+    data object OpenBackup : SettingsIntent
     data object Back : SettingsIntent
 }
 
 sealed interface SettingsEffect {
     data object OpenGallery : SettingsEffect
+    data object OpenBackup : SettingsEffect
     data object Back : SettingsEffect
     data object TestReminderSent : SettingsEffect
 }

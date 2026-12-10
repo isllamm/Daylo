@@ -30,9 +30,23 @@ actual object DayloFormat {
         return format.format(BigDecimal(amount.toPlainString()))
     }
 
-    actual fun longDate(date: LocalDate, languageTag: String): String {
+    actual fun longDate(date: LocalDate, languageTag: String): String = skeletonDate(date, "EEEEdMMMM", languageTag)
+
+    actual fun currencySymbol(languageTag: String): String =
+        Currency.getInstance(AppConfig.CURRENCY_CODE).getSymbol(locale(languageTag))
+
+    /** The JDK has no skeletons, so this turns the few Daylo uses into patterns. */
+    actual fun skeletonDate(date: LocalDate, skeleton: String, languageTag: String): String {
         val locale = locale(languageTag)
+        val pattern = when (skeleton) {
+            "EEEEdMMMM" -> "EEEE d MMMM"
+            "dMMMM" -> "d MMMM"
+            "dMMMy" -> "d MMM y"
+            "MMMMy" -> "MMMM y"
+            "EEEEE" -> "EEEEE"
+            else -> skeleton
+        }
         return java.time.LocalDate.of(date.year, date.month.number, date.day)
-            .format(DateTimeFormatter.ofPattern("EEEE d MMMM", locale).withDecimalStyle(DecimalStyle.of(locale)))
+            .format(DateTimeFormatter.ofPattern(pattern, locale).withDecimalStyle(DecimalStyle.of(locale)))
     }
 }

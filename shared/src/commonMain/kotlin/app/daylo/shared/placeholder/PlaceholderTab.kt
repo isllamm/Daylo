@@ -16,47 +16,31 @@ import app.daylo.core.designsystem.component.DayloIcons
 import app.daylo.core.designsystem.component.DayloScreenHeader
 import app.daylo.core.designsystem.component.LocalTabBarInset
 import app.daylo.core.designsystem.theme.DayloSection
-import app.daylo.shared.navigation.Tab
 import app.daylo.shared.resources.Res
 import app.daylo.shared.resources.library_empty_body
 import app.daylo.shared.resources.library_empty_title
-import app.daylo.shared.resources.money_empty_body
-import app.daylo.shared.resources.money_empty_title
 import app.daylo.shared.resources.tab_library
-import app.daylo.shared.resources.tab_money
 import org.jetbrains.compose.resources.stringResource
 
-/** Money and Library before their features land. */
+/** The Library tab before its features land. */
 @Composable
-internal fun PlaceholderTab(tab: Tab) {
+internal fun LibraryPlaceholder() {
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    val content = when (tab) {
-        Tab.Money -> Placeholder(Res.string.tab_money, Res.string.money_empty_title, Res.string.money_empty_body, DayloIcons.Money, DayloSection.Expenses)
-        Tab.Library, Tab.Today, Tab.Health -> Placeholder(Res.string.tab_library, Res.string.library_empty_title, Res.string.library_empty_body, DayloIcons.Book, DayloSection.Reading)
-    }
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = top + 8.dp, bottom = LocalTabBarInset.current + 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { DayloScreenHeader(stringResource(content.title)) }
+        item { DayloScreenHeader(stringResource(Res.string.tab_library)) }
         item {
             DayloCard {
                 DayloEmptyState(
-                    icon = content.icon,
-                    color = content.section.color,
-                    title = stringResource(content.emptyTitle),
-                    body = stringResource(content.emptyBody),
+                    icon = DayloIcons.Book,
+                    color = DayloSection.Reading.color,
+                    title = stringResource(Res.string.library_empty_title),
+                    body = stringResource(Res.string.library_empty_body),
                 )
             }
         }
     }
 }
-
-private class Placeholder(
-    val title: org.jetbrains.compose.resources.StringResource,
-    val emptyTitle: org.jetbrains.compose.resources.StringResource,
-    val emptyBody: org.jetbrains.compose.resources.StringResource,
-    val icon: androidx.compose.ui.graphics.vector.ImageVector,
-    val section: DayloSection,
-)

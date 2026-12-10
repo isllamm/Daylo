@@ -1,0 +1,52 @@
+package app.daylo.core.database.backup
+
+import androidx.room3.Dao
+import androidx.room3.Insert
+import androidx.room3.Query
+import app.daylo.core.database.bill.BillEntity
+import app.daylo.core.database.category.CategoryEntity
+import app.daylo.core.database.expense.ExpenseEntity
+import app.daylo.core.database.medicine.DoseLogEntity
+import app.daylo.core.database.medicine.MedicineEntity
+import app.daylo.core.database.medicine.MedicineScheduleEntity
+import app.daylo.core.database.savings.SavingsEntryEntity
+import app.daylo.core.database.savings.SavingsGoalEntity
+import app.daylo.core.database.water.WaterEntryEntity
+
+/**
+ * Reads and replaces every table for the backup file. Call the replace functions inside one write transaction:
+ * clear children before parents, insert parents before children.
+ */
+@Dao
+interface BackupDao {
+    @Query("SELECT * FROM category ORDER BY id") suspend fun categories(): List<CategoryEntity>
+    @Query("SELECT * FROM medicine ORDER BY id") suspend fun medicines(): List<MedicineEntity>
+    @Query("SELECT * FROM medicine_schedule ORDER BY id") suspend fun medicineSchedules(): List<MedicineScheduleEntity>
+    @Query("SELECT * FROM dose_log ORDER BY id") suspend fun doseLogs(): List<DoseLogEntity>
+    @Query("SELECT * FROM water_entry ORDER BY id") suspend fun waterEntries(): List<WaterEntryEntity>
+    @Query("SELECT * FROM bill ORDER BY id") suspend fun bills(): List<BillEntity>
+    @Query("SELECT * FROM expense ORDER BY id") suspend fun expenses(): List<ExpenseEntity>
+    @Query("SELECT * FROM savings_goal ORDER BY id") suspend fun savingsGoals(): List<SavingsGoalEntity>
+    @Query("SELECT * FROM savings_entry ORDER BY id") suspend fun savingsEntries(): List<SavingsEntryEntity>
+
+    @Query("DELETE FROM dose_log") suspend fun clearDoseLogs()
+    @Query("DELETE FROM medicine_schedule") suspend fun clearMedicineSchedules()
+    @Query("DELETE FROM medicine") suspend fun clearMedicines()
+    @Query("DELETE FROM water_entry") suspend fun clearWaterEntries()
+    @Query("DELETE FROM expense") suspend fun clearExpenses()
+    @Query("DELETE FROM bill") suspend fun clearBills()
+    @Query("DELETE FROM savings_entry") suspend fun clearSavingsEntries()
+    @Query("DELETE FROM savings_goal") suspend fun clearSavingsGoals()
+    @Query("DELETE FROM category") suspend fun clearCategories()
+    @Query("DELETE FROM reminder_snooze") suspend fun clearSnoozes()
+
+    @Insert suspend fun insertCategories(rows: List<CategoryEntity>)
+    @Insert suspend fun insertMedicines(rows: List<MedicineEntity>)
+    @Insert suspend fun insertMedicineSchedules(rows: List<MedicineScheduleEntity>)
+    @Insert suspend fun insertDoseLogs(rows: List<DoseLogEntity>)
+    @Insert suspend fun insertWaterEntries(rows: List<WaterEntryEntity>)
+    @Insert suspend fun insertBills(rows: List<BillEntity>)
+    @Insert suspend fun insertExpenses(rows: List<ExpenseEntity>)
+    @Insert suspend fun insertSavingsGoals(rows: List<SavingsGoalEntity>)
+    @Insert suspend fun insertSavingsEntries(rows: List<SavingsEntryEntity>)
+}

@@ -31,10 +31,15 @@ actual object DayloFormat {
         return format.format(BigDecimal(amount.toPlainString()))
     }
 
-    actual fun longDate(date: LocalDate, languageTag: String): String {
+    actual fun longDate(date: LocalDate, languageTag: String): String = skeletonDate(date, "EEEEdMMMM", languageTag)
+
+    actual fun currencySymbol(languageTag: String): String =
+        Currency.getInstance(AppConfig.CURRENCY_CODE).getSymbol(locale(languageTag))
+
+    actual fun skeletonDate(date: LocalDate, skeleton: String, languageTag: String): String {
         val locale = locale(languageTag)
         val utc = TimeZone.getTimeZone("UTC")
-        val pattern = DateTimePatternGenerator.getInstance(locale).getBestPattern("EEEEdMMMM")
+        val pattern = DateTimePatternGenerator.getInstance(locale).getBestPattern(skeleton)
         val format = SimpleDateFormat(pattern, locale).apply { timeZone = utc }
         val calendar = Calendar.getInstance(utc).apply {
             clear()

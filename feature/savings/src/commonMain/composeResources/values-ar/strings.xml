@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="savings_add">هدف جديد</string>
+    <string name="savings_empty_title">لا أهداف ادخار بعد</string>
+    <string name="savings_empty_body">اختر شيئًا تدخر له وتابع تقدّمك.</string>
+    <string name="savings_of_target">من %1$s</string>
+    <string name="savings_percent_sign">٪</string>
+    <string name="savings_reached">تم بلوغ الهدف</string>
+    <string name="savings_by_date">قبل %1$s</string>
+    <string name="savings_per_month">ادّخر %1$s شهريًا لتصل إليه.</string>
+    <string name="savings_date_passed">فات الموعد.</string>
+    <string name="savings_move_title">إضافة أو سحب</string>
+    <string name="savings_put_in">إضافة</string>
+    <string name="savings_take_out">سحب</string>
+    <string name="savings_added">أُضيف إلى %1$s</string>
+    <string name="savings_taken">سُحب من %1$s</string>
+    <string name="savings_error_amount">اكتب مبلغًا أكبر من صفر.</string>
+    <string name="savings_error_not_enough">هذا أكثر مما ادخرته.</string>
+    <string name="savings_history">السجل</string>
+    <string name="savings_no_history">لم تُضف شيئًا بعد.</string>
+    <string name="savings_remove_entry">حذف هذا السجل</string>
+    <string name="savings_edit">تعديل الهدف</string>
+    <string name="savings_add_title">هدف جديد</string>
+    <string name="savings_edit_title">تعديل الهدف</string>
+    <string name="savings_name">الاسم</string>
+    <string name="savings_name_hint">هاتف جديد، رحلة، صندوق طوارئ…</string>
+    <string name="savings_target">المبلغ المستهدف</string>
+    <string name="savings_has_date">الوصول إليه بحلول تاريخ</string>
+    <string name="savings_date">التاريخ</string>
+    <string name="savings_save">حفظ</string>
+    <string name="savings_delete">حذف الهدف</string>
+    <string name="savings_delete_confirm">حذف %1$s وسجله؟</string>
+    <string name="savings_delete_yes">حذف</string>
+    <string name="savings_cancel">إلغاء</string>
+    <string name="savings_error_name">اكتب اسمًا.</string>
+    <string name="savings_error_target">اكتب مبلغًا مستهدفًا أكبر من صفر.</string>
+    <string name="savings_saved">تم حفظ الهدف</string>
+    <string name="savings_deleted">تم حذف الهدف</string>
+    <string name="savings_open">فتح %1$s</string>
+    <string name="savings_remove_yes">حذف</string>
+    <string name="savings_not_found">تم حذف هذا الهدف.</string>
+    <string name="savings_history_in">إضافة · %1$s</string>
+    <string name="savings_history_out">سحب · %1$s</string>
+    <string name="savings_quick_add_label">إضافة %1$s إلى %2$s</string>
+</resources>

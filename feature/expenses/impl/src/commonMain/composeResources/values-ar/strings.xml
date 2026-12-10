@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="expenses_spent_in">المصروف في %1$s</string>
+    <string name="expenses_by_category">حسب الفئة</string>
+    <string name="expenses_by_day">حسب اليوم</string>
+    <string name="expenses_add">إضافة مصروف</string>
+    <string name="expenses_empty_title">لا مصروفات هذا الشهر</string>
+    <string name="expenses_empty_body">أضف ما تصرفه لتعرف أين تذهب أموالك.</string>
+    <string name="expenses_today">اليوم</string>
+    <string name="expenses_yesterday">أمس</string>
+    <string name="expenses_previous_month">الشهر السابق</string>
+    <string name="expenses_next_month">الشهر التالي</string>
+    <string name="expenses_chart_description">المصروف لكل يوم. أعلى يوم: %1$s</string>
+    <string name="expenses_percent_sign">٪</string>
+    <string name="expenses_add_title">مصروف جديد</string>
+    <string name="expenses_edit_title">تعديل المصروف</string>
+    <string name="expenses_amount">المبلغ</string>
+    <string name="expenses_category">الفئة</string>
+    <string name="expenses_note">ملاحظة</string>
+    <string name="expenses_note_hint">على ماذا؟ (اختياري)</string>
+    <string name="expenses_date">التاريخ</string>
+    <string name="expenses_save">حفظ</string>
+    <string name="expenses_delete">حذف المصروف</string>
+    <string name="expenses_delete_confirm">حذف هذا المصروف؟</string>
+    <string name="expenses_delete_yes">حذف</string>
+    <string name="expenses_cancel">إلغاء</string>
+    <string name="expenses_error_amount">اكتب مبلغًا أكبر من صفر.</string>
+    <string name="expenses_error_category">اختر فئة.</string>
+    <string name="expenses_new_category">فئة جديدة</string>
+    <string name="expenses_category_name_hint">اسم الفئة</string>
+    <string name="expenses_add_category">إضافة الفئة</string>
+    <string name="expenses_color">اللون %1$s</string>
+    <string name="expenses_error_category_name">اكتب اسمًا غير مستخدم.</string>
+    <string name="expenses_saved">تم حفظ المصروف</string>
+    <string name="expenses_deleted">تم حذف المصروف</string>
+    <string name="expenses_from_bill">فاتورة مدفوعة</string>
+    <string name="category_food">طعام</string>
+    <string name="category_transport">مواصلات</string>
+    <string name="category_home">المنزل</string>
+    <string name="category_fun">ترفيه</string>
+    <string name="category_bills">فواتير</string>
+    <string name="category_health">صحة</string>
+    <string name="category_none">بدون فئة</string>
+</resources>

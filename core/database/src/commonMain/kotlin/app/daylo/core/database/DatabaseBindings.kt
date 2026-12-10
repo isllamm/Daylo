@@ -2,7 +2,11 @@ package app.daylo.core.database
 
 import androidx.room3.RoomDatabase
 import app.daylo.core.common.AppDispatchers
+import app.daylo.core.database.backup.BackupDao
+import app.daylo.core.database.bill.BillDao
 import app.daylo.core.database.category.CategoryDao
+import app.daylo.core.database.expense.ExpenseDao
+import app.daylo.core.database.savings.SavingsDao
 import app.daylo.core.database.medicine.DoseLogDao
 import app.daylo.core.database.medicine.MedicineDao
 import app.daylo.core.database.reminder.ReminderSnoozeDao
@@ -36,4 +40,16 @@ object DatabaseBindings {
 
     @Provides
     fun provideReminderSnoozeDao(database: AppDatabase): ReminderSnoozeDao = database.reminderSnoozeDao()
+
+    @Provides
+    fun provideExpenseDao(database: AppDatabase): ExpenseDao = database.expenseDao()
+
+    @Provides
+    fun provideBillDao(database: AppDatabase): BillDao = database.billDao()
+
+    @Provides
+    fun provideSavingsDao(database: AppDatabase): SavingsDao = database.savingsDao()
+
+    @Provides
+    fun provideBackupDao(database: AppDatabase): BackupDao = database.backupDao()
 }

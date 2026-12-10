@@ -21,8 +21,13 @@ kotlin {
             implementation(projects.feature.settings)
             implementation(projects.feature.medicine.impl)
             implementation(projects.feature.water.impl)
+            implementation(projects.feature.expenses.impl)
+            implementation(projects.feature.bills.impl)
+            implementation(projects.feature.savings)
             // api: the Android app hands the open screen to the reminders module (notification permission).
             api(projects.core.reminders)
+            // api: the Android app connects the backup file screens to its activity.
+            api(projects.core.backup)
 
             implementation(libs.navigation3.ui)
             implementation(libs.lifecycle.viewmodel.navigation3)

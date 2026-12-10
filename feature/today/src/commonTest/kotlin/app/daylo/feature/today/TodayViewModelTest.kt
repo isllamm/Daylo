@@ -4,6 +4,10 @@ import app.cash.turbine.test
 import app.daylo.core.testing.FakeNotificationAccess
 import app.daylo.core.testing.TestAppClock
 import app.daylo.core.testing.runViewModelTest
+import app.daylo.core.common.Money
+import app.daylo.feature.bills.api.BillDue
+import app.daylo.feature.bills.api.BillsToday
+import app.daylo.feature.expenses.api.ExpensesToday
 import app.daylo.feature.medicine.api.DoseStatus
 import app.daylo.feature.medicine.api.MedicineDay
 import app.daylo.feature.medicine.api.MedicineToday
@@ -20,14 +24,44 @@ import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.YearMonth
 
 class TodayViewModelTest {
     private val clock = TestAppClock(LocalDateTime(2026, 12, 10, 8, 30))
     private val medicine = FakeMedicineToday()
     private val water = FakeWaterToday()
+    private val expenses = FakeExpensesToday()
+    private val bills = FakeBillsToday()
 
     private fun viewModel(notifications: FakeNotificationAccess = FakeNotificationAccess()) =
-        TodayViewModel(clock, medicine, water, notifications)
+        TodayViewModel(clock, medicine, water, expenses, bills, notifications)
+
+    @Test
+    fun showsThisMonthsSpendAndBillsDueThisWeek() = runViewModelTest {
+        expenses.totals[YearMonth(2026, 12)] = Money.pounds(1_250)
+        bills.bills.value = listOf(
+            BillDue(1, "Rent", Money.pounds(5_000), LocalDate(2026, 12, 9)),
+            BillDue(2, "Internet", Money.pounds(450), LocalDate(2026, 12, 17)),
+            BillDue(3, "Gym", Money.pounds(600), LocalDate(2026, 12, 18)),
+        )
+        val state = viewModel().state.value
+        assertEquals(Money.pounds(1_250), state.monthSpend)
+        // Overdue rent and the bill due in exactly 7 days show; the one after does not.
+        assertEquals(listOf(1L, 2L), state.billsDue.map { it.billId })
+    }
+
+    @Test
+    fun payingABillMarksItPaidAndSaysSo() = runViewModelTest {
+        bills.bills.value = listOf(BillDue(7, "Internet", Money.pounds(450), LocalDate(2026, 12, 10)))
+        val viewModel = viewModel()
+        viewModel.effects.test {
+            viewModel.onIntent(TodayIntent.PayBill(7))
+            assertEquals(TodayEffect.BillPaid, awaitItem())
+        }
+        assertEquals(listOf(7L), bills.paid)
+        assertTrue(viewModel.state.value.billsDue.isEmpty())
+        assertTrue(viewModel.state.value.payingBills.isEmpty())
+    }
 
     @Test
     fun showsTheDateAndAMorningGreeting() = runViewModelTest {
@@ -106,5 +140,23 @@ class TodayViewModelTest {
             total.update { it + amountMl }
             return 1
         }
+    }
+}
+
+private class FakeExpensesToday : ExpensesToday {
+    val totals = mutableMapOf<YearMonth, Money>()
+
+    override fun observeMonthTotal(month: YearMonth): Flow<Money> = MutableStateFlow(totals[month] ?: Money.Zero)
+}
+
+private class FakeBillsToday : BillsToday {
+    val bills = MutableStateFlow<List<BillDue>>(emptyList())
+    val paid = mutableListOf<Long>()
+
+    override fun observeDue(until: LocalDate): Flow<List<BillDue>> = bills.map { all -> all.filter { it.dueDate <= until } }
+
+    override suspend fun markPaid(billId: Long) {
+        paid += billId
+        bills.update { all -> all.filterNot { it.billId == billId } }
     }
 }

@@ -7,7 +7,12 @@ import app.daylo.core.common.settings.AppTheme
 import app.daylo.core.reminders.BatteryOptimization
 import app.daylo.core.testing.FakeNotificationAccess
 import app.daylo.core.testing.FakeSettingsRepository
+import app.daylo.core.testing.TestAppClock
 import app.daylo.core.testing.runViewModelTest
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -18,7 +23,22 @@ class SettingsViewModelTest {
     private fun viewModel(
         repository: FakeSettingsRepository = FakeSettingsRepository(),
         notifications: FakeNotificationAccess = FakeNotificationAccess(),
-    ) = SettingsViewModel(repository, notifications, NoBatterySaving, TestReminder { testsSent++ })
+    ) = SettingsViewModel(repository, notifications, NoBatterySaving, TestReminder { testsSent++ }, backup, clock)
+
+    private val backup = FakeBackupSettings()
+    private val clock = TestAppClock(LocalDateTime(2026, 12, 10, 9, 0))
+
+    @Test
+    fun showsTheLastBackupAndOpensBackup() = runViewModelTest {
+        val viewModel = viewModel()
+        assertEquals(null, viewModel.state.value.lastBackup)
+        backup.lastBackupAt.value = LocalDateTime(2026, 12, 3, 22, 0).toInstant(TimeZone.UTC)
+        assertEquals(LocalDate(2026, 12, 3), viewModel.state.value.lastBackup)
+        viewModel.effects.test {
+            viewModel.onIntent(SettingsIntent.OpenBackup)
+            assertEquals(SettingsEffect.OpenBackup, awaitItem())
+        }
+    }
 
     @Test
     fun showsSavedSettings() = runViewModelTest {

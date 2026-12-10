@@ -1,15 +1,19 @@
 package app.daylo.core.designsystem.component
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -70,5 +74,39 @@ fun DayloChip(
             .padding(horizontal = 10.dp, vertical = 3.dp),
     ) {
         DayloText(text, style = Daylo.type.caption, color = DayloPalette.Ink, maxLines = 1)
+    }
+}
+
+/**
+ * A pill you pick one of (a category, a cycle). Unpicked chips show a dot in [color];
+ * the picked one fills with it.
+ */
+@Composable
+fun DayloChoiceChip(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    color: Color = DayloPalette.Ink,
+    showDot: Boolean = true,
+) {
+    val background by animateColorAsState(if (selected) color else Daylo.colors.surfaceAlt)
+    val textColor = when {
+        !selected -> Daylo.colors.text
+        color == DayloPalette.Ink -> DayloPalette.White
+        else -> DayloPalette.Ink
+    }
+    Row(
+        modifier
+            .heightIn(min = 40.dp)
+            .clip(DayloShapes.pill)
+            .background(background)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (showDot && !selected) Box(Modifier.size(10.dp).clip(CircleShape).background(color))
+        DayloText(text, style = Daylo.type.label, color = textColor, maxLines = 1)
     }
 }

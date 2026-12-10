@@ -32,6 +32,7 @@ internal object AndroidNotifications {
             val importance = when (channel) {
                 ReminderChannel.Medicine -> NotificationManager.IMPORTANCE_HIGH
                 ReminderChannel.Water -> NotificationManager.IMPORTANCE_LOW
+                ReminderChannel.Bills -> NotificationManager.IMPORTANCE_DEFAULT
                 ReminderChannel.General -> NotificationManager.IMPORTANCE_DEFAULT
             }
             manager.createNotificationChannel(NotificationChannel(channelId(channel), name, importance))

@@ -6,7 +6,15 @@ import androidx.room3.Database
 import androidx.room3.RoomDatabase
 import androidx.room3.RoomDatabaseConstructor
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import app.daylo.core.database.backup.BackupDao
+import app.daylo.core.database.bill.BillDao
+import app.daylo.core.database.bill.BillEntity
 import app.daylo.core.database.category.CategoryDao
+import app.daylo.core.database.expense.ExpenseDao
+import app.daylo.core.database.expense.ExpenseEntity
+import app.daylo.core.database.savings.SavingsDao
+import app.daylo.core.database.savings.SavingsEntryEntity
+import app.daylo.core.database.savings.SavingsGoalEntity
 import app.daylo.core.database.category.CategoryEntity
 import app.daylo.core.database.medicine.DoseLogDao
 import app.daylo.core.database.medicine.DoseLogEntity
@@ -22,6 +30,8 @@ import kotlin.coroutines.CoroutineContext
 /**
  * The one database for the whole app.
  * Every version bump needs a migration and a schema file in core/database/schemas.
+ * Tables are also written to backup files as JSON: give new columns a default value in Kotlin,
+ * so backups made before the column existed still load.
  */
 @Database(
     entities = [
@@ -31,12 +41,18 @@ import kotlin.coroutines.CoroutineContext
         DoseLogEntity::class,
         WaterEntryEntity::class,
         ReminderSnoozeEntity::class,
+        ExpenseEntity::class,
+        BillEntity::class,
+        SavingsGoalEntity::class,
+        SavingsEntryEntity::class,
     ],
-    version = 2,
+    version = DATABASE_VERSION,
     exportSchema = true,
     autoMigrations = [
         // Version 2 (phase 2) only adds tables: medicine, schedules, dose history, water and snoozes.
         AutoMigration(from = 1, to = 2),
+        // Version 3 (phase 3) only adds tables: expenses, bills and savings.
+        AutoMigration(from = 2, to = 3),
     ],
 )
 @ConstructedBy(AppDatabaseConstructor::class)
@@ -46,6 +62,10 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun doseLogDao(): DoseLogDao
     abstract fun waterDao(): WaterDao
     abstract fun reminderSnoozeDao(): ReminderSnoozeDao
+    abstract fun expenseDao(): ExpenseDao
+    abstract fun billDao(): BillDao
+    abstract fun savingsDao(): SavingsDao
+    abstract fun backupDao(): BackupDao
 }
 
 // Room's compiler writes the actual objects for each platform.
@@ -55,6 +75,9 @@ expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {
 }
 
 const val DATABASE_NAME = "daylo.db"
+
+/** Raise it with every schema change. Backup files remember it, so a newer backup is never loaded into older tables. */
+const val DATABASE_VERSION = 3
 
 /** Same driver and threads on every platform: the bundled SQLite, queries off the main thread. */
 fun RoomDatabase.Builder<AppDatabase>.buildDayloDatabase(queryContext: CoroutineContext): AppDatabase =

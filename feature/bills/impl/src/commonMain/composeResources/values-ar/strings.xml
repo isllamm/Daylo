@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bills_channel">الفواتير</string>
+    <string name="bills_reminder_title">فاتورة مستحقة: %1$s</string>
+    <string name="bills_mark_paid">تم الدفع</string>
+    <string name="bills_mark_paid_label">تسجيل دفع %1$s</string>
+    <string name="bills_paid_toast">تم الدفع وأُضيف إلى المصروفات.</string>
+    <string name="bills_due_today">مستحقة اليوم</string>
+    <string name="bills_due_tomorrow">مستحقة غدًا</string>
+    <string name="bills_today">اليوم</string>
+    <string name="bills_tomorrow">غدًا</string>
+    <string name="bills_overdue">متأخرة</string>
+    <string name="bills_per_month">الفواتير والاشتراكات شهريًا</string>
+    <string name="bills_active_count">%1$s نشطة</string>
+    <string name="bills_upcoming">القادمة</string>
+    <string name="bills_paused">متوقفة</string>
+    <string name="bills_add">إضافة فاتورة</string>
+    <string name="bills_empty_title">لا فواتير بعد</string>
+    <string name="bills_empty_body">أضف الإيجار أو الإنترنت أو اشتراكًا. سيذكّرك Daylo قبل موعده.</string>
+    <string name="bills_weekly">أسبوعي</string>
+    <string name="bills_monthly">شهري</string>
+    <string name="bills_yearly">سنوي</string>
+    <string name="bills_every_n_days">كل عدة أيام</string>
+    <string name="bills_kind_bill">فاتورة</string>
+    <string name="bills_kind_subscription">اشتراك</string>
+    <string name="bills_add_title">فاتورة جديدة</string>
+    <string name="bills_edit_title">تعديل الفاتورة</string>
+    <string name="bills_name">الاسم</string>
+    <string name="bills_name_hint">إيجار، إنترنت، نتفليكس…</string>
+    <string name="bills_amount">المبلغ</string>
+    <string name="bills_kind">النوع</string>
+    <string name="bills_repeats">التكرار</string>
+    <string name="bills_days_between">عدد الأيام بين كل دفعة</string>
+    <string name="bills_next_due">موعد الاستحقاق القادم</string>
+    <string name="bills_remind">ذكّرني</string>
+    <string name="bills_remind_on_day">في نفس اليوم</string>
+    <string name="bills_remind_time">وقت التذكير</string>
+    <string name="bills_active">نشطة</string>
+    <string name="bills_active_hint">لا تصل تذكيرات للفواتير المتوقفة.</string>
+    <string name="bills_save">حفظ</string>
+    <string name="bills_delete">حذف الفاتورة</string>
+    <string name="bills_delete_confirm">حذف %1$s؟ تبقى المدفوعات السابقة في المصروفات.</string>
+    <string name="bills_delete_yes">حذف</string>
+    <string name="bills_cancel">إلغاء</string>
+    <string name="bills_error_name">اكتب اسمًا.</string>
+    <string name="bills_error_amount">اكتب مبلغًا أكبر من صفر.</string>
+    <string name="bills_saved">تم حفظ الفاتورة</string>
+    <string name="bills_deleted">تم حذف الفاتورة</string>
+    <plurals name="bills_due_in_days">
+        <item quantity="zero">مستحقة خلال %1$s يوم</item>
+        <item quantity="one">مستحقة خلال يوم</item>
+        <item quantity="two">مستحقة خلال يومين</item>
+        <item quantity="few">مستحقة خلال %1$s أيام</item>
+        <item quantity="many">مستحقة خلال %1$s يومًا</item>
+        <item quantity="other">مستحقة خلال %1$s يوم</item>
+    </plurals>
+    <plurals name="bills_in_days">
+        <item quantity="zero">خلال %1$s يوم</item>
+        <item quantity="one">خلال يوم</item>
+        <item quantity="two">خلال يومين</item>
+        <item quantity="few">خلال %1$s أيام</item>
+        <item quantity="many">خلال %1$s يومًا</item>
+        <item quantity="other">خلال %1$s يوم</item>
+    </plurals>
+    <plurals name="bills_every_days">
+        <item quantity="zero">كل %1$s يوم</item>
+        <item quantity="one">كل يوم</item>
+        <item quantity="two">كل يومين</item>
+        <item quantity="few">كل %1$s أيام</item>
+        <item quantity="many">كل %1$s يومًا</item>
+        <item quantity="other">كل %1$s يوم</item>
+    </plurals>
+    <plurals name="bills_remind_days_before">
+        <item quantity="zero">قبلها بـ %1$s يوم</item>
+        <item quantity="one">قبلها بيوم</item>
+        <item quantity="two">قبلها بيومين</item>
+        <item quantity="few">قبلها بـ %1$s أيام</item>
+        <item quantity="many">قبلها بـ %1$s يومًا</item>
+        <item quantity="other">قبلها بـ %1$s يوم</item>
+    </plurals>
+    <plurals name="bills_overdue_days">
+        <item quantity="zero">متأخرة %1$s يوم</item>
+        <item quantity="one">متأخرة يومًا</item>
+        <item quantity="two">متأخرة يومين</item>
+        <item quantity="few">متأخرة %1$s أيام</item>
+        <item quantity="many">متأخرة %1$s يومًا</item>
+        <item quantity="other">متأخرة %1$s يوم</item>
+    </plurals>
+</resources>

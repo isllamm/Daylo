@@ -77,10 +77,33 @@ class AppNavigatorTest {
 
     @Test
     fun screensWithAnIdSurviveTheTripThroughText() {
-        val keys = listOf(AppKey.MedicineDetail(12), AppKey.MedicineEdit(null), AppKey.MedicineEdit(7), AppKey.WaterSettings, AppKey.Gallery)
+        val keys = listOf(
+            AppKey.MedicineDetail(12), AppKey.MedicineEdit(null), AppKey.MedicineEdit(7), AppKey.WaterSettings, AppKey.Gallery,
+            AppKey.ExpenseEdit(null), AppKey.ExpenseEdit(3), AppKey.BillEdit(null), AppKey.BillEdit(4),
+            AppKey.SavingsGoal(5), AppKey.SavingsGoalEdit(null), AppKey.SavingsGoalEdit(5), AppKey.Backup,
+        )
         keys.forEach { assertEquals(it, AppKey.fromId(it.id)) }
         assertEquals(null, AppKey.fromId("medicine/abc"))
+        assertEquals(null, AppKey.fromId("savings-goal/new"))
         assertEquals(null, AppKey.fromId("nothing"))
+    }
+
+    @Test
+    fun closeWhereDropsDeletedScreensButKeepsTheRoot() {
+        val navigator = AppNavigator()
+        navigator.selectTab(Tab.Money)
+        navigator.navigate(AppKey.SavingsGoal(5))
+        navigator.navigate(AppKey.SavingsGoalEdit(5))
+
+        navigator.closeWhere { it == AppKey.SavingsGoal(5) || it == AppKey.SavingsGoalEdit(5) || it == AppKey.MoneyRoot }
+        assertEquals(listOf<AppKey>(AppKey.MoneyRoot), navigator.stackOf(Tab.Money))
+    }
+
+    @Test
+    fun segmentsSurviveTheSaver() {
+        val navigator = AppNavigator(initialHealthSegment = HealthSegment.Water, initialMoneySegment = MoneySegment.Savings)
+        assertEquals(HealthSegment.Water, navigator.healthSegment)
+        assertEquals(MoneySegment.Savings, navigator.moneySegment)
     }
 
     @Test

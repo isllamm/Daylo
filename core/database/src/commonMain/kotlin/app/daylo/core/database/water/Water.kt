@@ -1,5 +1,6 @@
 package app.daylo.core.database.water
 
+import kotlinx.serialization.Serializable
 import androidx.room3.Dao
 import androidx.room3.Entity
 import androidx.room3.Index
@@ -10,6 +11,7 @@ import kotlinx.coroutines.flow.Flow
 
 /** One glass (or bottle) of water. [at] is an instant in epoch milliseconds; a day's total is a sum, so undo is a delete. */
 @Entity(tableName = "water_entry", indices = [Index(value = ["at"])])
+@Serializable
 data class WaterEntryEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val amountMl: Int,

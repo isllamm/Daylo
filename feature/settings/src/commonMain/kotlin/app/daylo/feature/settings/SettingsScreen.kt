@@ -27,6 +27,13 @@ import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.ui.CollectEffects
 import app.daylo.feature.settings.resources.Res
+import app.daylo.core.ui.DayloFormat
+import app.daylo.core.ui.LocalAppLocale
+import app.daylo.core.ui.dayMonthYear
+import app.daylo.feature.settings.resources.settings_backup
+import app.daylo.feature.settings.resources.settings_backup_last
+import app.daylo.feature.settings.resources.settings_backup_never
+import app.daylo.feature.settings.resources.settings_data
 import app.daylo.feature.settings.resources.settings_design_system
 import app.daylo.feature.settings.resources.settings_design_system_hint
 import app.daylo.feature.settings.resources.settings_developer
@@ -62,6 +69,7 @@ import org.jetbrains.compose.resources.stringResource
 fun SettingsRoute(
     onBack: () -> Unit,
     onOpenGallery: () -> Unit,
+    onOpenBackup: () -> Unit,
     showDeveloperTools: Boolean,
     viewModel: SettingsViewModel = metroViewModel(),
 ) {
@@ -71,6 +79,7 @@ fun SettingsRoute(
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             SettingsEffect.OpenGallery -> onOpenGallery()
+            SettingsEffect.OpenBackup -> onOpenBackup()
             SettingsEffect.Back -> onBack()
             SettingsEffect.TestReminderSent -> toast.show(getString(Res.string.settings_test_reminder_sent))
         }
@@ -115,6 +124,24 @@ fun SettingsScreen(
 
         item { DayloSectionLabel(stringResource(Res.string.settings_reminders)) }
         item { RemindersCard(state, onIntent) }
+
+        item { DayloSectionLabel(stringResource(Res.string.settings_data)) }
+        item {
+            val last = state.lastBackup
+            DayloCard {
+                DayloListRow(
+                    title = stringResource(Res.string.settings_backup),
+                    subtitle = if (last == null) {
+                        stringResource(Res.string.settings_backup_never)
+                    } else {
+                        stringResource(Res.string.settings_backup_last, DayloFormat.dayMonthYear(last, LocalAppLocale.current))
+                    },
+                    leading = { DayloIconSquare(DayloIcons.Lock, DayloPalette.Yellow) },
+                    trailing = { DayloIcon(DayloIcons.Chevron, contentDescription = null, tint = Daylo.colors.textMuted) },
+                    onClick = { onIntent(SettingsIntent.OpenBackup) },
+                )
+            }
+        }
 
         if (showDeveloperTools) {
             item { DayloSectionLabel(stringResource(Res.string.settings_developer)) }

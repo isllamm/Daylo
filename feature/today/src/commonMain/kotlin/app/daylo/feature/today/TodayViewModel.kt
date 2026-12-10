@@ -6,6 +6,8 @@ import app.daylo.core.common.AppClock
 import app.daylo.core.common.localNow
 import app.daylo.core.reminders.NotificationAccess
 import app.daylo.core.ui.MviViewModel
+import app.daylo.feature.bills.api.BillsToday
+import app.daylo.feature.expenses.api.ExpensesToday
 import app.daylo.feature.medicine.api.MedicineToday
 import app.daylo.feature.water.api.WaterToday
 import dev.zacsweers.metro.AppScope
@@ -18,6 +20,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.plus
+import kotlinx.datetime.yearMonth
 
 @Inject
 @ViewModelKey
@@ -26,6 +31,8 @@ class TodayViewModel(
     private val clock: AppClock,
     private val medicine: MedicineToday,
     private val water: WaterToday,
+    private val expenses: ExpensesToday,
+    private val bills: BillsToday,
     private val notifications: NotificationAccess,
 ) : MviViewModel<TodayState, TodayIntent, TodayEffect>(TodayState()) {
 
@@ -40,8 +47,15 @@ class TodayViewModel(
     private fun observeDay() {
         viewModelScope.launch {
             day.flatMapLatest { date ->
-                combine(medicine.observeDay(date), water.observeDay(date)) { medicineDay, waterDay -> medicineDay to waterDay }
-            }.collect { (medicineDay, waterDay) -> reduce { copy(medicine = medicineDay, water = waterDay) } }
+                combine(
+                    medicine.observeDay(date),
+                    water.observeDay(date),
+                    expenses.observeMonthTotal(date.yearMonth),
+                    bills.observeDue(until = date.plus(TodayState.BILLS_AHEAD_DAYS, DateTimeUnit.DAY)),
+                ) { medicineDay, waterDay, spent, due ->
+                    { state: TodayState -> state.copy(medicine = medicineDay, water = waterDay, monthSpend = spent, billsDue = due) }
+                }
+            }.collect { change -> reduce(change) }
         }
     }
 
@@ -71,6 +85,18 @@ class TodayViewModel(
             TodayIntent.TurnOnNotifications -> {
                 val allowed = notifications.request(openSettingsIfBlocked = true)
                 reduce { copy(notificationsOff = !allowed) }
+            }
+            TodayIntent.OpenExpenses -> send(TodayEffect.OpenExpenses)
+            TodayIntent.OpenBills -> send(TodayEffect.OpenBills)
+            is TodayIntent.PayBill -> {
+                if (intent.billId in state.value.payingBills) return
+                reduce { copy(payingBills = payingBills + intent.billId) }
+                try {
+                    bills.markPaid(intent.billId)
+                } finally {
+                    reduce { copy(payingBills = payingBills - intent.billId) }
+                }
+                send(TodayEffect.BillPaid)
             }
         }
     }

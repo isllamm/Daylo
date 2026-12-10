@@ -2,6 +2,8 @@ package app.daylo.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.daylo.core.backup.BackupSettings
+import app.daylo.core.common.AppClock
 import app.daylo.core.common.settings.SettingsRepository
 import app.daylo.core.reminders.BatteryOptimization
 import app.daylo.core.reminders.NotificationAccess
@@ -12,6 +14,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.launch
+import kotlinx.datetime.toLocalDateTime
 
 @Inject
 @ViewModelKey
@@ -21,12 +24,19 @@ class SettingsViewModel(
     private val notifications: NotificationAccess,
     private val battery: BatteryOptimization,
     private val testReminder: TestReminder,
+    private val backup: BackupSettings,
+    private val clock: AppClock,
 ) : MviViewModel<SettingsState, SettingsIntent, SettingsEffect>(SettingsState()) {
 
     init {
         viewModelScope.launch {
             repository.settings.collect { saved ->
                 reduce { copy(language = saved.language, theme = saved.theme) }
+            }
+        }
+        viewModelScope.launch {
+            backup.lastBackupAt.collect { at ->
+                reduce { copy(lastBackup = at?.toLocalDateTime(clock.timeZone())?.date) }
             }
         }
         onIntent(SettingsIntent.Refresh)
@@ -57,6 +67,7 @@ class SettingsViewModel(
                 send(SettingsEffect.TestReminderSent)
             }
             SettingsIntent.OpenGallery -> send(SettingsEffect.OpenGallery)
+            SettingsIntent.OpenBackup -> send(SettingsEffect.OpenBackup)
             SettingsIntent.Back -> send(SettingsEffect.Back)
         }
     }

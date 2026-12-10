@@ -27,4 +27,36 @@
     <string name="today_notifications_off_body">فعّل الإشعارات ليذكّرك Daylo.</string>
     <string name="today_turn_on">تفعيل</string>
     <string name="today_separator">، </string>
+    <string name="today_money">مصروف هذا الشهر</string>
+    <string name="today_bills_soon">فواتير قريبة</string>
+    <string name="today_no_bills_soon">لا فواتير مستحقة هذا الأسبوع.</string>
+    <string name="today_bill_due_today">مستحقة اليوم</string>
+    <string name="today_bill_due_tomorrow">مستحقة غدًا</string>
+    <string name="today_mark_paid">تم الدفع</string>
+    <string name="today_mark_paid_label">تسجيل دفع %1$s</string>
+    <string name="today_bill_paid">تم الدفع وأُضيف إلى المصروفات.</string>
+    <plurals name="today_bill_due_in_days">
+        <item quantity="zero">مستحقة خلال %1$s يوم</item>
+        <item quantity="one">مستحقة خلال يوم</item>
+        <item quantity="two">مستحقة خلال يومين</item>
+        <item quantity="few">مستحقة خلال %1$s أيام</item>
+        <item quantity="many">مستحقة خلال %1$s يومًا</item>
+        <item quantity="other">مستحقة خلال %1$s يوم</item>
+    </plurals>
+    <plurals name="today_bill_overdue_days">
+        <item quantity="zero">متأخرة %1$s يوم</item>
+        <item quantity="one">متأخرة يومًا</item>
+        <item quantity="two">متأخرة يومين</item>
+        <item quantity="few">متأخرة %1$s أيام</item>
+        <item quantity="many">متأخرة %1$s يومًا</item>
+        <item quantity="other">متأخرة %1$s يوم</item>
+    </plurals>
+    <plurals name="today_bills_more">
+        <item quantity="zero">%1$s فاتورة أخرى</item>
+        <item quantity="one">فاتورة أخرى</item>
+        <item quantity="two">فاتورتان أخريان</item>
+        <item quantity="few">%1$s فواتير أخرى</item>
+        <item quantity="many">%1$s فاتورة أخرى</item>
+        <item quantity="other">%1$s فاتورة أخرى</item>
+    </plurals>
 </resources>

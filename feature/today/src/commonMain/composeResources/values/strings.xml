@@ -27,4 +27,24 @@
     <string name="today_notifications_off_body">Turn on notifications so Daylo can remind you.</string>
     <string name="today_turn_on">Turn on</string>
     <string name="today_separator">, </string>
+    <string name="today_money">Spent this month</string>
+    <string name="today_bills_soon">Bills due soon</string>
+    <string name="today_no_bills_soon">No bills due this week.</string>
+    <string name="today_bill_due_today">Due today</string>
+    <string name="today_bill_due_tomorrow">Due tomorrow</string>
+    <string name="today_mark_paid">Paid</string>
+    <string name="today_mark_paid_label">Mark %1$s as paid</string>
+    <string name="today_bill_paid">Paid. Added to expenses.</string>
+    <plurals name="today_bill_due_in_days">
+        <item quantity="one">Due in %1$s day</item>
+        <item quantity="other">Due in %1$s days</item>
+    </plurals>
+    <plurals name="today_bill_overdue_days">
+        <item quantity="one">%1$s day late</item>
+        <item quantity="other">%1$s days late</item>
+    </plurals>
+    <plurals name="today_bills_more">
+        <item quantity="one">%1$s more bill</item>
+        <item quantity="other">%1$s more bills</item>
+    </plurals>
 </resources>

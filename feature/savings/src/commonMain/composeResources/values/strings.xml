@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="savings_add">New goal</string>
+    <string name="savings_empty_title">No savings goals yet</string>
+    <string name="savings_empty_body">Pick something to save for and watch it fill up.</string>
+    <string name="savings_of_target">of %1$s</string>
+    <string name="savings_percent_sign">%</string>
+    <string name="savings_reached">Goal reached</string>
+    <string name="savings_by_date">By %1$s</string>
+    <string name="savings_per_month">Put in %1$s a month to make it.</string>
+    <string name="savings_date_passed">The date has passed.</string>
+    <string name="savings_move_title">Add or take out</string>
+    <string name="savings_put_in">Add</string>
+    <string name="savings_take_out">Take out</string>
+    <string name="savings_added">Added to %1$s</string>
+    <string name="savings_taken">Taken out of %1$s</string>
+    <string name="savings_error_amount">Type an amount above zero.</string>
+    <string name="savings_error_not_enough">That is more than you have saved.</string>
+    <string name="savings_history">History</string>
+    <string name="savings_no_history">Nothing added yet.</string>
+    <string name="savings_remove_entry">Remove this entry</string>
+    <string name="savings_edit">Edit goal</string>
+    <string name="savings_add_title">New goal</string>
+    <string name="savings_edit_title">Edit goal</string>
+    <string name="savings_name">Name</string>
+    <string name="savings_name_hint">New phone, trip, emergency fund…</string>
+    <string name="savings_target">Target</string>
+    <string name="savings_has_date">Reach it by a date</string>
+    <string name="savings_date">Date</string>
+    <string name="savings_save">Save</string>
+    <string name="savings_delete">Delete goal</string>
+    <string name="savings_delete_confirm">Delete %1$s and its history?</string>
+    <string name="savings_delete_yes">Delete</string>
+    <string name="savings_cancel">Cancel</string>
+    <string name="savings_error_name">Type a name.</string>
+    <string name="savings_error_target">Type a target above zero.</string>
+    <string name="savings_saved">Goal saved</string>
+    <string name="savings_deleted">Goal deleted</string>
+    <string name="savings_open">Open %1$s</string>
+    <string name="savings_remove_yes">Remove</string>
+    <string name="savings_not_found">This goal was deleted.</string>
+    <string name="savings_history_in">Added · %1$s</string>
+    <string name="savings_history_out">Taken out · %1$s</string>
+    <string name="savings_quick_add_label">Add %1$s to %2$s</string>
+</resources>

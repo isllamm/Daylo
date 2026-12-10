@@ -1,5 +1,7 @@
 package app.daylo.feature.today
 
+import app.daylo.core.common.Money
+import app.daylo.feature.bills.api.BillDue
 import app.daylo.feature.medicine.api.MedicineDay
 import app.daylo.feature.water.api.WaterDay
 import kotlinx.datetime.LocalDate
@@ -11,7 +13,21 @@ data class TodayState(
     val medicine: MedicineDay? = null,
     val water: WaterDay? = null,
     val notificationsOff: Boolean = false,
-)
+    /** Everything spent this month. Null until it loads. */
+    val monthSpend: Money? = null,
+    /** Unpaid bills due within [BILLS_AHEAD_DAYS] days, overdue ones first. */
+    val billsDue: List<BillDue> = emptyList(),
+    /** Bills whose Mark paid tap is being saved. */
+    val payingBills: Set<Long> = emptySet(),
+) {
+    companion object {
+        /** Today lists bills due this many days ahead (and any overdue). */
+        const val BILLS_AHEAD_DAYS = 7
+
+        /** At most this many bills show on Today; the rest are a tap away. */
+        const val BILLS_SHOWN = 3
+    }
+}
 
 enum class Greeting {
     Morning, Afternoon, Evening, Night;
@@ -36,6 +52,9 @@ sealed interface TodayIntent {
     data object OpenWater : TodayIntent
     data class AddWater(val amountMl: Int) : TodayIntent
     data object TurnOnNotifications : TodayIntent
+    data object OpenExpenses : TodayIntent
+    data object OpenBills : TodayIntent
+    data class PayBill(val billId: Long) : TodayIntent
 }
 
 sealed interface TodayEffect {
@@ -45,4 +64,7 @@ sealed interface TodayEffect {
     data object OpenWater : TodayEffect
     data class DoseTaken(val name: String) : TodayEffect
     data class WaterAdded(val amountMl: Int) : TodayEffect
+    data object OpenExpenses : TodayEffect
+    data object OpenBills : TodayEffect
+    data object BillPaid : TodayEffect
 }

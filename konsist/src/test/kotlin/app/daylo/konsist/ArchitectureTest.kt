@@ -25,9 +25,16 @@ class ArchitectureTest {
     @Test
     fun rulesSeeTheWholeApp() {
         val names = viewModels().map { it.name }.toSet()
-        val expected = setOf("TodayViewModel", "SettingsViewModel", "MedicineViewModel", "WaterViewModel")
+        val expected = setOf(
+            "TodayViewModel", "SettingsViewModel", "BackupViewModel", "MedicineViewModel", "WaterViewModel",
+            "ExpensesViewModel", "ExpenseEditViewModel", "BillsViewModel", "BillEditViewModel",
+            "SavingsViewModel", "SavingsGoalViewModel", "SavingsGoalEditViewModel",
+        )
         kotlin.test.assertTrue(names.containsAll(expected), "ViewModels found: $names")
-        kotlin.test.assertTrue(appFiles.any { "/feature/medicine/api/" in it.path }, "Feature api files not found")
+        listOf("medicine", "water", "expenses", "bills").forEach { feature ->
+            kotlin.test.assertTrue(appFiles.any { "/feature/$feature/api/" in it.path }, "Api files of $feature not found")
+        }
+        kotlin.test.assertTrue(appFiles.any { "/core/backup/" in it.path }, "Backup files not found")
         kotlin.test.assertTrue(appFiles.any { "/domain/" in it.path }, "Domain files not found")
         kotlin.test.assertTrue(appFiles.any { "/core/designsystem/" in it.path }, "Design system files not found")
         kotlin.test.assertTrue(appFiles.any { "/shared/" in it.path }, "App shell files not found")

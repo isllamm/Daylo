@@ -56,11 +56,22 @@ actual object DayloFormat {
         return format.stringFromNumber(NSDecimalNumber(string = amount.toPlainString())) ?: amount.toPlainString()
     }
 
-    actual fun longDate(date: LocalDate, languageTag: String): String {
+    actual fun longDate(date: LocalDate, languageTag: String): String = skeletonDate(date, "EEEEdMMMM", languageTag)
+
+    actual fun currencySymbol(languageTag: String): String {
+        val format = NSNumberFormatter().apply {
+            locale = locale(languageTag)
+            numberStyle = NSNumberFormatterCurrencyStyle
+            currencyCode = AppConfig.CURRENCY_CODE
+        }
+        return format.currencySymbol
+    }
+
+    actual fun skeletonDate(date: LocalDate, skeleton: String, languageTag: String): String {
         val format = NSDateFormatter().apply {
             locale = locale(languageTag)
             timeZone = NSTimeZone.timeZoneWithName("UTC")!!
-            setLocalizedDateFormatFromTemplate("EEEEdMMMM")
+            setLocalizedDateFormatFromTemplate(skeleton)
         }
         return format.stringFromDate(date.atTime(12, 0).toInstant(TimeZone.UTC).toNSDate())
     }

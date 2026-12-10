@@ -38,11 +38,18 @@ import app.daylo.feature.water.impl.presentation.WaterSettingsRoute
 import app.daylo.shared.health.HealthHub
 import app.daylo.shared.navigation.HealthSegment
 import app.daylo.feature.settings.SettingsRoute
+import app.daylo.feature.settings.backup.BackupRoute
 import app.daylo.feature.today.TodayRoute
 import app.daylo.shared.navigation.AppKey
 import app.daylo.shared.navigation.AppNavigator
 import app.daylo.shared.navigation.Tab
-import app.daylo.shared.placeholder.PlaceholderTab
+import app.daylo.shared.placeholder.LibraryPlaceholder
+import app.daylo.shared.money.MoneyHub
+import app.daylo.shared.navigation.MoneySegment
+import app.daylo.feature.bills.impl.presentation.BillEditRoute
+import app.daylo.feature.expenses.impl.presentation.ExpenseEditRoute
+import app.daylo.feature.savings.presentation.SavingsGoalEditRoute
+import app.daylo.feature.savings.presentation.SavingsGoalRoute
 import app.daylo.shared.resources.Res
 import app.daylo.shared.resources.tab_health
 import app.daylo.shared.resources.tab_library
@@ -90,6 +97,14 @@ internal fun AppShell(
                                 navigator.healthSegment = HealthSegment.Water
                                 navigator.openInTab(Tab.Health)
                             },
+                            onOpenExpenses = {
+                                navigator.moneySegment = MoneySegment.Expenses
+                                navigator.openInTab(Tab.Money)
+                            },
+                            onOpenBills = {
+                                navigator.moneySegment = MoneySegment.Bills
+                                navigator.openInTab(Tab.Money)
+                            },
                         )
                     }
                     entry<AppKey.HealthRoot>(metadata = tabRootMetadata) { HealthHub(navigator) }
@@ -104,16 +119,40 @@ internal fun AppShell(
                         MedicineEditRoute(medicineId = key.medicineId, onDone = { navigator.goBack() })
                     }
                     entry<AppKey.WaterSettings> { WaterSettingsRoute(onBack = { navigator.goBack() }) }
-                    entry<AppKey.MoneyRoot>(metadata = tabRootMetadata) { PlaceholderTab(Tab.Money) }
-                    entry<AppKey.LibraryRoot>(metadata = tabRootMetadata) { PlaceholderTab(Tab.Library) }
+                    entry<AppKey.MoneyRoot>(metadata = tabRootMetadata) { MoneyHub(navigator) }
+                    entry<AppKey.ExpenseEdit> { key ->
+                        ExpenseEditRoute(expenseId = key.expenseId, onDone = { navigator.goBack() })
+                    }
+                    entry<AppKey.BillEdit> { key ->
+                        BillEditRoute(billId = key.billId, onDone = { navigator.goBack() })
+                    }
+                    entry<AppKey.SavingsGoal> { key ->
+                        SavingsGoalRoute(
+                            goalId = key.goalId,
+                            onBack = { navigator.goBack() },
+                            onEdit = { navigator.navigate(AppKey.SavingsGoalEdit(key.goalId)) },
+                        )
+                    }
+                    entry<AppKey.SavingsGoalEdit> { key ->
+                        SavingsGoalEditRoute(
+                            goalId = key.goalId,
+                            onDone = { navigator.goBack() },
+                            onDeleted = {
+                                navigator.closeWhere { it == AppKey.SavingsGoal(key.goalId ?: -1) || it == key }
+                            },
+                        )
+                    }
+                    entry<AppKey.LibraryRoot>(metadata = tabRootMetadata) { LibraryPlaceholder() }
                     entry<AppKey.Settings> {
                         SettingsRoute(
                             onBack = { navigator.goBack() },
                             onOpenGallery = { navigator.navigate(AppKey.Gallery) },
+                            onOpenBackup = { navigator.navigate(AppKey.Backup) },
                             showDeveloperTools = showDeveloperTools,
                         )
                     }
                     entry<AppKey.Gallery> { DayloGalleryScreen(onBack = { navigator.goBack() }) }
+                    entry<AppKey.Backup> { BackupRoute(onBack = { navigator.goBack() }) }
                 },
             )
         }

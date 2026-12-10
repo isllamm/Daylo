@@ -9,4 +9,10 @@
     <string name="ds_period">صباحًا أو مساءً</string>
     <string name="ds_increase">زيادة</string>
     <string name="ds_decrease">نقصان</string>
+    <string name="ds_previous_month">الشهر السابق</string>
+    <string name="ds_next_month">الشهر التالي</string>
+    <string name="ds_today">اليوم</string>
+    <string name="ds_amount">المبلغ</string>
+    <string name="ds_show_password">إظهار كلمة المرور</string>
+    <string name="ds_hide_password">إخفاء كلمة المرور</string>
 </resources>

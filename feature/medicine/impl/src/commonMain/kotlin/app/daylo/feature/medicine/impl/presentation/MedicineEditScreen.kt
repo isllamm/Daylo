@@ -15,7 +15,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.maxLengthTrim
 import androidx.compose.foundation.text.input.then
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -141,7 +141,7 @@ fun MedicineEditScreen(
                     state = name,
                     placeholder = stringResource(Res.string.medicine_name_hint),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
-                    inputTransformation = InputTransformation.maxLength(60),
+                    inputTransformation = InputTransformation.maxLengthTrim(60),
                 )
                 ErrorText(MedicineError.NameMissing in state.errors, stringResource(Res.string.medicine_error_name))
             }
@@ -153,7 +153,7 @@ fun MedicineEditScreen(
                 state = dose,
                 placeholder = stringResource(Res.string.medicine_dose_hint),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-                inputTransformation = InputTransformation.maxLength(60),
+                inputTransformation = InputTransformation.maxLengthTrim(60),
             )
         }
 
@@ -228,7 +228,7 @@ fun MedicineEditScreen(
                             state = stock,
                             placeholder = numbers(30L),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-                            inputTransformation = InputTransformation.maxLength(5).then(DigitsOnly),
+                            inputTransformation = InputTransformation.maxLengthTrim(5).then(DigitsOnly),
                         )
                         ErrorText(MedicineError.StockMissing in state.errors, stringResource(Res.string.medicine_error_stock))
                         DayloStepper(

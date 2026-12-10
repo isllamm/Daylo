@@ -38,12 +38,13 @@ fun DayloScreenHeader(
     }
 }
 
-/** The top of a pushed screen: a back button and a title. The arrow flips in Arabic. */
+/** The top of a pushed screen: a back button, a title and an optional action at the end. The arrow flips in Arabic. */
 @Composable
 fun DayloTopBar(
     title: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
         modifier.fillMaxWidth().padding(vertical = 8.dp),
@@ -57,6 +58,7 @@ fun DayloTopBar(
             maxLines = 1,
             modifier = Modifier.weight(1f).semantics { heading() },
         )
+        trailing?.invoke()
     }
 }
 

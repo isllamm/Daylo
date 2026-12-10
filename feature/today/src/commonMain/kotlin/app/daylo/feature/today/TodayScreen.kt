@@ -42,10 +42,28 @@ import app.daylo.core.designsystem.theme.DayloSection
 import app.daylo.core.ui.CollectEffects
 import app.daylo.core.ui.DayloFormat
 import app.daylo.core.ui.LocalAppLocale
+import app.daylo.core.common.Money
+import app.daylo.core.ui.moneyText
+import app.daylo.core.ui.moneyTextShort
+import app.daylo.feature.bills.api.BillDue
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
+import org.jetbrains.compose.resources.pluralStringResource
 import app.daylo.feature.medicine.api.DoseStatus
 import app.daylo.feature.medicine.api.MedicineDay
 import app.daylo.feature.today.resources.Res
 import app.daylo.feature.today.resources.today_add_medicine
+import app.daylo.feature.today.resources.today_bill_due_in_days
+import app.daylo.feature.today.resources.today_bill_due_today
+import app.daylo.feature.today.resources.today_bill_due_tomorrow
+import app.daylo.feature.today.resources.today_bill_overdue_days
+import app.daylo.feature.today.resources.today_bill_paid
+import app.daylo.feature.today.resources.today_bills_more
+import app.daylo.feature.today.resources.today_bills_soon
+import app.daylo.feature.today.resources.today_mark_paid
+import app.daylo.feature.today.resources.today_mark_paid_label
+import app.daylo.feature.today.resources.today_money
+import app.daylo.feature.today.resources.today_no_bills_soon
 import app.daylo.feature.today.resources.today_add_water
 import app.daylo.feature.today.resources.today_add_water_label
 import app.daylo.feature.today.resources.today_dose_taken
@@ -83,6 +101,8 @@ fun TodayRoute(
     onOpenMedicine: () -> Unit,
     onAddMedicine: () -> Unit,
     onOpenWater: () -> Unit,
+    onOpenExpenses: () -> Unit,
+    onOpenBills: () -> Unit,
     viewModel: TodayViewModel = metroViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -97,6 +117,9 @@ fun TodayRoute(
             TodayEffect.OpenWater -> onOpenWater()
             is TodayEffect.DoseTaken -> toast.show(getString(Res.string.today_dose_taken, effect.name))
             is TodayEffect.WaterAdded -> toast.show(getString(Res.string.today_water_added, numbers(effect.amountMl.toLong())))
+            TodayEffect.OpenExpenses -> onOpenExpenses()
+            TodayEffect.OpenBills -> onOpenBills()
+            TodayEffect.BillPaid -> toast.show(getString(Res.string.today_bill_paid))
         }
     }
     TodayScreen(state, viewModel::onIntent)
@@ -142,6 +165,68 @@ fun TodayScreen(
                 )
             }
         }
+        val spent = state.monthSpend
+        val today = state.date
+        if (spent != null && today != null) {
+            item { MoneyTile(spent, state.billsDue, state.payingBills, today, onIntent) }
+        }
+    }
+}
+
+@Composable
+private fun MoneyTile(spent: Money, bills: List<BillDue>, paying: Set<Long>, today: LocalDate, onIntent: (TodayIntent) -> Unit) {
+    val numbers = LocalDayloNumbers.current
+    DayloTile(color = DayloSection.Expenses.color, onClick = { onIntent(TodayIntent.OpenExpenses) }) {
+        TileTitle(DayloIcons.Money, stringResource(Res.string.today_money))
+        DayloText(moneyText(spent, showPiasters = false), style = Daylo.type.display, maxLines = 1)
+        DayloText(stringResource(Res.string.today_bills_soon), style = Daylo.type.label, modifier = Modifier.padding(top = 10.dp))
+        if (bills.isEmpty()) {
+            DayloText(stringResource(Res.string.today_no_bills_soon))
+            return@DayloTile
+        }
+        bills.take(TodayState.BILLS_SHOWN).forEach { bill ->
+            Row(
+                Modifier.fillMaxWidth().padding(top = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    DayloText(bill.name, style = Daylo.type.heading, maxLines = 1)
+                    DayloText(moneyTextShort(bill.amount) + " · " + dueText(today, bill.dueDate), style = Daylo.type.caption, maxLines = 1)
+                }
+                val label = stringResource(Res.string.today_mark_paid_label, bill.name)
+                DayloPillButton(
+                    text = stringResource(Res.string.today_mark_paid),
+                    onClick = { onIntent(TodayIntent.PayBill(bill.billId)) },
+                    enabled = bill.billId !in paying,
+                    compact = true,
+                    modifier = Modifier.semantics { contentDescription = label },
+                )
+            }
+        }
+        val more = bills.size - TodayState.BILLS_SHOWN
+        if (more > 0) {
+            DayloPillButton(
+                text = pluralStringResource(Res.plurals.today_bills_more, more, numbers(more.toLong())),
+                onClick = { onIntent(TodayIntent.OpenBills) },
+                color = DayloPalette.White,
+                compact = true,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        }
+    }
+}
+
+/** "Due today", "Due in 3 days" or "2 days late". */
+@Composable
+private fun dueText(today: LocalDate, due: LocalDate): String {
+    val numbers = LocalDayloNumbers.current
+    val days = today.daysUntil(due)
+    return when {
+        days < 0 -> pluralStringResource(Res.plurals.today_bill_overdue_days, -days, numbers((-days).toLong()))
+        days == 0 -> stringResource(Res.string.today_bill_due_today)
+        days == 1 -> stringResource(Res.string.today_bill_due_tomorrow)
+        else -> pluralStringResource(Res.plurals.today_bill_due_in_days, days, numbers(days.toLong()))
     }
 }
 

@@ -3,8 +3,15 @@ package app.daylo.shared
 import androidx.compose.runtime.remember
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import app.daylo.core.designsystem.component.DayloDateTexts
+import app.daylo.core.designsystem.component.LocalDayloDates
 import app.daylo.core.designsystem.component.LocalDayloNumbers
 import app.daylo.core.ui.DayloFormat
+import app.daylo.core.ui.dayMonth
+import app.daylo.core.ui.monthYear
+import app.daylo.core.ui.weekdayNarrow
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.YearMonth
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -40,10 +47,12 @@ fun DayloApp(graph: AppGraph, showDeveloperTools: Boolean) {
         key(language) {
             val direction = if (isRtlLanguage(language)) LayoutDirection.Rtl else LayoutDirection.Ltr
             val numbers: (Long) -> String = remember(language) { { value -> DayloFormat.number(value, language) } }
+            val dates = remember(language) { AppDateTexts(language) }
             CompositionLocalProvider(
                 LocalLayoutDirection provides direction,
                 LocalMetroViewModelFactory provides graph.metroViewModelFactory,
                 LocalDayloNumbers provides numbers,
+                LocalDayloDates provides dates,
             ) {
                 val dark = when (current.theme) {
                     AppTheme.System -> isSystemInDarkTheme()
@@ -56,4 +65,12 @@ fun DayloApp(graph: AppGraph, showDeveloperTools: Boolean) {
             }
         }
     }
+}
+
+/** Dates for the design system's date picker, in the app's language. */
+private class AppDateTexts(private val language: String) : DayloDateTexts {
+    override fun monthYear(month: YearMonth): String = DayloFormat.monthYear(month, language)
+    override fun dayMonth(date: LocalDate): String = DayloFormat.dayMonth(date, language)
+    override fun fullDate(date: LocalDate): String = DayloFormat.longDate(date, language)
+    override fun weekdayNarrow(date: LocalDate): String = DayloFormat.weekdayNarrow(date, language)
 }

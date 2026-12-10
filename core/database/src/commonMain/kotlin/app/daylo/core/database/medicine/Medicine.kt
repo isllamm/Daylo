@@ -1,5 +1,6 @@
 package app.daylo.core.database.medicine
 
+import kotlinx.serialization.Serializable
 import androidx.room3.Dao
 import androidx.room3.Entity
 import androidx.room3.ForeignKey
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.Flow
  * [dose] is the user's own text, such as "1 tablet" or "500 mg".
  */
 @Entity(tableName = "medicine")
+@Serializable
 data class MedicineEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
@@ -39,6 +41,7 @@ data class MedicineEntity(
     ],
     indices = [Index(value = ["medicineId"])],
 )
+@Serializable
 data class MedicineScheduleEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val medicineId: Long,
@@ -57,6 +60,7 @@ data class MedicineScheduleEntity(
         Index(value = ["scheduledDate"]),
     ],
 )
+@Serializable
 data class DoseLogEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val medicineId: Long,

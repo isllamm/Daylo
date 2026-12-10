@@ -15,6 +15,9 @@ enum class ReminderChannel {
     /** Quiet. */
     Water,
 
+    /** Normal: a bill is due soon. */
+    Bills,
+
     /** Notes from Daylo itself, such as "open Daylo to keep reminders on". */
     General,
 }

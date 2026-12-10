@@ -21,6 +21,7 @@ sealed interface AppKey {
     data object Settings : AppKey { override val id = "settings" }
     data object Gallery : AppKey { override val id = "gallery" }
     data object WaterSettings : AppKey { override val id = "water-settings" }
+    data object Backup : AppKey { override val id = "backup" }
 
     data class MedicineDetail(val medicineId: Long) : AppKey {
         override val id get() = "$MEDICINE$medicineId"
@@ -31,24 +32,56 @@ sealed interface AppKey {
         override val id get() = "$MEDICINE_EDIT${medicineId ?: NEW}"
     }
 
+    /** [expenseId] null adds a new expense. */
+    data class ExpenseEdit(val expenseId: Long?) : AppKey {
+        override val id get() = "$EXPENSE_EDIT${expenseId ?: NEW}"
+    }
+
+    /** [billId] null adds a new bill. */
+    data class BillEdit(val billId: Long?) : AppKey {
+        override val id get() = "$BILL_EDIT${billId ?: NEW}"
+    }
+
+    data class SavingsGoal(val goalId: Long) : AppKey {
+        override val id get() = "$SAVINGS_GOAL$goalId"
+    }
+
+    /** [goalId] null adds a new goal. */
+    data class SavingsGoalEdit(val goalId: Long?) : AppKey {
+        override val id get() = "$SAVINGS_GOAL_EDIT${goalId ?: NEW}"
+    }
+
     companion object {
         private const val MEDICINE = "medicine/"
         private const val MEDICINE_EDIT = "medicine-edit/"
+        private const val EXPENSE_EDIT = "expense-edit/"
+        private const val BILL_EDIT = "bill-edit/"
+        private const val SAVINGS_GOAL = "savings-goal/"
+        private const val SAVINGS_GOAL_EDIT = "savings-goal-edit/"
         private const val NEW = "new"
-        private val fixed by lazy { listOf(TodayRoot, HealthRoot, MoneyRoot, LibraryRoot, Settings, Gallery, WaterSettings) }
+        private val fixed by lazy { listOf(TodayRoot, HealthRoot, MoneyRoot, LibraryRoot, Settings, Gallery, WaterSettings, Backup) }
 
         fun fromId(id: String): AppKey? = fixed.firstOrNull { it.id == id } ?: when {
             id.startsWith(MEDICINE) -> id.removePrefix(MEDICINE).toLongOrNull()?.let(::MedicineDetail)
-            id.startsWith(MEDICINE_EDIT) -> id.removePrefix(MEDICINE_EDIT).let { rest ->
-                if (rest == NEW) MedicineEdit(null) else rest.toLongOrNull()?.let(::MedicineEdit)
-            }
+            id.startsWith(MEDICINE_EDIT) -> optionalId(id.removePrefix(MEDICINE_EDIT), ::MedicineEdit)
+            id.startsWith(EXPENSE_EDIT) -> optionalId(id.removePrefix(EXPENSE_EDIT), ::ExpenseEdit)
+            id.startsWith(BILL_EDIT) -> optionalId(id.removePrefix(BILL_EDIT), ::BillEdit)
+            id.startsWith(SAVINGS_GOAL) -> id.removePrefix(SAVINGS_GOAL).toLongOrNull()?.let(::SavingsGoal)
+            id.startsWith(SAVINGS_GOAL_EDIT) -> optionalId(id.removePrefix(SAVINGS_GOAL_EDIT), ::SavingsGoalEdit)
             else -> null
         }
+
+        /** "new" means null; anything else must be a number. */
+        private fun optionalId(rest: String, make: (Long?) -> AppKey): AppKey? =
+            if (rest == NEW) make(null) else rest.toLongOrNull()?.let(make)
     }
 }
 
 /** The two parts of the Health tab. */
 enum class HealthSegment { Medicine, Water }
+
+/** The three parts of the Money tab. */
+enum class MoneySegment { Expenses, Bills, Savings }
 
 enum class Tab(val root: AppKey) {
     Today(AppKey.TodayRoot),
@@ -67,11 +100,14 @@ class AppNavigator(
     initialTab: Tab = Tab.Today,
     initialStacks: Map<Tab, List<AppKey>> = emptyMap(),
     initialHealthSegment: HealthSegment = HealthSegment.Medicine,
+    initialMoneySegment: MoneySegment = MoneySegment.Expenses,
 ) {
     var currentTab: Tab by mutableStateOf(initialTab)
         private set
 
     var healthSegment: HealthSegment by mutableStateOf(initialHealthSegment)
+
+    var moneySegment: MoneySegment by mutableStateOf(initialMoneySegment)
 
     private val stacks: Map<Tab, SnapshotStateList<AppKey>> = Tab.entries.associateWith { tab ->
         val saved = initialStacks[tab]?.takeIf { it.firstOrNull() == tab.root }
@@ -124,6 +160,19 @@ class AppNavigator(
         }
     }
 
+    /**
+     * Closes every screen in the current tab that [shouldClose] picks, keeping the tab's first screen.
+     * Used after a delete, so Back never lands on something that is gone.
+     */
+    fun closeWhere(shouldClose: (AppKey) -> Boolean) {
+        val stack = stacks.getValue(currentTab)
+        val keep = listOf(stack.first()) + stack.drop(1).filterNot(shouldClose)
+        if (keep.size != stack.size) {
+            stack.clear()
+            stack.addAll(keep)
+        }
+    }
+
     fun stackOf(tab: Tab): List<AppKey> = stacks.getValue(tab).toList()
 
     companion object {
@@ -132,15 +181,17 @@ class AppNavigator(
             save = { navigator ->
                 listOf(navigator.currentTab.name) +
                     Tab.entries.map { tab -> navigator.stackOf(tab).joinToString(",") { it.id } } +
-                    navigator.healthSegment.name
+                    navigator.healthSegment.name +
+                    navigator.moneySegment.name
             },
             restore = { saved ->
                 val tab = Tab.entries.firstOrNull { it.name == saved.first() } ?: Tab.Today
                 val stacks = Tab.entries.mapIndexed { index, each ->
                     each to saved.getOrNull(index + 1).orEmpty().split(",").mapNotNull(AppKey::fromId)
                 }.toMap()
-                val segment = HealthSegment.entries.firstOrNull { it.name == saved.getOrNull(Tab.entries.size + 1) }
-                AppNavigator(tab, stacks, segment ?: HealthSegment.Medicine)
+                val health = HealthSegment.entries.firstOrNull { it.name == saved.getOrNull(Tab.entries.size + 1) }
+                val money = MoneySegment.entries.firstOrNull { it.name == saved.getOrNull(Tab.entries.size + 2) }
+                AppNavigator(tab, stacks, health ?: HealthSegment.Medicine, money ?: MoneySegment.Expenses)
             },
         )
     }

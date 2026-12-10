@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bills_channel">Bills</string>
+    <string name="bills_reminder_title">Bill due: %1$s</string>
+    <string name="bills_mark_paid">Mark paid</string>
+    <string name="bills_mark_paid_label">Mark %1$s paid</string>
+    <string name="bills_paid_toast">Paid. Added to expenses.</string>
+    <string name="bills_due_today">due today</string>
+    <string name="bills_due_tomorrow">due tomorrow</string>
+    <string name="bills_today">Today</string>
+    <string name="bills_tomorrow">Tomorrow</string>
+    <string name="bills_overdue">Overdue</string>
+    <string name="bills_per_month">Bills and subscriptions, per month</string>
+    <string name="bills_active_count">%1$s active</string>
+    <string name="bills_upcoming">Coming up</string>
+    <string name="bills_paused">Paused</string>
+    <string name="bills_add">Add bill</string>
+    <string name="bills_empty_title">No bills yet</string>
+    <string name="bills_empty_body">Add rent, internet or a subscription. Daylo reminds you before it is due.</string>
+    <string name="bills_weekly">Weekly</string>
+    <string name="bills_monthly">Monthly</string>
+    <string name="bills_yearly">Yearly</string>
+    <string name="bills_every_n_days">Every few days</string>
+    <string name="bills_kind_bill">Bill</string>
+    <string name="bills_kind_subscription">Subscription</string>
+    <string name="bills_add_title">New bill</string>
+    <string name="bills_edit_title">Edit bill</string>
+    <string name="bills_name">Name</string>
+    <string name="bills_name_hint">Rent, internet, Netflix…</string>
+    <string name="bills_amount">Amount</string>
+    <string name="bills_kind">Type</string>
+    <string name="bills_repeats">Repeats</string>
+    <string name="bills_days_between">Days between payments</string>
+    <string name="bills_next_due">Next due date</string>
+    <string name="bills_remind">Remind me</string>
+    <string name="bills_remind_on_day">On the day</string>
+    <string name="bills_remind_time">Reminder time</string>
+    <string name="bills_active">Active</string>
+    <string name="bills_active_hint">Paused bills get no reminders.</string>
+    <string name="bills_save">Save</string>
+    <string name="bills_delete">Delete bill</string>
+    <string name="bills_delete_confirm">Delete %1$s? Past payments stay in Expenses.</string>
+    <string name="bills_delete_yes">Delete</string>
+    <string name="bills_cancel">Cancel</string>
+    <string name="bills_error_name">Type a name.</string>
+    <string name="bills_error_amount">Type an amount above zero.</string>
+    <string name="bills_saved">Bill saved</string>
+    <string name="bills_deleted">Bill deleted</string>
+    <plurals name="bills_due_in_days">
+        <item quantity="one">due in 1 day</item>
+        <item quantity="other">due in %1$s days</item>
+    </plurals>
+    <plurals name="bills_in_days">
+        <item quantity="one">In 1 day</item>
+        <item quantity="other">In %1$s days</item>
+    </plurals>
+    <plurals name="bills_every_days">
+        <item quantity="one">Every day</item>
+        <item quantity="other">Every %1$s days</item>
+    </plurals>
+    <plurals name="bills_remind_days_before">
+        <item quantity="one">1 day before</item>
+        <item quantity="other">%1$s days before</item>
+    </plurals>
+    <plurals name="bills_overdue_days">
+        <item quantity="one">1 day late</item>
+        <item quantity="other">%1$s days late</item>
+    </plurals>
+</resources>
