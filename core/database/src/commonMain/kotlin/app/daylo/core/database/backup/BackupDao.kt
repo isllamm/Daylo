@@ -16,6 +16,9 @@ import app.daylo.core.database.note.TagEntity
 import app.daylo.core.database.savings.SavingsEntryEntity
 import app.daylo.core.database.savings.SavingsGoalEntity
 import app.daylo.core.database.water.WaterEntryEntity
+import app.daylo.core.database.workout.ExerciseEntity
+import app.daylo.core.database.workout.WorkoutEntity
+import app.daylo.core.database.workout.WorkoutSetEntity
 
 /**
  * Reads and replaces every table for the backup file. Call the replace functions inside one write transaction:
@@ -36,6 +39,9 @@ interface BackupDao {
     @Query("SELECT * FROM note ORDER BY id") suspend fun notes(): List<NoteEntity>
     @Query("SELECT * FROM tag ORDER BY id") suspend fun tags(): List<TagEntity>
     @Query("SELECT * FROM note_tag ORDER BY noteId, position") suspend fun noteTags(): List<NoteTagEntity>
+    @Query("SELECT * FROM exercise ORDER BY id") suspend fun exercises(): List<ExerciseEntity>
+    @Query("SELECT * FROM workout ORDER BY id") suspend fun workouts(): List<WorkoutEntity>
+    @Query("SELECT * FROM workout_set ORDER BY id") suspend fun workoutSets(): List<WorkoutSetEntity>
 
     @Query("DELETE FROM dose_log") suspend fun clearDoseLogs()
     @Query("DELETE FROM medicine_schedule") suspend fun clearMedicineSchedules()
@@ -51,6 +57,9 @@ interface BackupDao {
     @Query("DELETE FROM note_tag") suspend fun clearNoteTags()
     @Query("DELETE FROM note") suspend fun clearNotes()
     @Query("DELETE FROM tag") suspend fun clearTags()
+    @Query("DELETE FROM workout_set") suspend fun clearWorkoutSets()
+    @Query("DELETE FROM workout") suspend fun clearWorkouts()
+    @Query("DELETE FROM exercise") suspend fun clearExercises()
 
     @Insert suspend fun insertCategories(rows: List<CategoryEntity>)
     @Insert suspend fun insertMedicines(rows: List<MedicineEntity>)
@@ -65,4 +74,7 @@ interface BackupDao {
     @Insert suspend fun insertNotes(rows: List<NoteEntity>)
     @Insert suspend fun insertTags(rows: List<TagEntity>)
     @Insert suspend fun insertNoteTags(rows: List<NoteTagEntity>)
+    @Insert suspend fun insertExercises(rows: List<ExerciseEntity>)
+    @Insert suspend fun insertWorkouts(rows: List<WorkoutEntity>)
+    @Insert suspend fun insertWorkoutSets(rows: List<WorkoutSetEntity>)
 }

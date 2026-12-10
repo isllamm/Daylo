@@ -61,6 +61,21 @@ sealed interface AppKey {
         override val id get() = NOTE_EDIT + (noteId?.toString() ?: if (startAsLink) NEW_LINK else NEW)
     }
 
+    /** Logging sets into an open workout. */
+    data class WorkoutLog(val workoutId: Long) : AppKey {
+        override val id get() = "$WORKOUT_LOG$workoutId"
+    }
+
+    /** A finished workout. */
+    data class WorkoutDetail(val workoutId: Long) : AppKey {
+        override val id get() = "$WORKOUT$workoutId"
+    }
+
+    /** [exerciseId] null adds a new exercise. */
+    data class ExerciseEdit(val exerciseId: Long?) : AppKey {
+        override val id get() = "$EXERCISE_EDIT${exerciseId ?: NEW}"
+    }
+
     companion object {
         private const val MEDICINE = "medicine/"
         private const val MEDICINE_EDIT = "medicine-edit/"
@@ -70,6 +85,9 @@ sealed interface AppKey {
         private const val SAVINGS_GOAL_EDIT = "savings-goal-edit/"
         private const val BOOK_EDIT = "book-edit/"
         private const val NOTE_EDIT = "note-edit/"
+        private const val WORKOUT_LOG = "workout-log/"
+        private const val WORKOUT = "workout/"
+        private const val EXERCISE_EDIT = "exercise-edit/"
         private const val NEW = "new"
         private const val NEW_LINK = "new-link"
         private val fixed by lazy { listOf(TodayRoot, HealthRoot, MoneyRoot, LibraryRoot, Settings, Gallery, WaterSettings, Backup) }
@@ -84,6 +102,9 @@ sealed interface AppKey {
             id.startsWith(BOOK_EDIT) -> optionalId(id.removePrefix(BOOK_EDIT), ::BookEdit)
             id == NOTE_EDIT + NEW_LINK -> NoteEdit(null, startAsLink = true)
             id.startsWith(NOTE_EDIT) -> optionalId(id.removePrefix(NOTE_EDIT)) { NoteEdit(it) }
+            id.startsWith(WORKOUT_LOG) -> id.removePrefix(WORKOUT_LOG).toLongOrNull()?.let(::WorkoutLog)
+            id.startsWith(WORKOUT) -> id.removePrefix(WORKOUT).toLongOrNull()?.let(::WorkoutDetail)
+            id.startsWith(EXERCISE_EDIT) -> optionalId(id.removePrefix(EXERCISE_EDIT), ::ExerciseEdit)
             else -> null
         }
 
@@ -93,8 +114,8 @@ sealed interface AppKey {
     }
 }
 
-/** The two parts of the Health tab. */
-enum class HealthSegment { Medicine, Water }
+/** The three parts of the Health tab. */
+enum class HealthSegment { Medicine, Water, Workout }
 
 /** The three parts of the Money tab. */
 enum class MoneySegment { Expenses, Bills, Savings }

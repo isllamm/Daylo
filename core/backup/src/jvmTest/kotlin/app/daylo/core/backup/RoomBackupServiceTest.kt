@@ -30,6 +30,9 @@ import app.daylo.core.database.savings.SavingsEntryEntity
 import app.daylo.core.database.savings.SavingsGoalEntity
 import app.daylo.core.database.seed.DatabaseSeeder
 import app.daylo.core.database.water.WaterEntryEntity
+import app.daylo.core.database.workout.ExerciseEntity
+import app.daylo.core.database.workout.WorkoutEntity
+import app.daylo.core.database.workout.WorkoutSetEntity
 import app.daylo.core.datastore.SETTINGS_FILE_NAME
 import app.daylo.core.datastore.SettingsFile
 import app.daylo.core.datastore.createSettingsDataStore
@@ -42,11 +45,11 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
-import kotlin.time.Instant
 
 /** A backup made on one phone comes back on another phone with nothing missing. */
 class RoomBackupServiceTest {
@@ -78,7 +81,9 @@ class RoomBackupServiceTest {
         suspend fun tables() = listOf(
             dao.categories(), dao.medicines(), dao.medicineSchedules(), dao.doseLogs(), dao.waterEntries(),
             dao.bills(), dao.expenses(), dao.savingsGoals(), dao.savingsEntries(),
-            dao.books(), dao.notes(), dao.tags(), dao.noteTags(),
+            dao.books(), dao.notes(), dao.exercises(), dao.workouts(),
+            // Not counted as items: tags, their links and single sets.
+            dao.tags(), dao.noteTags(), dao.workoutSets(),
         )
 
         suspend fun settingsMap(): Map<String, Any> = settings.data.first().asMap().mapKeys { it.key.name }
@@ -101,8 +106,7 @@ class RoomBackupServiceTest {
         val restored = iphone.backup.restore(file, PASSPHRASE)
 
         assertEquals(android.tables(), iphone.tables())
-        // Tags and their links are not counted as items.
-        assertEquals(android.tables().dropLast(2).sumOf { it.size }, restored.itemCount)
+        assertEquals(android.tables().dropLast(3).sumOf { it.size }, restored.itemCount)
         // The search index is rebuilt with the notes: one word finds the saved link again.
         assertEquals(listOf(1L), iphone.database.noteDao().observe("kotlin*", null).first().map { it.id })
         assertEquals(listOf(2L), iphone.database.noteDao().observe("سياره*", "home").first().map { it.id })
@@ -292,6 +296,21 @@ class RoomBackupServiceTest {
         )
         dao.insertTags(listOf(TagEntity(id = 1, name = "kmp"), TagEntity(id = 2, name = "home")))
         dao.insertNoteTags(listOf(NoteTagEntity(noteId = 1, tagId = 1, position = 0), NoteTagEntity(noteId = 2, tagId = 2, position = 0)))
+        val day = 1_765_400_000_000L
+        dao.insertExercises(
+            listOf(
+                ExerciseEntity(id = 1, name = "Bench press", type = "weight", createdAt = day, updatedAt = day),
+                ExerciseEntity(id = 2, name = "بلانك", type = "time", createdAt = day, updatedAt = day),
+            ),
+        )
+        dao.insertWorkouts(listOf(WorkoutEntity(id = 1, startedAt = day, endedAt = day + 2_880_000), WorkoutEntity(id = 2, startedAt = day + 86_400_000, endedAt = null)))
+        dao.insertWorkoutSets(
+            listOf(
+                WorkoutSetEntity(workoutId = 1, exerciseId = 1, reps = 10, weightGrams = 62_500, seconds = null, doneAt = day + 600_000),
+                WorkoutSetEntity(workoutId = 1, exerciseId = 2, reps = null, weightGrams = null, seconds = 45, doneAt = day + 900_000),
+                WorkoutSetEntity(workoutId = 2, exerciseId = 1, reps = 8, weightGrams = 65_000, seconds = null, doneAt = day + 86_500_000),
+            ),
+        )
         settings.edit {
             it[stringPreferencesKey("language")] = "Arabic"
             it[intPreferencesKey("water_goal_ml")] = 3_000

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Workout page -->
+    <string name="workout_start">Start workout</string>
+    <string name="workout_open_title">Workout in progress</string>
+    <string name="workout_open_started">Started %1$s</string>
+    <string name="workout_continue">Continue</string>
+    <string name="workout_progress">Progress</string>
+    <string name="workout_progress_caption">Best set each week · last %1$s weeks</string>
+    <string name="workout_progress_chart">Best set each week for %1$s</string>
+    <string name="workout_progress_none">Nothing logged in these weeks.</string>
+    <string name="workout_recent">Recent workouts</string>
+    <string name="workout_your_exercises">Your exercises</string>
+    <string name="workout_add_exercise">Add exercise</string>
+    <string name="workout_exercise_never">Not done yet</string>
+    <string name="workout_exercise_last">Last: %1$s</string>
+    <string name="workout_type_weight">Weight</string>
+    <string name="workout_type_reps">Reps</string>
+    <string name="workout_type_time">Time</string>
+    <string name="workout_empty_title">No workouts yet</string>
+    <string name="workout_empty_body">Start a workout and log your first set.</string>
+    <string name="workout_today">Today</string>
+    <string name="workout_yesterday">Yesterday</string>
+
+    <!-- Logging a workout -->
+    <string name="workout_log_title">Workout</string>
+    <string name="workout_rest">Rest</string>
+    <string name="workout_rest_over">Rest over. Next set!</string>
+    <string name="workout_rest_less">%1$s seconds less rest</string>
+    <string name="workout_rest_more">%1$s seconds more rest</string>
+    <string name="workout_rest_skip">Skip</string>
+    <string name="workout_rest_close">Close</string>
+    <string name="workout_pick">Exercise</string>
+    <string name="workout_new_exercise">New exercise</string>
+    <string name="workout_suggest_title">Pick one to start, or add your own.</string>
+    <string name="workout_suggest_bench">Bench press</string>
+    <string name="workout_suggest_squat">Squat</string>
+    <string name="workout_suggest_deadlift">Deadlift</string>
+    <string name="workout_suggest_press">Overhead press</string>
+    <string name="workout_suggest_row">Barbell row</string>
+    <string name="workout_suggest_pullup">Pull-up</string>
+    <string name="workout_suggest_pushup">Push-up</string>
+    <string name="workout_suggest_plank">Plank</string>
+    <string name="workout_last_time">Last time: %1$s</string>
+    <string name="workout_last_set">Last set: %1$s</string>
+    <string name="workout_first_time">First time. Set the numbers, then log.</string>
+    <string name="workout_reps_label">Reps</string>
+    <string name="workout_weight_label">Weight (kg)</string>
+    <string name="workout_weight_less">%1$s less</string>
+    <string name="workout_weight_more">%1$s more</string>
+    <string name="workout_time_label">Time</string>
+    <string name="workout_repeat">Repeat last set</string>
+    <string name="workout_log_set">Log set</string>
+    <string name="workout_this_workout">This workout</string>
+    <string name="workout_no_sets">No sets yet.</string>
+    <string name="workout_set_number">Set %1$s</string>
+    <string name="workout_delete_set">Delete set %1$s of %2$s</string>
+    <string name="workout_finish">Finish workout</string>
+    <string name="workout_finish_confirm">Finish this workout?</string>
+    <string name="workout_finish_yes">Finish</string>
+    <string name="workout_keep_going">Keep going</string>
+    <string name="workout_finished">Workout saved</string>
+    <string name="workout_dropped">Workout closed. It had no sets.</string>
+
+    <!-- Numbers -->
+    <string name="workout_kg">%1$s kg</string>
+    <string name="workout_reps_times_kg">%1$s × %2$s</string>
+    <string name="workout_seconds">%1$s s</string>
+    <string name="workout_time_range">%1$s – %2$s</string>
+
+    <!-- A past workout -->
+    <string name="workout_delete">Delete workout</string>
+    <string name="workout_delete_confirm">Delete this workout and its sets?</string>
+    <string name="workout_delete_yes">Delete</string>
+    <string name="workout_cancel">Cancel</string>
+    <string name="workout_deleted">Workout deleted</string>
+
+    <!-- Exercise -->
+    <string name="exercise_new_title">New exercise</string>
+    <string name="exercise_edit_title">Edit exercise</string>
+    <string name="exercise_name">Name</string>
+    <string name="exercise_name_hint">Bench press</string>
+    <string name="exercise_type">What you count</string>
+    <string name="exercise_type_weight_hint">Reps with a weight in kg</string>
+    <string name="exercise_type_reps_hint">Reps only, like push-ups</string>
+    <string name="exercise_type_time_hint">Time held, like a plank</string>
+    <string name="exercise_type_locked">This stays as it is because the exercise has sets.</string>
+    <string name="exercise_error_name">Give the exercise a name.</string>
+    <string name="exercise_error_taken">You already have an exercise with this name.</string>
+    <string name="exercise_save">Save exercise</string>
+    <string name="exercise_saved">Exercise saved</string>
+    <string name="exercise_delete">Delete exercise</string>
+    <string name="exercise_delete_confirm">Delete this exercise?</string>
+    <string name="exercise_delete_yes">Delete</string>
+    <string name="exercise_cancel">Cancel</string>
+    <string name="exercise_deleted">Exercise deleted</string>
+
+    <plurals name="workout_sets">
+        <item quantity="one">%1$s set</item>
+        <item quantity="other">%1$s sets</item>
+    </plurals>
+    <plurals name="workout_exercises">
+        <item quantity="one">%1$s exercise</item>
+        <item quantity="other">%1$s exercises</item>
+    </plurals>
+    <plurals name="workout_minutes">
+        <item quantity="one">%1$s min</item>
+        <item quantity="other">%1$s min</item>
+    </plurals>
+    <plurals name="workout_reps">
+        <item quantity="one">%1$s rep</item>
+        <item quantity="other">%1$s reps</item>
+    </plurals>
+    <plurals name="workout_days_ago">
+        <item quantity="one">%1$s day ago</item>
+        <item quantity="other">%1$s days ago</item>
+    </plurals>
+    <plurals name="exercise_delete_sets">
+        <item quantity="one">Its %1$s set is removed from your history too.</item>
+        <item quantity="other">Its %1$s sets are removed from your history too.</item>
+    </plurals>
+</resources>

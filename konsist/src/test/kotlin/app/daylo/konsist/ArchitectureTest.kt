@@ -30,6 +30,7 @@ class ArchitectureTest {
             "ExpensesViewModel", "ExpenseEditViewModel", "BillsViewModel", "BillEditViewModel",
             "SavingsViewModel", "SavingsGoalViewModel", "SavingsGoalEditViewModel",
             "ReadingViewModel", "BookEditViewModel", "NotesViewModel", "NoteEditViewModel", "ShareViewModel",
+            "WorkoutViewModel", "WorkoutLogViewModel", "WorkoutDetailViewModel", "ExerciseEditViewModel",
         )
         kotlin.test.assertTrue(names.containsAll(expected), "ViewModels found: $names")
         listOf("medicine", "water", "expenses", "bills", "reading").forEach { feature ->

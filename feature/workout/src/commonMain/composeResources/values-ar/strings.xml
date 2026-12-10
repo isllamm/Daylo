@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Workout page -->
+    <string name="workout_start">ابدأ التمرين</string>
+    <string name="workout_open_title">تمرين جارٍ</string>
+    <string name="workout_open_started">بدأ %1$s</string>
+    <string name="workout_continue">تابِع</string>
+    <string name="workout_progress">التقدّم</string>
+    <string name="workout_progress_caption">أفضل مجموعة كل أسبوع · آخر %1$s أسابيع</string>
+    <string name="workout_progress_chart">أفضل مجموعة كل أسبوع في %1$s</string>
+    <string name="workout_progress_none">لا شيء مسجّل في هذه الأسابيع.</string>
+    <string name="workout_recent">آخر التمارين</string>
+    <string name="workout_your_exercises">تمارينك</string>
+    <string name="workout_add_exercise">إضافة تمرين</string>
+    <string name="workout_exercise_never">لم يُسجَّل بعد</string>
+    <string name="workout_exercise_last">آخر مرة: %1$s</string>
+    <string name="workout_type_weight">وزن</string>
+    <string name="workout_type_reps">تكرارات</string>
+    <string name="workout_type_time">وقت</string>
+    <string name="workout_empty_title">لا تمارين بعد</string>
+    <string name="workout_empty_body">ابدأ تمرينًا وسجّل أول مجموعة.</string>
+    <string name="workout_today">اليوم</string>
+    <string name="workout_yesterday">أمس</string>
+
+    <!-- Logging a workout -->
+    <string name="workout_log_title">التمرين</string>
+    <string name="workout_rest">راحة</string>
+    <string name="workout_rest_over">انتهت الراحة. المجموعة التالية!</string>
+    <string name="workout_rest_less">راحة أقل بـ %1$s ثانية</string>
+    <string name="workout_rest_more">راحة أطول بـ %1$s ثانية</string>
+    <string name="workout_rest_skip">تخطَّ</string>
+    <string name="workout_rest_close">إغلاق</string>
+    <string name="workout_pick">التمرين</string>
+    <string name="workout_new_exercise">تمرين جديد</string>
+    <string name="workout_suggest_title">اختر تمرينًا للبدء، أو أضف تمرينك.</string>
+    <string name="workout_suggest_bench">ضغط البنش</string>
+    <string name="workout_suggest_squat">السكوات</string>
+    <string name="workout_suggest_deadlift">الرفعة الميتة</string>
+    <string name="workout_suggest_press">الضغط فوق الرأس</string>
+    <string name="workout_suggest_row">التجديف بالبار</string>
+    <string name="workout_suggest_pullup">العقلة</string>
+    <string name="workout_suggest_pushup">الضغط</string>
+    <string name="workout_suggest_plank">البلانك</string>
+    <string name="workout_last_time">آخر مرة: %1$s</string>
+    <string name="workout_last_set">آخر مجموعة: %1$s</string>
+    <string name="workout_first_time">أول مرة. اضبط الأرقام ثم سجّل.</string>
+    <string name="workout_reps_label">التكرارات</string>
+    <string name="workout_weight_label">الوزن (كغ)</string>
+    <string name="workout_weight_less">أقل بـ %1$s</string>
+    <string name="workout_weight_more">أكثر بـ %1$s</string>
+    <string name="workout_time_label">الوقت</string>
+    <string name="workout_repeat">كرّر آخر مجموعة</string>
+    <string name="workout_log_set">سجّل المجموعة</string>
+    <string name="workout_this_workout">هذا التمرين</string>
+    <string name="workout_no_sets">لا مجموعات بعد.</string>
+    <string name="workout_set_number">المجموعة %1$s</string>
+    <string name="workout_delete_set">حذف المجموعة %1$s من %2$s</string>
+    <string name="workout_finish">إنهاء التمرين</string>
+    <string name="workout_finish_confirm">إنهاء هذا التمرين؟</string>
+    <string name="workout_finish_yes">إنهاء</string>
+    <string name="workout_keep_going">متابعة</string>
+    <string name="workout_finished">تم حفظ التمرين</string>
+    <string name="workout_dropped">أُغلق التمرين. لم تكن فيه مجموعات.</string>
+
+    <!-- Numbers -->
+    <string name="workout_kg">%1$s كغ</string>
+    <string name="workout_reps_times_kg">%1$s × %2$s</string>
+    <string name="workout_seconds">%1$s ث</string>
+    <string name="workout_time_range">%1$s – %2$s</string>
+
+    <!-- A past workout -->
+    <string name="workout_delete">حذف التمرين</string>
+    <string name="workout_delete_confirm">حذف هذا التمرين ومجموعاته؟</string>
+    <string name="workout_delete_yes">حذف</string>
+    <string name="workout_cancel">إلغاء</string>
+    <string name="workout_deleted">تم حذف التمرين</string>
+
+    <!-- Exercise -->
+    <string name="exercise_new_title">تمرين جديد</string>
+    <string name="exercise_edit_title">تعديل التمرين</string>
+    <string name="exercise_name">الاسم</string>
+    <string name="exercise_name_hint">ضغط البنش</string>
+    <string name="exercise_type">ماذا تحسب</string>
+    <string name="exercise_type_weight_hint">تكرارات مع وزن بالكيلوغرام</string>
+    <string name="exercise_type_reps_hint">تكرارات فقط، مثل الضغط</string>
+    <string name="exercise_type_time_hint">وقت الثبات، مثل البلانك</string>
+    <string name="exercise_type_locked">يبقى كما هو لأن لهذا التمرين مجموعات مسجّلة.</string>
+    <string name="exercise_error_name">اكتب اسم التمرين.</string>
+    <string name="exercise_error_taken">لديك تمرين بهذا الاسم.</string>
+    <string name="exercise_save">حفظ التمرين</string>
+    <string name="exercise_saved">تم حفظ التمرين</string>
+    <string name="exercise_delete">حذف التمرين</string>
+    <string name="exercise_delete_confirm">حذف هذا التمرين؟</string>
+    <string name="exercise_delete_yes">حذف</string>
+    <string name="exercise_cancel">إلغاء</string>
+    <string name="exercise_deleted">تم حذف التمرين</string>
+
+    <plurals name="workout_sets">
+        <item quantity="zero">%1$s مجموعة</item>
+        <item quantity="one">مجموعة واحدة</item>
+        <item quantity="two">مجموعتان</item>
+        <item quantity="few">%1$s مجموعات</item>
+        <item quantity="many">%1$s مجموعة</item>
+        <item quantity="other">%1$s مجموعة</item>
+    </plurals>
+    <plurals name="workout_exercises">
+        <item quantity="zero">%1$s تمرين</item>
+        <item quantity="one">تمرين واحد</item>
+        <item quantity="two">تمرينان</item>
+        <item quantity="few">%1$s تمارين</item>
+        <item quantity="many">%1$s تمرينًا</item>
+        <item quantity="other">%1$s تمرين</item>
+    </plurals>
+    <plurals name="workout_minutes">
+        <item quantity="zero">%1$s دقيقة</item>
+        <item quantity="one">دقيقة واحدة</item>
+        <item quantity="two">دقيقتان</item>
+        <item quantity="few">%1$s دقائق</item>
+        <item quantity="many">%1$s دقيقة</item>
+        <item quantity="other">%1$s دقيقة</item>
+    </plurals>
+    <plurals name="workout_reps">
+        <item quantity="zero">%1$s تكرار</item>
+        <item quantity="one">تكرار واحد</item>
+        <item quantity="two">تكراران</item>
+        <item quantity="few">%1$s تكرارات</item>
+        <item quantity="many">%1$s تكرارًا</item>
+        <item quantity="other">%1$s تكرار</item>
+    </plurals>
+    <plurals name="workout_days_ago">
+        <item quantity="zero">منذ %1$s يوم</item>
+        <item quantity="one">منذ يوم</item>
+        <item quantity="two">منذ يومين</item>
+        <item quantity="few">منذ %1$s أيام</item>
+        <item quantity="many">منذ %1$s يومًا</item>
+        <item quantity="other">منذ %1$s يوم</item>
+    </plurals>
+    <plurals name="exercise_delete_sets">
+        <item quantity="zero">تُحذف مجموعاته من السجل أيضًا.</item>
+        <item quantity="one">تُحذف مجموعته الوحيدة من السجل أيضًا.</item>
+        <item quantity="two">تُحذف مجموعتاه من السجل أيضًا.</item>
+        <item quantity="few">تُحذف مجموعاته الـ%1$s من السجل أيضًا.</item>
+        <item quantity="many">تُحذف مجموعاته الـ%1$s من السجل أيضًا.</item>
+        <item quantity="other">تُحذف مجموعاته الـ%1$s من السجل أيضًا.</item>
+    </plurals>
+</resources>

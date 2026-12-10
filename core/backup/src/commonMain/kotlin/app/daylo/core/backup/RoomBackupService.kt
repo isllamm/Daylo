@@ -82,6 +82,9 @@ class RoomBackupService(
                 notes = dao.notes(),
                 tags = dao.tags(),
                 noteTags = dao.noteTags(),
+                exercises = dao.exercises(),
+                workouts = dao.workouts(),
+                workoutSets = dao.workoutSets(),
             )
         }
         return tables.copy(settings = readSettings())
@@ -118,6 +121,9 @@ class RoomBackupService(
                 // The notes' search index follows the note table by itself.
                 dao.clearNotes()
                 dao.clearTags()
+                dao.clearWorkoutSets()
+                dao.clearWorkouts()
+                dao.clearExercises()
                 // Parents before children.
                 dao.insertCategories(snapshot.categories)
                 dao.insertMedicines(snapshot.medicines)
@@ -132,6 +138,9 @@ class RoomBackupService(
                 dao.insertNotes(snapshot.notes)
                 dao.insertTags(snapshot.tags)
                 dao.insertNoteTags(snapshot.noteTags)
+                dao.insertExercises(snapshot.exercises)
+                dao.insertWorkouts(snapshot.workouts)
+                dao.insertWorkoutSets(snapshot.workoutSets)
                 // Rows the app needs (built-in categories) come back if the file had none.
                 seeders.forEach { it.seed() }
             }

@@ -56,5 +56,6 @@ include(":feature:savings")
 include(":feature:reading:api")
 include(":feature:reading:impl")
 include(":feature:notes")
+include(":feature:workout")
 
 include(":konsist")

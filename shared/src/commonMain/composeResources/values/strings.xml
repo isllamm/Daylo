@@ -9,6 +9,7 @@
     <string name="money_savings">Savings</string>
     <string name="health_medicine">Medicine</string>
     <string name="health_water">Water</string>
+    <string name="health_workout">Workout</string>
     <string name="reminders_channel_general">Reminders</string>
     <string name="reminders_keep_alive_title">Open Daylo to keep reminders on</string>
     <string name="reminders_keep_alive_body">Daylo planned all the reminders it can. Open the app to plan the next ones.</string>

@@ -8,16 +8,18 @@ import app.daylo.core.designsystem.component.DayloScreenHeader
 import app.daylo.core.designsystem.component.DayloSegments
 import app.daylo.feature.medicine.impl.presentation.MedicineRoute
 import app.daylo.feature.water.impl.presentation.WaterRoute
+import app.daylo.feature.workout.presentation.WorkoutRoute
 import app.daylo.shared.navigation.AppKey
 import app.daylo.shared.navigation.AppNavigator
 import app.daylo.shared.navigation.HealthSegment
 import app.daylo.shared.resources.Res
 import app.daylo.shared.resources.health_medicine
 import app.daylo.shared.resources.health_water
+import app.daylo.shared.resources.health_workout
 import app.daylo.shared.resources.tab_health
 import org.jetbrains.compose.resources.stringResource
 
-/** The Health tab: Medicine or Water, picked at the top. Workouts join in a later phase. */
+/** The Health tab: Medicine, Water or Workout, picked at the top. */
 @Composable
 internal fun HealthHub(navigator: AppNavigator) {
     val header: @Composable () -> Unit = {
@@ -32,6 +34,7 @@ internal fun HealthHub(navigator: AppNavigator) {
                         when (segment) {
                             HealthSegment.Medicine -> Res.string.health_medicine
                             HealthSegment.Water -> Res.string.health_water
+                            HealthSegment.Workout -> Res.string.health_workout
                         },
                     )
                 },
@@ -47,6 +50,13 @@ internal fun HealthHub(navigator: AppNavigator) {
         HealthSegment.Water -> WaterRoute(
             header = header,
             onOpenSettings = { navigator.navigate(AppKey.WaterSettings) },
+        )
+        HealthSegment.Workout -> WorkoutRoute(
+            header = header,
+            onOpenLog = { navigator.navigate(AppKey.WorkoutLog(it)) },
+            onOpenHistory = { navigator.navigate(AppKey.WorkoutDetail(it)) },
+            onAddExercise = { navigator.navigate(AppKey.ExerciseEdit(null)) },
+            onOpenExercise = { navigator.navigate(AppKey.ExerciseEdit(it)) },
         )
     }
 }

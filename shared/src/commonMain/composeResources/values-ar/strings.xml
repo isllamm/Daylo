@@ -9,6 +9,7 @@
     <string name="money_savings">الادخار</string>
     <string name="health_medicine">الأدوية</string>
     <string name="health_water">الماء</string>
+    <string name="health_workout">التمارين</string>
     <string name="reminders_channel_general">التذكيرات</string>
     <string name="reminders_keep_alive_title">افتح Daylo لتستمر التذكيرات</string>
     <string name="reminders_keep_alive_body">خطط Daylo كل التذكيرات الممكنة. افتح التطبيق ليخطط التالية.</string>

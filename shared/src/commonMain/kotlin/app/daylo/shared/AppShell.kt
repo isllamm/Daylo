@@ -49,6 +49,9 @@ import app.daylo.feature.settings.SettingsRoute
 import app.daylo.feature.settings.backup.BackupRoute
 import app.daylo.feature.today.TodayRoute
 import app.daylo.feature.water.impl.presentation.WaterSettingsRoute
+import app.daylo.feature.workout.presentation.ExerciseEditRoute
+import app.daylo.feature.workout.presentation.WorkoutDetailRoute
+import app.daylo.feature.workout.presentation.WorkoutLogRoute
 import app.daylo.shared.health.HealthHub
 import app.daylo.shared.library.LibraryHub
 import app.daylo.shared.money.MoneyHub
@@ -169,6 +172,19 @@ internal fun AppShell(
                     entry<AppKey.LibraryRoot>(metadata = tabRootMetadata) { LibraryHub(navigator) }
                     entry<AppKey.BookEdit> { key ->
                         BookEditRoute(bookId = key.bookId, onDone = { navigator.goBack() })
+                    }
+                    entry<AppKey.WorkoutLog> { key ->
+                        WorkoutLogRoute(
+                            workoutId = key.workoutId,
+                            onNewExercise = { navigator.navigate(AppKey.ExerciseEdit(null)) },
+                            onDone = { navigator.closeWhere { it == key } },
+                        )
+                    }
+                    entry<AppKey.WorkoutDetail> { key ->
+                        WorkoutDetailRoute(workoutId = key.workoutId, onDone = { navigator.closeWhere { it == key } })
+                    }
+                    entry<AppKey.ExerciseEdit> { key ->
+                        ExerciseEditRoute(exerciseId = key.exerciseId, onDone = { navigator.goBack() })
                     }
                     entry<AppKey.NoteEdit> { key ->
                         NoteEditRoute(noteId = key.noteId, startAsLink = key.startAsLink, onDone = { navigator.goBack() })
