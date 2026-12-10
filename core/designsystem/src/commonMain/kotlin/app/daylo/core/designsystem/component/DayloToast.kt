@@ -7,6 +7,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,6 +47,9 @@ class DayloToastState {
 
 @Composable
 fun rememberDayloToastState(): DayloToastState = remember { DayloToastState() }
+
+/** The app's one toast. The app shell provides it and draws the host; screens call `LocalDayloToast.current.show(...)`. */
+val LocalDayloToast = staticCompositionLocalOf { DayloToastState() }
 
 /** Shows the state's message for about two seconds. Screen readers read it out. */
 @Composable

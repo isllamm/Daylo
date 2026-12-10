@@ -18,25 +18,21 @@ import app.daylo.core.designsystem.component.LocalTabBarInset
 import app.daylo.core.designsystem.theme.DayloSection
 import app.daylo.shared.navigation.Tab
 import app.daylo.shared.resources.Res
-import app.daylo.shared.resources.health_empty_body
-import app.daylo.shared.resources.health_empty_title
 import app.daylo.shared.resources.library_empty_body
 import app.daylo.shared.resources.library_empty_title
 import app.daylo.shared.resources.money_empty_body
 import app.daylo.shared.resources.money_empty_title
-import app.daylo.shared.resources.tab_health
 import app.daylo.shared.resources.tab_library
 import app.daylo.shared.resources.tab_money
 import org.jetbrains.compose.resources.stringResource
 
-/** Health, Money and Library before their features land (phases 2 to 5). */
+/** Money and Library before their features land. */
 @Composable
 internal fun PlaceholderTab(tab: Tab) {
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val content = when (tab) {
-        Tab.Health -> Placeholder(Res.string.tab_health, Res.string.health_empty_title, Res.string.health_empty_body, DayloIcons.Pill, DayloSection.Medicine)
         Tab.Money -> Placeholder(Res.string.tab_money, Res.string.money_empty_title, Res.string.money_empty_body, DayloIcons.Money, DayloSection.Expenses)
-        Tab.Library, Tab.Today -> Placeholder(Res.string.tab_library, Res.string.library_empty_title, Res.string.library_empty_body, DayloIcons.Book, DayloSection.Reading)
+        Tab.Library, Tab.Today, Tab.Health -> Placeholder(Res.string.tab_library, Res.string.library_empty_title, Res.string.library_empty_body, DayloIcons.Book, DayloSection.Reading)
     }
     LazyColumn(
         Modifier.fillMaxSize(),

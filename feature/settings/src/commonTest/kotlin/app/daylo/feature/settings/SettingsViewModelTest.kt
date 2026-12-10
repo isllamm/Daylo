@@ -4,38 +4,77 @@ import app.cash.turbine.test
 import app.daylo.core.common.settings.AppLanguage
 import app.daylo.core.common.settings.AppSettings
 import app.daylo.core.common.settings.AppTheme
+import app.daylo.core.reminders.BatteryOptimization
+import app.daylo.core.testing.FakeNotificationAccess
 import app.daylo.core.testing.FakeSettingsRepository
 import app.daylo.core.testing.runViewModelTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class SettingsViewModelTest {
+    private var testsSent = 0
+
+    private fun viewModel(
+        repository: FakeSettingsRepository = FakeSettingsRepository(),
+        notifications: FakeNotificationAccess = FakeNotificationAccess(),
+    ) = SettingsViewModel(repository, notifications, NoBatterySaving, TestReminder { testsSent++ })
+
     @Test
     fun showsSavedSettings() = runViewModelTest {
-        val viewModel = SettingsViewModel(FakeSettingsRepository(AppSettings(AppLanguage.Arabic, AppTheme.Dark)))
-        assertEquals(SettingsState(AppLanguage.Arabic, AppTheme.Dark), viewModel.state.value)
+        val state = viewModel(FakeSettingsRepository(AppSettings(AppLanguage.Arabic, AppTheme.Dark))).state.value
+        assertEquals(AppLanguage.Arabic, state.language)
+        assertEquals(AppTheme.Dark, state.theme)
+        assertEquals(true, state.notificationsAllowed)
     }
 
     @Test
     fun changingLanguageAndThemeSavesThem() = runViewModelTest {
         val repository = FakeSettingsRepository()
-        val viewModel = SettingsViewModel(repository)
+        val viewModel = viewModel(repository)
 
         viewModel.onIntent(SettingsIntent.ChangeLanguage(AppLanguage.Arabic))
         viewModel.onIntent(SettingsIntent.ChangeTheme(AppTheme.Light))
 
         assertEquals(AppSettings(AppLanguage.Arabic, AppTheme.Light), repository.settings.value)
-        assertEquals(SettingsState(AppLanguage.Arabic, AppTheme.Light), viewModel.state.value)
+        assertEquals(AppLanguage.Arabic, viewModel.state.value.language)
+        assertEquals(AppTheme.Light, viewModel.state.value.theme)
+    }
+
+    @Test
+    fun turnOnAsksForNotifications() = runViewModelTest {
+        val notifications = FakeNotificationAccess(allowed = false)
+        val viewModel = viewModel(notifications = notifications)
+        assertEquals(false, viewModel.state.value.notificationsAllowed)
+        viewModel.onIntent(SettingsIntent.TurnOnNotifications)
+        assertEquals(true, viewModel.state.value.notificationsAllowed)
+    }
+
+    @Test
+    fun testReminderIsSentAndConfirmed() = runViewModelTest {
+        val viewModel = viewModel()
+        viewModel.effects.test {
+            viewModel.onIntent(SettingsIntent.SendTestReminder)
+            assertEquals(SettingsEffect.TestReminderSent, awaitItem())
+        }
+        assertEquals(1, testsSent)
     }
 
     @Test
     fun galleryAndBackAreEffects() = runViewModelTest {
-        val viewModel = SettingsViewModel(FakeSettingsRepository())
+        val viewModel = viewModel()
         viewModel.effects.test {
             viewModel.onIntent(SettingsIntent.OpenGallery)
             assertEquals(SettingsEffect.OpenGallery, awaitItem())
             viewModel.onIntent(SettingsIntent.Back)
             assertEquals(SettingsEffect.Back, awaitItem())
         }
+        assertTrue(!viewModel.state.value.batteryRowShown)
+    }
+
+    private object NoBatterySaving : BatteryOptimization {
+        override val isSupported = false
+        override fun isIgnored() = true
+        override fun openSettings() = Unit
     }
 }

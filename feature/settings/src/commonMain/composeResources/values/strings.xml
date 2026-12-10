@@ -11,4 +11,17 @@
     <string name="settings_developer">Developer</string>
     <string name="settings_design_system">Design system</string>
     <string name="settings_design_system_hint">All Daylo components on one screen</string>
+    <string name="settings_reminders">Reminders</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notifications_on">On</string>
+    <string name="settings_notifications_off">Off. Daylo can’t remind you.</string>
+    <string name="settings_turn_on">Turn on</string>
+    <string name="settings_battery">Battery saving</string>
+    <string name="settings_battery_ok">Off for Daylo, so reminders come on time</string>
+    <string name="settings_battery_on">On for Daylo. It can delay reminders; tap to turn it off.</string>
+    <string name="settings_test_reminder">Send a test reminder</string>
+    <string name="settings_test_reminder_hint">Check that reminders reach you</string>
+    <string name="settings_test_reminder_sent">Test reminder sent</string>
+    <string name="settings_test_reminder_title">Daylo reminders work</string>
+    <string name="settings_test_reminder_body">This is how your reminders will look.</string>
 </resources>

@@ -9,6 +9,9 @@ import kotlinx.datetime.LocalDate
  */
 expect object DayloFormat {
     fun number(value: Long, languageTag: String): String
+
+    /** Digits only, no thousands separator: for text fields, where the user edits the number. */
+    fun plainNumber(value: Long, languageTag: String): String
     fun money(amount: Money, languageTag: String, showPiasters: Boolean = true): String
 
     /** For example "Thursday, December 10" or "الخميس، ١٠ ديسمبر". */

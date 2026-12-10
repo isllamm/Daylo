@@ -7,4 +7,24 @@
     <string name="today_settings">Settings</string>
     <string name="today_empty_title">Your day starts here</string>
     <string name="today_empty_body">Medicine, water, money and reading will show up here as you add them.</string>
+    <string name="today_medicine">Medicine</string>
+    <string name="today_medicine_count">%1$s of %2$s doses taken</string>
+    <string name="today_medicine_next">Next: %1$s at %2$s</string>
+    <string name="today_medicine_all_done">All doses done today</string>
+    <string name="today_medicine_none_today">No doses today</string>
+    <string name="today_medicine_empty">Add a medicine to get reminders on time.</string>
+    <string name="today_add_medicine">Add medicine</string>
+    <string name="today_take">Take</string>
+    <string name="today_take_label">Take %1$s</string>
+    <string name="today_refill">Refill soon: %1$s</string>
+    <string name="today_water">Water</string>
+    <string name="today_water_progress">%1$s of %2$s ml</string>
+    <string name="today_add_water">+%1$s ml</string>
+    <string name="today_add_water_label">Add %1$s ml of water</string>
+    <string name="today_dose_taken">%1$s: marked as taken</string>
+    <string name="today_water_added">%1$s ml added</string>
+    <string name="today_notifications_off_title">Reminders can’t reach you</string>
+    <string name="today_notifications_off_body">Turn on notifications so Daylo can remind you.</string>
+    <string name="today_turn_on">Turn on</string>
+    <string name="today_separator">, </string>
 </resources>

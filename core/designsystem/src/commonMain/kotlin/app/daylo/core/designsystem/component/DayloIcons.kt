@@ -32,6 +32,8 @@ object DayloIcons {
     val Search by lazy { icon("Search", "M10 3a7 7 0 0 1 5.6 11.19l5.1 5.1-1.41 1.42-5.1-5.1A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z") }
     val Bill by lazy { icon("Bill", "M6 2h12v20l-3-2-3 2-3-2-3 2zm3 5v2h6V7zm0 4v2h6v-2z") }
     val Grid by lazy { icon("Grid", "M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z") }
+    val Minus by lazy { icon("Minus", "M5 11h14v2H5z") }
+    val Clock by lazy { icon("Clock", "M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16zm1 3v5.4l3.5 2.1-1 1.7L11 13.5V7z") }
     val Close by lazy { icon("Close", "M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z") }
     val Back by lazy { icon("Back", "M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z", autoMirror = true) }
     val Chevron by lazy { icon("Chevron", "M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z", autoMirror = true) }

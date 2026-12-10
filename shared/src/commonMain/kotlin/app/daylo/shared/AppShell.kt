@@ -28,6 +28,15 @@ import app.daylo.core.designsystem.component.rememberDayloGlassState
 import app.daylo.core.designsystem.gallery.DayloGalleryScreen
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloSection
+import androidx.compose.ui.unit.dp
+import app.daylo.core.designsystem.component.DayloToastHost
+import app.daylo.core.designsystem.component.LocalDayloToast
+import app.daylo.core.designsystem.component.rememberDayloToastState
+import app.daylo.feature.medicine.impl.presentation.MedicineDetailRoute
+import app.daylo.feature.medicine.impl.presentation.MedicineEditRoute
+import app.daylo.feature.water.impl.presentation.WaterSettingsRoute
+import app.daylo.shared.health.HealthHub
+import app.daylo.shared.navigation.HealthSegment
 import app.daylo.feature.settings.SettingsRoute
 import app.daylo.feature.today.TodayRoute
 import app.daylo.shared.navigation.AppKey
@@ -51,11 +60,12 @@ internal fun AppShell(
     showDeveloperTools: Boolean,
 ) {
     val glass = rememberDayloGlassState()
+    val toast = rememberDayloToastState()
     val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val tabBarInset = GlassTabBarDefaults.Height + GlassTabBarDefaults.Margin + navigationBar
 
     Box(Modifier.fillMaxSize().background(Daylo.colors.background)) {
-        CompositionLocalProvider(LocalTabBarInset provides tabBarInset) {
+        CompositionLocalProvider(LocalTabBarInset provides tabBarInset, LocalDayloToast provides toast) {
             NavDisplay(
                 backStack = navigator.backStack,
                 modifier = Modifier.fillMaxSize().dayloGlassSource(glass),
@@ -66,9 +76,34 @@ internal fun AppShell(
                 ),
                 entryProvider = entryProvider {
                     entry<AppKey.TodayRoot>(metadata = tabRootMetadata) {
-                        TodayRoute(onOpenSettings = { navigator.navigate(AppKey.Settings) })
+                        TodayRoute(
+                            onOpenSettings = { navigator.navigate(AppKey.Settings) },
+                            onOpenMedicine = {
+                                navigator.healthSegment = HealthSegment.Medicine
+                                navigator.openInTab(Tab.Health)
+                            },
+                            onAddMedicine = {
+                                navigator.healthSegment = HealthSegment.Medicine
+                                navigator.openInTab(Tab.Health, AppKey.MedicineEdit(null))
+                            },
+                            onOpenWater = {
+                                navigator.healthSegment = HealthSegment.Water
+                                navigator.openInTab(Tab.Health)
+                            },
+                        )
                     }
-                    entry<AppKey.HealthRoot>(metadata = tabRootMetadata) { PlaceholderTab(Tab.Health) }
+                    entry<AppKey.HealthRoot>(metadata = tabRootMetadata) { HealthHub(navigator) }
+                    entry<AppKey.MedicineDetail> { key ->
+                        MedicineDetailRoute(
+                            medicineId = key.medicineId,
+                            onBack = { navigator.goBack() },
+                            onEdit = { navigator.navigate(AppKey.MedicineEdit(it)) },
+                        )
+                    }
+                    entry<AppKey.MedicineEdit> { key ->
+                        MedicineEditRoute(medicineId = key.medicineId, onDone = { navigator.goBack() })
+                    }
+                    entry<AppKey.WaterSettings> { WaterSettingsRoute(onBack = { navigator.goBack() }) }
                     entry<AppKey.MoneyRoot>(metadata = tabRootMetadata) { PlaceholderTab(Tab.Money) }
                     entry<AppKey.LibraryRoot>(metadata = tabRootMetadata) { PlaceholderTab(Tab.Library) }
                     entry<AppKey.Settings> {
@@ -82,6 +117,13 @@ internal fun AppShell(
                 },
             )
         }
+
+        DayloToastHost(
+            state = toast,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = tabBarInset + 12.dp),
+        )
 
         GlassTabBar(
             items = Tab.entries.map { it.item() },

@@ -20,6 +20,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -39,6 +40,10 @@ import app.daylo.core.designsystem.component.DayloPillButton
 import app.daylo.core.designsystem.component.DayloProgressBar
 import app.daylo.core.designsystem.component.DayloProgressRing
 import app.daylo.core.designsystem.component.DayloSectionLabel
+import app.daylo.core.designsystem.component.DayloStepper
+import app.daylo.core.designsystem.component.DayloSwitchRow
+import app.daylo.core.designsystem.component.DayloTimeField
+import app.daylo.core.designsystem.component.DayloToggleChip
 import app.daylo.core.designsystem.component.DayloSegments
 import app.daylo.core.designsystem.component.DayloText
 import app.daylo.core.designsystem.component.DayloTextField
@@ -63,6 +68,11 @@ fun DayloGalleryScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     var period by remember { mutableStateOf("Week") }
     val name = rememberTextFieldState()
     var progress by remember { mutableFloatStateOf(0.62f) }
+    var time by remember { mutableStateOf(8 to 0) }
+    var timeOpen by remember { mutableStateOf(false) }
+    var glasses by remember { mutableIntStateOf(2500) }
+    var remind by remember { mutableStateOf(true) }
+    var days by remember { mutableStateOf(setOf(0, 2, 4)) }
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val bottom = LocalTabBarInset.current
 
@@ -148,6 +158,33 @@ fun DayloGalleryScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
 
             item { DayloSectionLabel("Text field") }
             item { DayloTextField(name, placeholder = "Name") }
+
+            item { DayloSectionLabel("Time") }
+            item {
+                DayloTimeField(
+                    hour = time.first,
+                    minute = time.second,
+                    onTimeChange = { hour, minute -> time = hour to minute },
+                    expanded = timeOpen,
+                    onExpandedChange = { timeOpen = it },
+                    label = "Reminder",
+                )
+            }
+
+            item { DayloSectionLabel("Stepper, switch and day chips") }
+            item {
+                DayloStepper(value = glasses, onValueChange = { glasses = it }, valueText = "$glasses ml", range = 500..6000, step = 250, label = "Daily goal")
+            }
+            item {
+                DayloCard { DayloSwitchRow("Remind me", checked = remind, onCheckedChange = { remind = it }, subtitle = "Every 2 hours") }
+            }
+            item {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    listOf("S", "M", "T", "W", "T", "F", "S").forEachIndexed { index, letter ->
+                        DayloToggleChip(letter, selected = index in days, onSelectedChange = { on -> days = if (on) days + index else days - index })
+                    }
+                }
+            }
 
             item { DayloSectionLabel("Empty state") }
             item {

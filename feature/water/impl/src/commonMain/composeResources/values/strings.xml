@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="water_channel">Water</string>
+    <string name="water_reminder_title">Time for some water</string>
+    <string name="water_reminder_body">A glass now keeps you on track.</string>
+    <string name="water_add_glass">+%1$s ml</string>
+    <string name="water_ml">%1$s ml</string>
+    <string name="water_of_goal">of %1$s ml</string>
+    <string name="water_progress">%1$s of %2$s ml today</string>
+    <string name="water_goal_reached">Goal reached. Well done!</string>
+    <string name="water_left">%1$s ml to go</string>
+    <string name="water_add_label">Add %1$s ml</string>
+    <string name="water_today_log">Today</string>
+    <string name="water_no_entries">No water yet today</string>
+    <string name="water_remove_label">Remove %1$s ml at %2$s</string>
+    <string name="water_reminders_off">Reminders are off</string>
+    <string name="water_reminders_rule">Reminders every %1$s, %2$s to %3$s</string>
+    <string name="water_minutes">%1$s min</string>
+    <string name="water_hours">%1$s h</string>
+    <string name="water_hours_minutes">%1$s h %2$s min</string>
+    <string name="water_settings">Water settings</string>
+    <string name="water_settings_title">Water</string>
+    <string name="water_goal">Daily goal</string>
+    <string name="water_reminders">Reminders</string>
+    <string name="water_reminders_switch">Remind me to drink</string>
+    <string name="water_reminders_hint">Quiet reminders. They stop for the day once you reach your goal (Android).</string>
+    <string name="water_every">Every</string>
+    <string name="water_from">From</string>
+    <string name="water_until">Until</string>
+    <string name="water_added_toast">%1$s ml added</string>
+    <string name="water_notifications_needed">Turn on notifications to get water reminders.</string>
+</resources>

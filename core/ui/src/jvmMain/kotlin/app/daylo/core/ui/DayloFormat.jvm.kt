@@ -18,6 +18,9 @@ actual object DayloFormat {
     actual fun number(value: Long, languageTag: String): String =
         NumberFormat.getIntegerInstance(locale(languageTag)).format(value)
 
+    actual fun plainNumber(value: Long, languageTag: String): String =
+        NumberFormat.getIntegerInstance(locale(languageTag)).apply { isGroupingUsed = false }.format(value)
+
     actual fun money(amount: Money, languageTag: String, showPiasters: Boolean): String {
         val format = NumberFormat.getCurrencyInstance(locale(languageTag))
         format.currency = Currency.getInstance(AppConfig.CURRENCY_CODE)

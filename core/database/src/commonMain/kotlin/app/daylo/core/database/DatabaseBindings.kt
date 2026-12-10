@@ -3,6 +3,10 @@ package app.daylo.core.database
 import androidx.room3.RoomDatabase
 import app.daylo.core.common.AppDispatchers
 import app.daylo.core.database.category.CategoryDao
+import app.daylo.core.database.medicine.DoseLogDao
+import app.daylo.core.database.medicine.MedicineDao
+import app.daylo.core.database.reminder.ReminderSnoozeDao
+import app.daylo.core.database.water.WaterDao
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
@@ -20,4 +24,16 @@ object DatabaseBindings {
 
     @Provides
     fun provideCategoryDao(database: AppDatabase): CategoryDao = database.categoryDao()
+
+    @Provides
+    fun provideMedicineDao(database: AppDatabase): MedicineDao = database.medicineDao()
+
+    @Provides
+    fun provideDoseLogDao(database: AppDatabase): DoseLogDao = database.doseLogDao()
+
+    @Provides
+    fun provideWaterDao(database: AppDatabase): WaterDao = database.waterDao()
+
+    @Provides
+    fun provideReminderSnoozeDao(database: AppDatabase): ReminderSnoozeDao = database.reminderSnoozeDao()
 }

@@ -7,17 +7,13 @@ import androidx.compose.ui.platform.LocalContext
 import java.util.Locale
 
 actual object LocalAppLocale {
-    private var default: Locale? = null
-
     actual val current: String
         @Composable get() = Locale.getDefault().toLanguageTag()
 
     @Composable
     actual infix fun provides(value: String?): ProvidedValue<*> {
         val configuration = LocalConfiguration.current
-        if (default == null) default = Locale.getDefault()
-        val new = if (value == null) default!! else Locale.forLanguageTag(value)
-        Locale.setDefault(new)
+        val new = Locale.forLanguageTag(useAppLanguage(value))
         configuration.setLocale(new)
         val resources = LocalContext.current.resources
         @Suppress("DEPRECATION")

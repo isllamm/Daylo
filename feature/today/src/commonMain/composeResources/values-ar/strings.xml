@@ -7,4 +7,24 @@
     <string name="today_settings">الإعدادات</string>
     <string name="today_empty_title">يومك يبدأ هنا</string>
     <string name="today_empty_body">الأدوية والماء والمال والقراءة ستظهر هنا عندما تضيفها.</string>
+    <string name="today_medicine">الأدوية</string>
+    <string name="today_medicine_count">تم تناول %1$s من %2$s جرعات</string>
+    <string name="today_medicine_next">التالي: %1$s الساعة %2$s</string>
+    <string name="today_medicine_all_done">تم تناول كل جرعات اليوم</string>
+    <string name="today_medicine_none_today">لا جرعات اليوم</string>
+    <string name="today_medicine_empty">أضف دواءً لتصلك التذكيرات في موعدها.</string>
+    <string name="today_add_medicine">إضافة دواء</string>
+    <string name="today_take">تناول</string>
+    <string name="today_take_label">تناول %1$s</string>
+    <string name="today_refill">أعد الشراء قريبًا: %1$s</string>
+    <string name="today_water">الماء</string>
+    <string name="today_water_progress">%1$s من %2$s مل</string>
+    <string name="today_add_water">+%1$s مل</string>
+    <string name="today_add_water_label">إضافة %1$s مل من الماء</string>
+    <string name="today_dose_taken">%1$s: تم تسجيل الجرعة</string>
+    <string name="today_water_added">تمت إضافة %1$s مل</string>
+    <string name="today_notifications_off_title">التذكيرات لا تصل إليك</string>
+    <string name="today_notifications_off_body">فعّل الإشعارات ليذكّرك Daylo.</string>
+    <string name="today_turn_on">تفعيل</string>
+    <string name="today_separator">، </string>
 </resources>

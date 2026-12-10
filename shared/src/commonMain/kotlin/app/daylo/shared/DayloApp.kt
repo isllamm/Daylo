@@ -1,5 +1,10 @@
 package app.daylo.shared
 
+import androidx.compose.runtime.remember
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import app.daylo.core.designsystem.component.LocalDayloNumbers
+import app.daylo.core.ui.DayloFormat
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -27,14 +32,18 @@ fun DayloApp(graph: AppGraph, showDeveloperTools: Boolean) {
     val current = settings ?: return
     // Kept outside key() so the open tabs survive a language change.
     val navigator = rememberSaveable(saver = AppNavigator.Saver) { AppNavigator() }
+    // Coming back to the app is a good moment to plan reminders again (a new day, a changed clock).
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { graph.reminderEngine.refreshSoon() }
 
     CompositionLocalProvider(LocalAppLocale provides current.language.tag) {
         val language = LocalAppLocale.current
         key(language) {
             val direction = if (isRtlLanguage(language)) LayoutDirection.Rtl else LayoutDirection.Ltr
+            val numbers: (Long) -> String = remember(language) { { value -> DayloFormat.number(value, language) } }
             CompositionLocalProvider(
                 LocalLayoutDirection provides direction,
                 LocalMetroViewModelFactory provides graph.metroViewModelFactory,
+                LocalDayloNumbers provides numbers,
             ) {
                 val dark = when (current.theme) {
                     AppTheme.System -> isSystemInDarkTheme()

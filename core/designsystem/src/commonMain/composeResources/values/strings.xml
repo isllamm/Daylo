@@ -2,4 +2,11 @@
 <resources>
     <string name="ds_back">Back</string>
     <string name="ds_close">Close</string>
+    <string name="ds_am">AM</string>
+    <string name="ds_pm">PM</string>
+    <string name="ds_hour">Hour</string>
+    <string name="ds_minute">Minute</string>
+    <string name="ds_period">AM or PM</string>
+    <string name="ds_increase">Increase</string>
+    <string name="ds_decrease">Decrease</string>
 </resources>

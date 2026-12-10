@@ -1,51 +1,102 @@
 package app.daylo.feature.today
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.daylo.core.designsystem.component.DayloCard
-import app.daylo.core.designsystem.component.DayloEmptyState
+import app.daylo.core.designsystem.component.DayloIcon
 import app.daylo.core.designsystem.component.DayloIconButton
+import app.daylo.core.designsystem.component.DayloIconSquare
 import app.daylo.core.designsystem.component.DayloIcons
+import app.daylo.core.designsystem.component.DayloPillButton
+import app.daylo.core.designsystem.component.DayloProgressBar
 import app.daylo.core.designsystem.component.DayloScreenHeader
+import app.daylo.core.designsystem.component.DayloText
+import app.daylo.core.designsystem.component.DayloTile
+import app.daylo.core.designsystem.component.LocalDayloNumbers
+import app.daylo.core.designsystem.component.LocalDayloToast
 import app.daylo.core.designsystem.component.LocalTabBarInset
+import app.daylo.core.designsystem.component.dayloTimeText
+import app.daylo.core.designsystem.theme.Daylo
+import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
 import app.daylo.core.ui.CollectEffects
 import app.daylo.core.ui.DayloFormat
 import app.daylo.core.ui.LocalAppLocale
+import app.daylo.feature.medicine.api.DoseStatus
+import app.daylo.feature.medicine.api.MedicineDay
 import app.daylo.feature.today.resources.Res
-import app.daylo.feature.today.resources.today_empty_body
-import app.daylo.feature.today.resources.today_empty_title
+import app.daylo.feature.today.resources.today_add_medicine
+import app.daylo.feature.today.resources.today_add_water
+import app.daylo.feature.today.resources.today_add_water_label
+import app.daylo.feature.today.resources.today_dose_taken
 import app.daylo.feature.today.resources.today_greeting_afternoon
 import app.daylo.feature.today.resources.today_greeting_evening
 import app.daylo.feature.today.resources.today_greeting_morning
 import app.daylo.feature.today.resources.today_greeting_night
+import app.daylo.feature.today.resources.today_medicine
+import app.daylo.feature.today.resources.today_medicine_all_done
+import app.daylo.feature.today.resources.today_medicine_count
+import app.daylo.feature.today.resources.today_medicine_empty
+import app.daylo.feature.today.resources.today_medicine_next
+import app.daylo.feature.today.resources.today_medicine_none_today
+import app.daylo.feature.today.resources.today_notifications_off_body
+import app.daylo.feature.today.resources.today_notifications_off_title
+import app.daylo.feature.today.resources.today_refill
+import app.daylo.feature.today.resources.today_separator
 import app.daylo.feature.today.resources.today_settings
+import app.daylo.feature.today.resources.today_take
+import app.daylo.feature.today.resources.today_take_label
+import app.daylo.feature.today.resources.today_turn_on
+import app.daylo.feature.today.resources.today_water
+import app.daylo.feature.today.resources.today_water_added
+import app.daylo.feature.today.resources.today_water_progress
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
+
+private const val QUICK_WATER_ML = 250
 
 /** Connects the ViewModel to the screen. Navigation is passed in, so this feature knows no other feature. */
 @Composable
 fun TodayRoute(
     onOpenSettings: () -> Unit,
+    onOpenMedicine: () -> Unit,
+    onAddMedicine: () -> Unit,
+    onOpenWater: () -> Unit,
     viewModel: TodayViewModel = metroViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val toast = LocalDayloToast.current
+    val numbers = LocalDayloNumbers.current
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onIntent(TodayIntent.Refresh) }
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             TodayEffect.OpenSettings -> onOpenSettings()
+            TodayEffect.OpenMedicine -> onOpenMedicine()
+            TodayEffect.AddMedicine -> onAddMedicine()
+            TodayEffect.OpenWater -> onOpenWater()
+            is TodayEffect.DoseTaken -> toast.show(getString(Res.string.today_dose_taken, effect.name))
+            is TodayEffect.WaterAdded -> toast.show(getString(Res.string.today_water_added, numbers(effect.amountMl.toLong())))
         }
     }
     TodayScreen(state, viewModel::onIntent)
@@ -77,16 +128,138 @@ fun TodayScreen(
                 },
             )
         }
-        item {
-            DayloCard {
-                DayloEmptyState(
-                    icon = DayloIcons.Today,
-                    color = DayloSection.Savings.color,
-                    title = stringResource(Res.string.today_empty_title),
-                    body = stringResource(Res.string.today_empty_body),
+        if (state.notificationsOff && state.medicine?.hasMedicines == true) {
+            item { NotificationsOffCard(onTurnOn = { onIntent(TodayIntent.TurnOnNotifications) }) }
+        }
+        state.medicine?.let { medicine -> item { MedicineTile(medicine, onIntent) } }
+        state.water?.let { water ->
+            item {
+                WaterTile(
+                    totalMl = water.totalMl,
+                    goalMl = water.goalMl,
+                    onOpen = { onIntent(TodayIntent.OpenWater) },
+                    onAdd = { onIntent(TodayIntent.AddWater(QUICK_WATER_ML)) },
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun MedicineTile(medicine: MedicineDay, onIntent: (TodayIntent) -> Unit) {
+    val numbers = LocalDayloNumbers.current
+    DayloTile(
+        color = DayloSection.Medicine.color,
+        onClick = { onIntent(if (medicine.hasMedicines) TodayIntent.OpenMedicine else TodayIntent.AddMedicine) },
+    ) {
+        TileTitle(DayloIcons.Pill, stringResource(Res.string.today_medicine))
+        if (!medicine.hasMedicines) {
+            DayloText(stringResource(Res.string.today_medicine_empty))
+            DayloPillButton(
+                text = stringResource(Res.string.today_add_medicine),
+                onClick = { onIntent(TodayIntent.AddMedicine) },
+                icon = DayloIcons.Plus,
+                compact = true,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+            return@DayloTile
+        }
+        val doses = medicine.doses
+        val taken = doses.count { it.status == DoseStatus.Taken }
+        val next = doses.firstOrNull { it.status == DoseStatus.Open }
+        when {
+            doses.isEmpty() -> DayloText(stringResource(Res.string.today_medicine_none_today), style = Daylo.type.heading)
+            else -> DayloText(
+                stringResource(Res.string.today_medicine_count, numbers(taken.toLong()), numbers(doses.size.toLong())),
+                style = Daylo.type.heading,
+            )
+        }
+        if (doses.isNotEmpty() && next == null) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                DayloIcon(DayloIcons.Check, contentDescription = null, size = 18.dp)
+                DayloText(stringResource(Res.string.today_medicine_all_done))
+            }
+        }
+        if (next != null) {
+            Row(
+                Modifier.fillMaxWidth().padding(top = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                DayloText(
+                    stringResource(Res.string.today_medicine_next, next.name, dayloTimeText(next.time.hour, next.time.minute)),
+                    modifier = Modifier.weight(1f),
+                )
+                val label = stringResource(Res.string.today_take_label, next.name)
+                DayloPillButton(
+                    text = stringResource(Res.string.today_take),
+                    onClick = { onIntent(TodayIntent.TakeDose(next.medicineId, next.time)) },
+                    compact = true,
+                    modifier = Modifier.semantics { contentDescription = label },
+                )
+            }
+        }
+        if (medicine.refills.isNotEmpty()) {
+            val names = medicine.refills.joinToString(stringResource(Res.string.today_separator)) { it.name }
+            DayloText(stringResource(Res.string.today_refill, names), style = Daylo.type.caption, modifier = Modifier.padding(top = 4.dp))
+        }
+    }
+}
+
+@Composable
+private fun WaterTile(totalMl: Int, goalMl: Int, onOpen: () -> Unit, onAdd: () -> Unit) {
+    val numbers = LocalDayloNumbers.current
+    DayloTile(color = DayloSection.Water.color, onClick = onOpen) {
+        TileTitle(DayloIcons.Drop, stringResource(Res.string.today_water))
+        DayloText(
+            stringResource(Res.string.today_water_progress, numbers(totalMl.toLong()), numbers(goalMl.toLong())),
+            style = Daylo.type.heading,
+        )
+        Row(
+            Modifier.fillMaxWidth().padding(top = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            DayloProgressBar(
+                progress = if (goalMl <= 0) 0f else (totalMl.toFloat() / goalMl).coerceIn(0f, 1f),
+                modifier = Modifier.weight(1f),
+            )
+            val label = stringResource(Res.string.today_add_water_label, numbers(QUICK_WATER_ML.toLong()))
+            DayloPillButton(
+                text = stringResource(Res.string.today_add_water, numbers(QUICK_WATER_ML.toLong())),
+                onClick = onAdd,
+                compact = true,
+                modifier = Modifier.semantics { contentDescription = label },
+            )
+        }
+    }
+}
+
+@Composable
+private fun TileTitle(icon: ImageVector, text: String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        DayloIcon(icon, contentDescription = null, size = 20.dp)
+        DayloText(text, style = Daylo.type.label)
+    }
+}
+
+@Composable
+private fun NotificationsOffCard(onTurnOn: () -> Unit) {
+    DayloCard {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            DayloIconSquare(DayloIcons.Clock, DayloPalette.Yellow)
+            Column(Modifier.weight(1f)) {
+                DayloText(stringResource(Res.string.today_notifications_off_title), style = Daylo.type.heading)
+                DayloText(stringResource(Res.string.today_notifications_off_body), color = Daylo.colors.textMuted)
+            }
+        }
+        DayloPillButton(
+            text = stringResource(Res.string.today_turn_on),
+            onClick = onTurnOn,
+            color = DayloPalette.Yellow,
+            compact = true,
+            modifier = Modifier.padding(top = 10.dp),
+        )
     }
 }
 

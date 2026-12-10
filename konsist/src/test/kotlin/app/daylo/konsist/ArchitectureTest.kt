@@ -25,7 +25,10 @@ class ArchitectureTest {
     @Test
     fun rulesSeeTheWholeApp() {
         val names = viewModels().map { it.name }.toSet()
-        kotlin.test.assertTrue("TodayViewModel" in names && "SettingsViewModel" in names, "ViewModels found: $names")
+        val expected = setOf("TodayViewModel", "SettingsViewModel", "MedicineViewModel", "WaterViewModel")
+        kotlin.test.assertTrue(names.containsAll(expected), "ViewModels found: $names")
+        kotlin.test.assertTrue(appFiles.any { "/feature/medicine/api/" in it.path }, "Feature api files not found")
+        kotlin.test.assertTrue(appFiles.any { "/domain/" in it.path }, "Domain files not found")
         kotlin.test.assertTrue(appFiles.any { "/core/designsystem/" in it.path }, "Design system files not found")
         kotlin.test.assertTrue(appFiles.any { "/shared/" in it.path }, "App shell files not found")
     }
@@ -39,12 +42,56 @@ class ArchitectureTest {
 
     @Test
     fun featuresDoNotKnowEachOther() {
-        appFiles.filter { it.featureName() != null }.assertFalse(additionalMessage = "A feature may not import another feature. Navigate through the app shell instead.") { file ->
+        appFiles.filter { it.featureName() != null }.assertFalse(
+            additionalMessage = "A feature may only use another feature's small api module. Navigate through the app shell instead.",
+        ) { file ->
             val own = file.featureName()
             file.imports.any { import ->
-                import.name.startsWith("app.daylo.feature.") && !import.name.startsWith("app.daylo.feature.$own.")
+                import.name.startsWith("app.daylo.feature.") &&
+                    !import.name.startsWith("app.daylo.feature.$own.") &&
+                    !Regex("^app\\.daylo\\.feature\\.[a-z0-9]+\\.api\\.").containsMatchIn(import.name)
             }
         }
+    }
+
+    @Test
+    fun featureApiModulesStayThin() {
+        appFiles.filter { Regex("/feature/[a-z0-9]+/api/").containsMatchIn(it.path) }.assertFalse(
+            additionalMessage = "An api module holds plain types and interfaces only: no UI, no database, no other code.",
+        ) { file ->
+            file.imports.any { import ->
+                import.name.startsWith("androidx.") ||
+                    import.name.startsWith("app.daylo.core.database") ||
+                    import.name.startsWith("app.daylo.core.ui") ||
+                    import.name.startsWith("app.daylo.core.designsystem") ||
+                    (import.name.startsWith("app.daylo.feature.") && ".api." !in import.name)
+            }
+        }
+    }
+
+    @Test
+    fun domainCodeIsPlainKotlin() {
+        appFiles.filter { "/domain/" in it.path }.assertFalse(
+            additionalMessage = "Domain code knows no UI, database or phone APIs, so it is easy to test.",
+        ) { file ->
+            file.imports.any { import ->
+                import.name.startsWith("androidx.") ||
+                    import.name.startsWith("android.") ||
+                    import.name.startsWith("platform.") ||
+                    import.name.startsWith("app.daylo.core.database") ||
+                    import.name.startsWith("app.daylo.core.ui") ||
+                    import.name.startsWith("app.daylo.core.designsystem") ||
+                    import.name.startsWith("org.jetbrains.compose")
+            }
+        }
+    }
+
+    @Test
+    fun viewModelsDoNotUseTheDatabase() {
+        appFiles.filter { file -> file.classes().any { it.name.endsWith("ViewModel") && it.name != "MviViewModel" } }
+            .assertFalse(additionalMessage = "ViewModels talk to repositories and use cases, never to Room directly.") { file ->
+                file.imports.any { it.name.startsWith("app.daylo.core.database") || it.name.startsWith("androidx.room") }
+            }
     }
 
     @Test

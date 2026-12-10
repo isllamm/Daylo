@@ -74,4 +74,27 @@ class AppNavigatorTest {
         val navigator = AppNavigator(initialStacks = mapOf(Tab.Money to listOf(AppKey.Settings)))
         assertEquals(listOf<AppKey>(AppKey.MoneyRoot), navigator.stackOf(Tab.Money))
     }
+
+    @Test
+    fun screensWithAnIdSurviveTheTripThroughText() {
+        val keys = listOf(AppKey.MedicineDetail(12), AppKey.MedicineEdit(null), AppKey.MedicineEdit(7), AppKey.WaterSettings, AppKey.Gallery)
+        keys.forEach { assertEquals(it, AppKey.fromId(it.id)) }
+        assertEquals(null, AppKey.fromId("medicine/abc"))
+        assertEquals(null, AppKey.fromId("nothing"))
+    }
+
+    @Test
+    fun openInTabStartsTheTabFreshAndOpensTheScreen() {
+        val navigator = AppNavigator()
+        navigator.selectTab(Tab.Health)
+        navigator.navigate(AppKey.MedicineDetail(1))
+        navigator.selectTab(Tab.Today)
+
+        navigator.openInTab(Tab.Health, AppKey.MedicineEdit(null))
+        assertEquals(Tab.Health, navigator.currentTab)
+        assertEquals(listOf(AppKey.HealthRoot, AppKey.MedicineEdit(null)), navigator.stackOf(Tab.Health))
+
+        assertTrue(navigator.goBack())
+        assertEquals(listOf<AppKey>(AppKey.HealthRoot), navigator.stackOf(Tab.Health))
+    }
 }

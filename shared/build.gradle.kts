@@ -19,6 +19,10 @@ kotlin {
             implementation(projects.core.datastore)
             implementation(projects.feature.today)
             implementation(projects.feature.settings)
+            implementation(projects.feature.medicine.impl)
+            implementation(projects.feature.water.impl)
+            // api: the Android app hands the open screen to the reminders module (notification permission).
+            api(projects.core.reminders)
 
             implementation(libs.navigation3.ui)
             implementation(libs.lifecycle.viewmodel.navigation3)

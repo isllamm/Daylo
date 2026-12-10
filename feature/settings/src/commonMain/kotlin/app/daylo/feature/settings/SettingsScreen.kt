@@ -38,6 +38,22 @@ import app.daylo.feature.settings.resources.settings_theme
 import app.daylo.feature.settings.resources.settings_theme_dark
 import app.daylo.feature.settings.resources.settings_theme_light
 import app.daylo.feature.settings.resources.settings_title
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import app.daylo.core.designsystem.component.DayloPillButton
+import app.daylo.core.designsystem.component.LocalDayloToast
+import app.daylo.feature.settings.resources.settings_battery
+import app.daylo.feature.settings.resources.settings_battery_ok
+import app.daylo.feature.settings.resources.settings_battery_on
+import app.daylo.feature.settings.resources.settings_notifications
+import app.daylo.feature.settings.resources.settings_notifications_off
+import app.daylo.feature.settings.resources.settings_notifications_on
+import app.daylo.feature.settings.resources.settings_reminders
+import app.daylo.feature.settings.resources.settings_test_reminder
+import app.daylo.feature.settings.resources.settings_test_reminder_hint
+import app.daylo.feature.settings.resources.settings_test_reminder_sent
+import app.daylo.feature.settings.resources.settings_turn_on
+import org.jetbrains.compose.resources.getString
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import org.jetbrains.compose.resources.stringResource
 
@@ -50,10 +66,13 @@ fun SettingsRoute(
     viewModel: SettingsViewModel = metroViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val toast = LocalDayloToast.current
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onIntent(SettingsIntent.Refresh) }
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             SettingsEffect.OpenGallery -> onOpenGallery()
             SettingsEffect.Back -> onBack()
+            SettingsEffect.TestReminderSent -> toast.show(getString(Res.string.settings_test_reminder_sent))
         }
     }
     SettingsScreen(state, showDeveloperTools, viewModel::onIntent)
@@ -94,6 +113,9 @@ fun SettingsScreen(
             )
         }
 
+        item { DayloSectionLabel(stringResource(Res.string.settings_reminders)) }
+        item { RemindersCard(state, onIntent) }
+
         if (showDeveloperTools) {
             item { DayloSectionLabel(stringResource(Res.string.settings_developer)) }
             item {
@@ -125,3 +147,50 @@ private fun AppTheme.label(): String = when (this) {
     AppTheme.Light -> stringResource(Res.string.settings_theme_light)
     AppTheme.Dark -> stringResource(Res.string.settings_theme_dark)
 }
+
+@Composable
+private fun RemindersCard(state: SettingsState, onIntent: (SettingsIntent) -> Unit) {
+    DayloCard {
+        val allowed = state.notificationsAllowed
+        DayloListRow(
+            title = stringResource(Res.string.settings_notifications),
+            subtitle = when (allowed) {
+                true -> stringResource(Res.string.settings_notifications_on)
+                false -> stringResource(Res.string.settings_notifications_off)
+                null -> null
+            },
+            leading = { DayloIconSquare(DayloIcons.Clock, if (allowed == false) DayloPalette.Yellow else DayloPalette.Green) },
+            trailing = {
+                if (allowed == false) {
+                    DayloPillButton(
+                        text = stringResource(Res.string.settings_turn_on),
+                        onClick = { onIntent(SettingsIntent.TurnOnNotifications) },
+                        color = DayloPalette.Yellow,
+                        compact = true,
+                    )
+                } else {
+                    DayloIcon(DayloIcons.Chevron, contentDescription = null, tint = Daylo.colors.textMuted)
+                }
+            },
+            onClick = if (allowed == false) null else ({ onIntent(SettingsIntent.OpenNotificationSettings) }),
+        )
+        if (state.batteryRowShown) {
+            DayloListRow(
+                title = stringResource(Res.string.settings_battery),
+                subtitle = stringResource(if (state.batteryUnrestricted) Res.string.settings_battery_ok else Res.string.settings_battery_on),
+                leading = { DayloIconSquare(DayloIcons.Health, if (state.batteryUnrestricted) DayloPalette.Green else DayloPalette.Yellow) },
+                trailing = { DayloIcon(DayloIcons.Chevron, contentDescription = null, tint = Daylo.colors.textMuted) },
+                onClick = { onIntent(SettingsIntent.OpenBatterySettings) },
+                showDivider = true,
+            )
+        }
+        DayloListRow(
+            title = stringResource(Res.string.settings_test_reminder),
+            subtitle = stringResource(Res.string.settings_test_reminder_hint),
+            leading = { DayloIconSquare(DayloIcons.Pill, DayloPalette.Aqua) },
+            onClick = { onIntent(SettingsIntent.SendTestReminder) },
+            showDivider = true,
+        )
+    }
+}
+

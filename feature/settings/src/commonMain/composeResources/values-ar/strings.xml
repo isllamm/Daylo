@@ -11,4 +11,17 @@
     <string name="settings_developer">للمطور</string>
     <string name="settings_design_system">نظام التصميم</string>
     <string name="settings_design_system_hint">كل مكونات Daylo في شاشة واحدة</string>
+    <string name="settings_reminders">التذكيرات</string>
+    <string name="settings_notifications">الإشعارات</string>
+    <string name="settings_notifications_on">مفعّلة</string>
+    <string name="settings_notifications_off">متوقفة. لا يستطيع Daylo تذكيرك.</string>
+    <string name="settings_turn_on">تفعيل</string>
+    <string name="settings_battery">توفير البطارية</string>
+    <string name="settings_battery_ok">متوقف لـ Daylo، لذا تصل التذكيرات في موعدها</string>
+    <string name="settings_battery_on">مفعّل لـ Daylo وقد يؤخر التذكيرات؛ اضغط لإيقافه.</string>
+    <string name="settings_test_reminder">إرسال تذكير تجريبي</string>
+    <string name="settings_test_reminder_hint">تأكد من أن التذكيرات تصلك</string>
+    <string name="settings_test_reminder_sent">تم إرسال التذكير التجريبي</string>
+    <string name="settings_test_reminder_title">تذكيرات Daylo تعمل</string>
+    <string name="settings_test_reminder_body">هكذا ستبدو تذكيراتك.</string>
 </resources>

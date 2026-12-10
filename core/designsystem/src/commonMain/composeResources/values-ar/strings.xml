@@ -2,4 +2,11 @@
 <resources>
     <string name="ds_back">رجوع</string>
     <string name="ds_close">إغلاق</string>
+    <string name="ds_am">ص</string>
+    <string name="ds_pm">م</string>
+    <string name="ds_hour">الساعة</string>
+    <string name="ds_minute">الدقيقة</string>
+    <string name="ds_period">صباحًا أو مساءً</string>
+    <string name="ds_increase">زيادة</string>
+    <string name="ds_decrease">نقصان</string>
 </resources>

@@ -36,6 +36,7 @@ fun DayloPillButton(
     color: Color? = null,
     icon: ImageVector? = null,
     enabled: Boolean = true,
+    compact: Boolean = false,
 ) {
     val background = color ?: Daylo.colors.button
     val content = if (color == null) Daylo.colors.onButton else DayloPalette.Ink
@@ -43,16 +44,16 @@ fun DayloPillButton(
         modifier
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .alpha(if (enabled) 1f else 0.4f)
-            .height(48.dp)
+            .height(if (compact) 40.dp else 48.dp)
             .clip(DayloShapes.pill)
             .background(background)
-            .padding(horizontal = 20.dp),
+            .padding(horizontal = if (compact) 16.dp else 20.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ProvideContentColor(content) {
             if (icon != null) DayloIcon(icon, contentDescription = null, size = 20.dp)
-            DayloText(text, style = Daylo.type.label.merge(fontSize = Daylo.type.body.fontSize), maxLines = 1)
+            DayloText(text, style = if (compact) Daylo.type.label else Daylo.type.label.merge(fontSize = Daylo.type.body.fontSize), maxLines = 1)
         }
     }
 }

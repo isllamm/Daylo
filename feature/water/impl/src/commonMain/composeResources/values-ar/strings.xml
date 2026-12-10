@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="water_channel">الماء</string>
+    <string name="water_reminder_title">حان وقت شرب الماء</string>
+    <string name="water_reminder_body">كوب الآن يبقيك على المسار.</string>
+    <string name="water_add_glass">+%1$s مل</string>
+    <string name="water_ml">%1$s مل</string>
+    <string name="water_of_goal">من %1$s مل</string>
+    <string name="water_progress">%1$s من %2$s مل اليوم</string>
+    <string name="water_goal_reached">وصلت إلى هدفك. أحسنت!</string>
+    <string name="water_left">باقي %1$s مل</string>
+    <string name="water_add_label">إضافة %1$s مل</string>
+    <string name="water_today_log">اليوم</string>
+    <string name="water_no_entries">لم تشرب ماءً اليوم بعد</string>
+    <string name="water_remove_label">حذف %1$s مل الساعة %2$s</string>
+    <string name="water_reminders_off">التذكيرات متوقفة</string>
+    <string name="water_reminders_rule">تذكير كل %1$s، من %2$s إلى %3$s</string>
+    <string name="water_minutes">%1$s دقيقة</string>
+    <string name="water_hours">%1$s ساعة</string>
+    <string name="water_hours_minutes">%1$s ساعة و%2$s دقيقة</string>
+    <string name="water_settings">إعدادات الماء</string>
+    <string name="water_settings_title">الماء</string>
+    <string name="water_goal">الهدف اليومي</string>
+    <string name="water_reminders">التذكيرات</string>
+    <string name="water_reminders_switch">ذكّرني بشرب الماء</string>
+    <string name="water_reminders_hint">تذكيرات هادئة. تتوقف لبقية اليوم عند الوصول إلى هدفك (أندرويد).</string>
+    <string name="water_every">كل</string>
+    <string name="water_from">من</string>
+    <string name="water_until">حتى</string>
+    <string name="water_added_toast">تمت إضافة %1$s مل</string>
+    <string name="water_notifications_needed">فعّل الإشعارات لتصلك تذكيرات الماء.</string>
+</resources>

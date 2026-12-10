@@ -2,6 +2,7 @@ package app.daylo.shared.di
 
 import androidx.lifecycle.ViewModel
 import app.daylo.core.common.settings.SettingsRepository
+import app.daylo.core.reminders.ReminderEngine
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -18,6 +19,9 @@ import kotlin.reflect.KClass
  */
 interface AppGraph : ViewModelGraph {
     val settingsRepository: SettingsRepository
+
+    /** Plans the phone's notifications; the platform code starts it and calls it from notifications. */
+    val reminderEngine: ReminderEngine
 }
 
 /** Builds any ViewModel that a feature put into the graph with @ViewModelKey. */

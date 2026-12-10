@@ -34,6 +34,16 @@ actual object DayloFormat {
         return format.stringFromNumber(NSNumber(longLong = value)) ?: value.toString()
     }
 
+    actual fun plainNumber(value: Long, languageTag: String): String {
+        val format = NSNumberFormatter().apply {
+            locale = locale(languageTag)
+            numberStyle = NSNumberFormatterDecimalStyle
+            usesGroupingSeparator = false
+            maximumFractionDigits = 0u
+        }
+        return format.stringFromNumber(NSNumber(longLong = value)) ?: value.toString()
+    }
+
     actual fun money(amount: Money, languageTag: String, showPiasters: Boolean): String {
         val digits = if (showPiasters) 2uL else 0uL
         val format = NSNumberFormatter().apply {
