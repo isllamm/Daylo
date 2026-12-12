@@ -55,9 +55,10 @@ while building phases 4–6 and still need the owner's look.
 - **Tablet layout:** screens up to 720 dp wide, centered. No two-pane layout yet. iOS stays iPhone-only
   (it runs scaled on iPad); turning on iPad is a project setting to decide with the owner.
 - **Performance:** R8 code and resource shrinking on for Android release builds (APK about 7 MB instead of about 20 MB).
+- **Android widget** (owner chose it, Glance 1.2.0 approved): one "Daylo today" widget with the next dose,
+  water and bills due. It hides everything when App lock is on.
 - **Waiting for the owner** (they need new libraries or the owner's Apple account):
-  home-screen widgets (Glance on Android, WidgetKit on iOS with an App Group), Coil for images,
-  baseline profiles, the iOS share extension.
+  the iOS widget (WidgetKit with an App Group), Coil for images, baseline profiles, the iOS share extension.
 
 ## Working rules
 

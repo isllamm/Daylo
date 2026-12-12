@@ -20,4 +20,17 @@
     <string name="lock_title">Daylo is locked</string>
     <string name="lock_body">Open it with your fingerprint, face or screen lock.</string>
     <string name="lock_unlock">Unlock</string>
+    <string name="widget_title">Today</string>
+    <string name="widget_locked">Daylo is locked. Tap to open.</string>
+    <string name="widget_no_medicine">No medicine today</string>
+    <string name="widget_doses_done">All doses done for today</string>
+    <string name="widget_next_dose">Next: %1$s</string>
+    <string name="widget_water">Water %1$s / %2$s ml</string>
+    <string name="widget_no_bills">No bills due this week</string>
+    <string name="widget_am">AM</string>
+    <string name="widget_pm">PM</string>
+    <plurals name="widget_bills_due">
+        <item quantity="one">%1$s bill due soon</item>
+        <item quantity="other">%1$s bills due soon</item>
+    </plurals>
 </resources>

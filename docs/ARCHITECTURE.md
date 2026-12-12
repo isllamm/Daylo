@@ -143,6 +143,13 @@ feature ReminderSources ──rules──▶ ReminderPlanner (pure) ──planne
 - Turning it on in Settings asks once first, so you can't lock yourself out. The setting is per phone (`device_app_lock`).
 - Recent apps preview: hidden on Android 13+; on iOS the app switcher shows a plain screen while the lock is on.
 
+## Home-screen widget (Android)
+
+- `TodaySummarySource` (common code) combines `MedicineToday`, `WaterToday`, `BillsToday` and `AppLock.isOn` for
+  today's date (checked every minute) into a plain `TodaySummary`; `TodayWidgetTexts` turns it into text in the app language.
+- `TodayWidget` (Glance, `shared/src/androidMain`) draws it. `DayloApplication` implements `WidgetHost` so the widget
+  reaches the graph, and calls `TodayWidget.keepUpdated(...)` so data changes redraw it. Android also redraws it every 30 minutes.
+
 ## Sharing into Daylo (Android)
 
 Text shared from another app (`ACTION_SEND`, text/plain) reaches `MainActivity`, then `AppShell`'s `ShareViewModel`
@@ -152,6 +159,6 @@ saves it as a note (or a link note when it is a URL) and opens it. The iOS share
 
 | Android | iOS |
 |---|---|
-| `DayloApplication` builds the graph and starts reminders | `iOSApp.swift` `AppDelegate` calls `DayloIos.start()` |
+| `DayloApplication` builds the graph, starts reminders and keeps the widget updated | `iOSApp.swift` `AppDelegate` calls `DayloIos.start()` |
 | `MainActivity` attaches the bridges (notification permission, backup files, unlock prompt) and reads shares | `ContentView.swift` hosts `MainViewController`, covers the app switcher preview |
 | Receivers: alarm, notification buttons, boot, time change | `DayloIos.handleNotificationResponse`, `refreshReminders` (background refresh) |

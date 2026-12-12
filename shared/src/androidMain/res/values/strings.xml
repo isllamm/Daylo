@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shown in the phone's widget list. -->
+    <string name="widget_today_label">Daylo today</string>
+    <string name="widget_today_description">Next dose, water and bills due</string>
+</resources>

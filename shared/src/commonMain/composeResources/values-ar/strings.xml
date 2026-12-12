@@ -20,4 +20,21 @@
     <string name="lock_title">Daylo مقفل</string>
     <string name="lock_body">افتحه ببصمتك أو وجهك أو قفل الشاشة.</string>
     <string name="lock_unlock">فتح</string>
+    <string name="widget_title">اليوم</string>
+    <string name="widget_locked">Daylo مقفل. اضغط للفتح.</string>
+    <string name="widget_no_medicine">لا أدوية اليوم</string>
+    <string name="widget_doses_done">تمت كل جرعات اليوم</string>
+    <string name="widget_next_dose">التالي: %1$s</string>
+    <string name="widget_water">الماء %1$s / %2$s مل</string>
+    <string name="widget_no_bills">لا فواتير مستحقة هذا الأسبوع</string>
+    <string name="widget_am">ص</string>
+    <string name="widget_pm">م</string>
+    <plurals name="widget_bills_due">
+        <item quantity="zero">لا فواتير مستحقة قريبًا</item>
+        <item quantity="one">فاتورة واحدة مستحقة قريبًا</item>
+        <item quantity="two">فاتورتان مستحقتان قريبًا</item>
+        <item quantity="few">%1$s فواتير مستحقة قريبًا</item>
+        <item quantity="many">%1$s فاتورة مستحقة قريبًا</item>
+        <item quantity="other">%1$s فاتورة مستحقة قريبًا</item>
+    </plurals>
 </resources>

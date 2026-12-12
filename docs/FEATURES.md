@@ -27,6 +27,21 @@ Files: `TodayContract.kt`, `TodayViewModel.kt`, `TodayScreen.kt`. Tests: `TodayV
 
 ---
 
+## Home-screen widget (Android, `shared/.../widget`)
+
+- **Daylo today** (about 4 × 2 cells, resizable): the next open dose with its time, water today against the goal
+  with a bar, and how many bills are due this week (overdue included). Tap it to open Daylo.
+- Built with Glance. It follows the phone's light or dark mode and is written in the app's language.
+- It updates when doses, water or bills change (while the app process runs), at midnight, and every 30 minutes.
+- With App lock on it shows only "Daylo is locked", because anyone can see the home screen.
+- No iOS widget yet (WidgetKit needs an App Group on your Apple account).
+
+Files: `shared/src/commonMain/.../widget/TodaySummary.kt` (`TodaySummary`, `TodaySummarySource`, `TodayWidgetTexts`),
+`shared/src/androidMain/.../widget/TodayWidget.kt`, `shared/src/androidMain/res/xml/today_widget_info.xml`,
+`shared/src/androidMain/AndroidManifest.xml`. Tests: `TodaySummaryTest`.
+
+---
+
 ## Medicine (`feature/medicine/api`, `feature/medicine/impl`)
 
 - A medicine has a name, a dose text (your own words, like "1 pill"), reminder times, days of the week,

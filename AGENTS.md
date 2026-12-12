@@ -27,6 +27,7 @@ The app is in English and Arabic (Arabic is right-to-left and uses Arabic digits
 | Navigation | Navigation 3 (`NavDisplay` with a back stack per tab) |
 | Dates | kotlinx-datetime, `kotlin.time.Instant` |
 | Files | FileKit (backup file, receipt photos) |
+| Android widget | Glance 1.2 (`androidx.glance:glance-appwidget`), in `shared/src/androidMain` |
 | Encryption | cryptography-kotlin (AES-256-GCM, PBKDF2) |
 | Tests | kotlin.test, Turbine, coroutines-test, Konsist (architecture rules) |
 | Android | minSdk 26, targetSdk 37, AGP 9 |

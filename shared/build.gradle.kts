@@ -41,6 +41,10 @@ kotlin {
             // The app graph type is part of this module's public API, so the app modules need to see it.
             api(libs.metrox.viewmodel.compose)
         }
+        androidMain.dependencies {
+            // The Today widget on the home screen.
+            implementation(libs.glance.appwidget)
+        }
         commonTest.dependencies {
             implementation(projects.core.testing)
         }

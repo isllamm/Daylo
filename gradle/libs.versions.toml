@@ -20,6 +20,7 @@ konsist = "0.18.1"
 turbine = "1.2.1"
 kotlinx-serialization = "1.13.0"
 filekit = "0.17.1"
+glance = "1.2.0"
 cryptography = "0.6.0"
 
 android-compileSdk = "37"
@@ -67,6 +68,7 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 # Backup: save and open the file, and lock it with a passphrase
 filekit-core = { module = "io.github.vinceglb:filekit-core", version.ref = "filekit" }
 filekit-dialogs = { module = "io.github.vinceglb:filekit-dialogs", version.ref = "filekit" }
+glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
 cryptography-core = { module = "dev.whyoleg.cryptography:cryptography-core", version.ref = "cryptography" }
 cryptography-provider-optimal = { module = "dev.whyoleg.cryptography:cryptography-provider-optimal", version.ref = "cryptography" }
 

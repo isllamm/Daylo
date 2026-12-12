@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import app.daylo.core.common.settings.SettingsRepository
 import app.daylo.core.lock.AppLock
 import app.daylo.core.reminders.ReminderEngine
+import app.daylo.core.ui.AppText
+import app.daylo.shared.widget.TodaySummarySource
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -26,6 +28,10 @@ interface AppGraph : ViewModelGraph {
 
     /** Covers the app until you unlock it, when App lock is on. */
     val appLock: AppLock
+
+    /** For the home-screen widget. */
+    val todaySummary: TodaySummarySource
+    val appText: AppText
 }
 
 /** Builds any ViewModel that a feature put into the graph with @ViewModelKey. */

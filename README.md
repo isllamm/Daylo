@@ -22,6 +22,7 @@ The full plan and a clickable prototype are in [`daylo-plan.html`](daylo-plan.ht
 - **Health:** medicine with reminders and stock, water with a goal and reminders, workouts with a two-tap repeat set, rest timer and progress chart.
 - **Money:** expenses with categories and receipt photos, bills and subscriptions that become expenses when paid, savings goals.
 - **Library:** books you read, notes and links with tags and search (Arabic too). Share text into Daylo on Android.
+- **Widget (Android):** "Daylo today" on the home screen: next dose, water and bills due.
 - **Settings:** language, theme, app lock (fingerprint, face or screen lock), reminders, encrypted backup.
 
 ## Run it
