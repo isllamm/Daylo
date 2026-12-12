@@ -7,6 +7,23 @@ Built with Kotlin Multiplatform and Compose Multiplatform. One codebase, two app
 
 The full plan and a clickable prototype are in [`daylo-plan.html`](daylo-plan.html). Open it in a browser.
 
+## Docs
+
+| File | For |
+|---|---|
+| [AGENTS.md](AGENTS.md) | Start here (people and AI coding tools): stack, commands, rules, how to add a screen |
+| [docs/FEATURES.md](docs/FEATURES.md) | What every feature does, its rules, and where its code is |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the parts fit: MVI, DI, navigation, database, reminders, backup, app lock |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Choices already made, and what is waiting for a decision |
+
+## Features
+
+- **Today:** doses, water, bills due, month spending and your book, on one screen.
+- **Health:** medicine with reminders and stock, water with a goal and reminders, workouts with a two-tap repeat set, rest timer and progress chart.
+- **Money:** expenses with categories and receipt photos, bills and subscriptions that become expenses when paid, savings goals.
+- **Library:** books you read, notes and links with tags and search (Arabic too). Share text into Daylo on Android.
+- **Settings:** language, theme, app lock (fingerprint, face or screen lock), reminders, encrypted backup.
+
 ## Run it
 
 Android:
@@ -36,6 +53,9 @@ Tests and rules:
 | `core/ui` | MVI base class, number/money/date formatting, app language |
 | `core/database` | Room database |
 | `core/datastore` | Saved settings |
+| `core/reminders` | Reminder planner and the Android / iOS notification schedulers |
+| `core/backup` | Encrypted backup file: export and restore |
+| `core/lock` | App lock with the phone's fingerprint, face or screen lock |
 | `core/testing` | Test helpers |
 | `konsist` | Architecture rules, checked on every build in CI |
 | `build-logic` | Shared Gradle setup |

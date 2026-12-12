@@ -1,0 +1,157 @@
+# Daylo architecture
+
+How the pieces fit together. For the rules and recipes, see [AGENTS.md](../AGENTS.md).
+
+## The big picture
+
+```
+ androidApp (MainActivity)          iosApp (SwiftUI ContentView)
+          \                               /
+           \                             /
+            shared: DayloApp → AppShell (tabs, NavDisplay, AppNavigator), app graph
+                 |                    |
+          feature/* (screens)    core/* (database, reminders, backup, lock, design system, ...)
+```
+
+- Both apps are thin. They start the Kotlin app and pass in platform things (the Activity, shared text, notification taps).
+- `shared` builds the dependency graph and draws the app.
+- Each `feature/*` module owns its screens, ViewModels, domain rules and data code.
+- `core/*` modules are shared tools. They never import features.
+
+## Layers inside a feature
+
+| Layer | What it holds | May use |
+|---|---|---|
+| `domain/` | Models (`Medicine`, `Expense`...), the repository interface, use cases (`SaveExpense`), pure rule objects (`DoseCalendar`, `BillDates`, `WorkoutRules`) | Plain Kotlin, kotlinx-datetime, coroutines |
+| `data/` | `Room…Repository` implementing the interface; maps entities to models | `core/database`, `core/datastore`, domain |
+| `presentation/` | `FooViewModel` + `FooState/Intent/Effect`, `FooRoute` + `FooScreen` | domain, `core/ui`, `core/designsystem` (screens only) |
+| `reminders/` | The feature's `ReminderSource` | domain, `core/reminders` |
+
+Big features also have an `api` module with small interfaces other features may use:
+
+| api module | Used by | Gives |
+|---|---|---|
+| `feature/medicine/api` (`MedicineToday`) | Today | Today's doses, mark taken, refill warnings |
+| `feature/water/api` (`WaterToday`) | Today | Today's water total and goal, add water |
+| `feature/expenses/api` (`ExpensesToday`, `ExpenseRecorder`) | Today, Bills | Month total; Bills writes an expense when a bill is paid |
+| `feature/bills/api` (`BillsToday`) | Today | Bills due soon, mark paid |
+| `feature/reading/api` (`ReadingToday`) | Today | The book you are reading, add pages |
+
+## MVI
+
+```
+ Screen ──onIntent(intent)──▶ ViewModel.handle(intent) ──reduce{ copy(...) }──▶ state (StateFlow)
+   ▲                                   │                                            │
+   └────────────── draws ◀─────────────┼────────────────────────────────────────────┘
+                                       └──send(effect)──▶ effects (Channel) ──▶ CollectEffects (navigate, toast)
+```
+
+`MviViewModel<S, I, E>` (`core/ui/MviViewModel.kt`):
+
+- `state: StateFlow<S>`: everything the screen needs.
+- `onIntent(intent)`: launches `handle(intent)` in `viewModelScope`.
+- `reduce { copy(...) }`: the only way to change state.
+- `send(effect)`: one-time events. Buffered, so none are lost while the screen is away.
+
+Data flows back from Room by itself: ViewModels collect repository `Flow`s, so after a notification button,
+a backup restore or a change on another screen, every open screen updates.
+
+## Dependency injection (Metro)
+
+- Compile-time graph. `AppGraph` (`shared/.../di/AppGraph.kt`) is the interface; `AndroidAppGraph` and
+  `IosAppGraph` are the real graphs, because only the platform modules see every binding.
+- Classes join the graph with annotations: `@Inject`, `@SingleIn(AppScope::class)`,
+  `@ContributesBinding(AppScope::class)` (implements an interface), `@ContributesIntoSet` (reminder sources,
+  database seeders), `@ContributesIntoMap` (ViewModels).
+- ViewModels are made by `DayloViewModelFactory` (metrox-viewmodel), given to Compose through
+  `LocalMetroViewModelFactory`.
+
+## Navigation
+
+- Four tabs: **Today, Health, Money, Library** (`Tab` in `AppNavigator.kt`). Settings opens from Today.
+- Health, Money and Library are hubs with segments: Health = Medicine / Water / Workout,
+  Money = Expenses / Bills / Savings, Library = Reading / Notes (`shared/health`, `shared/money`, `shared/library`).
+- Every screen is an `AppKey`. `AppNavigator` keeps one back stack per tab; `NavDisplay` (Navigation 3) shows
+  Today's stack with the current tab's stack on top. Back leaves a tab, then lands on Today.
+- `AppNavigator.Saver` saves the stacks, the tab and the segments (rotation, process death).
+- The glass tab bar floats at the bottom; screens add `LocalTabBarInset` to their bottom padding.
+- On tablets and in landscape, screens are at most 720 dp wide, centered; the tab bar at most 520 dp.
+
+## Design system (`core/designsystem`)
+
+- Theme: `DayloTheme`, colors in `Daylo.colors` (light and dark), type in `Daylo.type`, the Readex Pro font
+  (Latin and Arabic). Section colors: `DayloSection` / `DayloPalette`.
+- Components: `DayloText`, `DayloCard`, `DayloTile`, `DayloPillButton`, `DayloTextField`, `DayloAmountField`,
+  `DayloStepper`, `DayloSwitchRow`, `DayloChoiceChip`, `DayloSegments`, `DayloDateField`, `DayloTimeField`,
+  `DayloListRow`, `DayloTopBar`, `DayloEmptyState`, charts (`DayloBarChart`, `DayloProgressRing`, `DayloStackedBar`),
+  `DayloToast`, `GlassTabBar`, icons in `DayloIcons`.
+- A gallery of all components opens from Settings in debug builds.
+
+## Language, numbers and dates
+
+- The app language (System / English / Arabic) is a setting. `DayloApp` provides `LocalAppLocale` and flips the
+  layout to right-to-left for Arabic.
+- `DayloFormat` (`core/ui`) formats numbers, money, dates and times in the app language (Arabic digits in Arabic).
+- Text outside screens (notifications) uses `AppText`, which reads strings in the app language.
+
+## Database (`core/database`)
+
+- One Room database, `AppDatabase`, version 6. Entities and DAOs live in one folder per area
+  (`medicine/`, `water/`, `expense/`, `bill/`, `savings/`, `book/`, `note/`, `workout/`, `reminder/`, `category/`).
+- Each version change has an `AutoMigration` and a schema file in `core/database/schemas`. Tests:
+  `Migration4To5Test`, `Migration5To6Test` build an old database from the schema file and open it with the new code.
+- `DatabaseSeeder`s add built-in rows (expense categories) and run again after a restore.
+- Notes have a full-text search index (FTS) kept in sync by triggers.
+
+## Reminders (`core/reminders`)
+
+```
+feature ReminderSources ──rules──▶ ReminderPlanner (pure) ──planned list──▶ ReminderScheduler (Android / iOS)
+                                         ▲
+                              ReminderEngine: plans again on data change, app start, language change,
+                              notification button, phone restart, time change
+```
+
+- Each feature describes what it wants as `ReminderRule`s (daily times, or every N minutes between two times),
+  with an optional follow-up and buttons (Taken, Snooze, Skip).
+- `ReminderPlanner` turns rules into exact times. It is pure and fully unit tested.
+- Android: one exact alarm per reminder (`AlarmManager`), planned 3 days ahead; receivers re-plan after a restart.
+- iOS: `UNUserNotificationCenter`, at most 64 waiting notifications, so the planner fills a budget
+  (medicine first) 14 days ahead; background refresh tops it up.
+- Notification buttons call back into `ReminderEngine.onAction`, which asks the owning feature to act
+  (for example mark a dose taken).
+
+## Backup (`core/backup`)
+
+- One file with everything: all tables and the settings (except keys starting with `device_`).
+- Locked with a passphrase you type each time (at least 8 characters, never stored):
+  PBKDF2-HMAC-SHA256 (600,000 rounds) makes an AES-256-GCM key.
+  File layout: `DAYLOBK` · format byte · rounds · salt · IV + data + tag. The header is checked by GCM too.
+- Restore replaces everything in one transaction, then the screens update by themselves.
+- Receipt photos are **not** in the backup file (only their file names). See [DECISIONS.md](DECISIONS.md).
+- A monthly backup reminder can be turned off.
+
+## App lock (`core/lock`)
+
+- `AppLock` decides the state: `Checking` (setting not read yet), `Locked`, `Open`.
+- It locks when the app starts and when you come back after more than 30 seconds away. The unlock prompt
+  itself, the share sheet and the photo picker don't count as "away".
+- `DayloApp` keeps the app composed under `LockCover`, so unlocking returns to the same screen. While covered,
+  touches are blocked and screen readers can't read the app underneath.
+- The prompt is the phone's own: Android `BiometricPrompt` (fingerprint, face or PIN/pattern/password, Android 10+);
+  iOS `LocalAuthentication` (Face ID / Touch ID / passcode).
+- Turning it on in Settings asks once first, so you can't lock yourself out. The setting is per phone (`device_app_lock`).
+- Recent apps preview: hidden on Android 13+; on iOS the app switcher shows a plain screen while the lock is on.
+
+## Sharing into Daylo (Android)
+
+Text shared from another app (`ACTION_SEND`, text/plain) reaches `MainActivity`, then `AppShell`'s `ShareViewModel`
+saves it as a note (or a link note when it is a URL) and opens it. The iOS share extension is not built yet.
+
+## Platform entry points
+
+| Android | iOS |
+|---|---|
+| `DayloApplication` builds the graph and starts reminders | `iOSApp.swift` `AppDelegate` calls `DayloIos.start()` |
+| `MainActivity` attaches the bridges (notification permission, backup files, unlock prompt) and reads shares | `ContentView.swift` hosts `MainViewController`, covers the app switcher preview |
+| Receivers: alarm, notification buttons, boot, time change | `DayloIos.handleNotificationResponse`, `refreshReminders` (background refresh) |
