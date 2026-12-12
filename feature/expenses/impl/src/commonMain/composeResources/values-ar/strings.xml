@@ -41,4 +41,15 @@
     <string name="category_bills">فواتير</string>
     <string name="category_health">صحة</string>
     <string name="category_none">بدون فئة</string>
+    <string name="expenses_photo_failed">تعذر فتح الصورة</string>
+    <string name="expenses_receipt">الإيصال</string>
+    <string name="expenses_receipt_photo">صورة الإيصال</string>
+    <string name="expenses_receipt_smaller">عرض أصغر</string>
+    <string name="expenses_receipt_bigger">عرض الصورة كاملة</string>
+    <string name="expenses_receipt_missing">الصورة ليست على هذا الهاتف.</string>
+    <string name="expenses_receipt_hint">الصور تبقى على هذا الهاتف ولا تدخل في النسخ الاحتياطية.</string>
+    <string name="expenses_receipt_retake">التقط من جديد</string>
+    <string name="expenses_receipt_camera">التقط صورة</string>
+    <string name="expenses_receipt_choose">اختر صورة</string>
+    <string name="expenses_receipt_remove">إزالة</string>
 </resources>

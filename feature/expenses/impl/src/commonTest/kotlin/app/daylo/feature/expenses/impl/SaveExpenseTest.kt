@@ -55,7 +55,7 @@ class SaveExpenseTest {
         override fun observeTotal(month: YearMonth): Flow<Money> = emptyFlow()
         override suspend fun expense(id: Long): Expense? = null
         override suspend fun lastCategoryId(): Long? = null
-        override suspend fun save(id: Long?, amount: Money, categoryId: Long, note: String, date: LocalDate): Long {
+        override suspend fun save(id: Long?, amount: Money, categoryId: Long, note: String, date: LocalDate, receipt: String?): Long {
             saved += note
             return 1
         }

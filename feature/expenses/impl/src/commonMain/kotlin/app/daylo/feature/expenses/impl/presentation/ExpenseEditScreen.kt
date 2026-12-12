@@ -1,7 +1,9 @@
 package app.daylo.feature.expenses.impl.presentation
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,12 +15,14 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldState
@@ -26,12 +30,15 @@ import androidx.compose.foundation.text.input.maxLengthTrim
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -82,9 +89,23 @@ import app.daylo.feature.expenses.impl.resources.expenses_from_bill
 import app.daylo.feature.expenses.impl.resources.expenses_new_category
 import app.daylo.feature.expenses.impl.resources.expenses_note
 import app.daylo.feature.expenses.impl.resources.expenses_note_hint
+import app.daylo.feature.expenses.impl.resources.expenses_photo_failed
+import app.daylo.feature.expenses.impl.resources.expenses_receipt
+import app.daylo.feature.expenses.impl.resources.expenses_receipt_bigger
+import app.daylo.feature.expenses.impl.resources.expenses_receipt_camera
+import app.daylo.feature.expenses.impl.resources.expenses_receipt_choose
+import app.daylo.feature.expenses.impl.resources.expenses_receipt_hint
+import app.daylo.feature.expenses.impl.resources.expenses_receipt_missing
+import app.daylo.feature.expenses.impl.resources.expenses_receipt_photo
+import app.daylo.feature.expenses.impl.resources.expenses_receipt_remove
+import app.daylo.feature.expenses.impl.resources.expenses_receipt_retake
+import app.daylo.feature.expenses.impl.resources.expenses_receipt_smaller
 import app.daylo.feature.expenses.impl.resources.expenses_save
 import app.daylo.feature.expenses.impl.resources.expenses_saved
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
@@ -100,11 +121,17 @@ fun ExpenseEditRoute(
     val toast = LocalDayloToast.current
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
-            ExpenseEditEffect.Saved -> toast.show(getString(Res.string.expenses_saved))
-            ExpenseEditEffect.Deleted -> toast.show(getString(Res.string.expenses_deleted))
-            ExpenseEditEffect.Back -> Unit
+            ExpenseEditEffect.Saved -> {
+                toast.show(getString(Res.string.expenses_saved))
+                onDone()
+            }
+            ExpenseEditEffect.Deleted -> {
+                toast.show(getString(Res.string.expenses_deleted))
+                onDone()
+            }
+            ExpenseEditEffect.Back -> onDone()
+            ExpenseEditEffect.PhotoFailed -> toast.show(getString(Res.string.expenses_photo_failed))
         }
-        onDone()
     }
     ExpenseEditScreen(state, viewModel::onIntent)
 }
@@ -181,6 +208,9 @@ fun ExpenseEditScreen(
                 inputTransformation = InputTransformation.maxLengthTrim(80),
             )
         }
+
+        item { DayloSectionLabel(stringResource(Res.string.expenses_receipt)) }
+        item { ReceiptCard(state, onIntent) }
 
         item { DayloSectionLabel(stringResource(Res.string.expenses_date)) }
         item {
@@ -274,6 +304,79 @@ private fun NewCategoryCard(state: ExpenseEditState, onIntent: (ExpenseEditInten
                 onClick = { onIntent(ExpenseEditIntent.AddCategory(builtIns)) },
                 icon = DayloIcons.Plus,
                 color = Color(state.newCategoryColor),
+                compact = true,
+            )
+        }
+    }
+}
+
+/** The receipt photo: a strip you tap to see whole, or buttons to add one. */
+@Composable
+private fun ReceiptCard(state: ExpenseEditState, onIntent: (ExpenseEditIntent) -> Unit) {
+    DayloCard {
+        val photo = state.photo
+        val image by produceState<ImageBitmap?>(null, photo) {
+            value = photo?.let { bytes ->
+                withContext(Dispatchers.Default) {
+                    try {
+                        bytes.decodeToImageBitmap()
+                    } catch (_: Exception) {
+                        null
+                    }
+                }
+            }
+        }
+        val shown = image
+        when {
+            shown != null -> {
+                val description = stringResource(Res.string.expenses_receipt_photo)
+                Image(
+                    bitmap = shown,
+                    contentDescription = description,
+                    contentScale = if (state.photoOpen) ContentScale.FillWidth else ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(if (state.photoOpen) Modifier else Modifier.height(160.dp))
+                        .clip(RoundedCornerShape(16.dp))
+                        .clickable(onClickLabel = stringResource(if (state.photoOpen) Res.string.expenses_receipt_smaller else Res.string.expenses_receipt_bigger)) {
+                            onIntent(ExpenseEditIntent.TogglePhoto)
+                        },
+                )
+                PhotoButtons(state, onIntent, hasPhoto = true)
+            }
+            state.photoMissing -> {
+                DayloText(stringResource(Res.string.expenses_receipt_missing), color = Daylo.colors.textMuted)
+                PhotoButtons(state, onIntent, hasPhoto = true)
+            }
+            else -> PhotoButtons(state, onIntent, hasPhoto = false)
+        }
+        DayloText(stringResource(Res.string.expenses_receipt_hint), style = Daylo.type.caption, color = Daylo.colors.textMuted)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PhotoButtons(state: ExpenseEditState, onIntent: (ExpenseEditIntent) -> Unit, hasPhoto: Boolean) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        DayloPillButton(
+            text = stringResource(if (hasPhoto) Res.string.expenses_receipt_retake else Res.string.expenses_receipt_camera),
+            onClick = { onIntent(ExpenseEditIntent.AddPhoto(fromCamera = true)) },
+            enabled = !state.photoBusy,
+            color = DayloSection.Expenses.color,
+            compact = true,
+        )
+        DayloPillButton(
+            text = stringResource(Res.string.expenses_receipt_choose),
+            onClick = { onIntent(ExpenseEditIntent.AddPhoto(fromCamera = false)) },
+            enabled = !state.photoBusy,
+            color = Daylo.colors.surfaceAlt,
+            compact = true,
+        )
+        if (hasPhoto) {
+            DayloPillButton(
+                text = stringResource(Res.string.expenses_receipt_remove),
+                onClick = { onIntent(ExpenseEditIntent.RemovePhoto) },
+                color = Daylo.colors.surfaceAlt,
                 compact = true,
             )
         }

@@ -34,6 +34,11 @@ data class ExpenseEntity(
     val date: Long,
     val billId: Long?,
     val createdAt: Long,
+    /**
+     * The receipt photo's file name in the app's own folder, or null. Only the name is kept,
+     * because the folder's full path can change when the app updates (on iOS).
+     */
+    val receipt: String? = null,
 )
 
 @Dao

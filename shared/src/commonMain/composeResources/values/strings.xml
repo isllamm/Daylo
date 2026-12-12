@@ -17,4 +17,7 @@
     <string name="library_notes">Notes</string>
     <string name="share_saved">Saved to Daylo</string>
     <string name="share_known">You saved this link before</string>
+    <string name="lock_title">Daylo is locked</string>
+    <string name="lock_body">Open it with your fingerprint, face or screen lock.</string>
+    <string name="lock_unlock">Unlock</string>
 </resources>

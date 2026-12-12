@@ -31,6 +31,8 @@ kotlin {
             api(projects.core.reminders)
             // api: the Android app connects the backup file screens to its activity.
             api(projects.core.backup)
+            // api: the Android app connects the unlock prompt to its activity.
+            api(projects.core.lock)
 
             implementation(libs.navigation3.ui)
             implementation(libs.lifecycle.viewmodel.navigation3)

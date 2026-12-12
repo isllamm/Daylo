@@ -68,4 +68,9 @@
         <item quantity="many">آخر نسخة احتياطية كانت قبل %1$s يومًا.</item>
         <item quantity="other">آخر نسخة احتياطية كانت قبل %1$s يوم.</item>
     </plurals>
+    <string name="settings_privacy">الخصوصية</string>
+    <string name="settings_app_lock">قفل التطبيق</string>
+    <string name="settings_app_lock_hint">اطلب البصمة أو الوجه أو قفل الشاشة عند فتح Daylo</string>
+    <string name="settings_app_lock_no_screen_lock">ضع قفلًا للشاشة (رمز أو نمط أو كلمة مرور) في هاتفك أولًا</string>
+    <string name="settings_app_lock_not_supported">قفل التطبيق يحتاج أندرويد 10 أو أحدث</string>
 </resources>

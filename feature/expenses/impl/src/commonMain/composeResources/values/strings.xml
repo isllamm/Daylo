@@ -41,4 +41,15 @@
     <string name="category_bills">Bills</string>
     <string name="category_health">Health</string>
     <string name="category_none">No category</string>
+    <string name="expenses_photo_failed">The photo couldn’t be opened</string>
+    <string name="expenses_receipt">Receipt</string>
+    <string name="expenses_receipt_photo">Receipt photo</string>
+    <string name="expenses_receipt_smaller">Show smaller</string>
+    <string name="expenses_receipt_bigger">Show whole photo</string>
+    <string name="expenses_receipt_missing">The photo is not on this phone.</string>
+    <string name="expenses_receipt_hint">Photos stay on this phone. They are not in backups.</string>
+    <string name="expenses_receipt_retake">Take again</string>
+    <string name="expenses_receipt_camera">Take photo</string>
+    <string name="expenses_receipt_choose">Choose photo</string>
+    <string name="expenses_receipt_remove">Remove</string>
 </resources>

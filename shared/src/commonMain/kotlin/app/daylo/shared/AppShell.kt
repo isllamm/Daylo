@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -98,7 +99,12 @@ internal fun AppShell(
         CompositionLocalProvider(LocalTabBarInset provides tabBarInset, LocalDayloToast provides toast) {
             NavDisplay(
                 backStack = navigator.backStack,
-                modifier = Modifier.fillMaxSize().dayloGlassSource(glass),
+                // On tablets and in landscape the screens keep a readable width, centered.
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .widthIn(max = ContentMaxWidth)
+                    .fillMaxSize()
+                    .dayloGlassSource(glass),
                 onBack = { navigator.goBack() },
                 entryDecorators = listOf(
                     rememberSaveableStateHolderNavEntryDecorator(),
@@ -217,11 +223,17 @@ internal fun AppShell(
             glass = glass,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                .widthIn(max = TabBarMaxWidth)
                 .padding(horizontal = GlassTabBarDefaults.Margin)
                 .padding(bottom = navigationBar + GlassTabBarDefaults.Margin),
         )
     }
 }
+
+/** The widest the screens get: about a phone and a half, so lines and tiles stay easy to read. */
+private val ContentMaxWidth = 720.dp
+
+private val TabBarMaxWidth = 520.dp
 
 /**
  * Text shared from another app is saved as a note or link, then opened so you can add tags.

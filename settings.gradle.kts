@@ -40,6 +40,7 @@ include(":core:database")
 include(":core:datastore")
 include(":core:reminders")
 include(":core:backup")
+include(":core:lock")
 include(":core:testing")
 
 include(":feature:today")

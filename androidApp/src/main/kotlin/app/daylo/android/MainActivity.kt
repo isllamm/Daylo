@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import app.daylo.core.backup.android.BackupFilesBridge
+import app.daylo.core.lock.android.DeviceLockBridge
 import app.daylo.core.reminders.android.NotificationPermissionBridge
 import app.daylo.shared.DayloApp
 import app.daylo.shared.share.SharedText
@@ -22,6 +23,7 @@ class MainActivity : ComponentActivity() {
         NotificationPermissionBridge.attach(this)
         // Same for the "save as" and "open" screens used by backups.
         BackupFilesBridge.attach(this)
+        DeviceLockBridge.attach(this)
         val graph = (application as DayloApplication).graph
         // After a rotation the same share would come again; it was handled the first time.
         if (savedInstanceState == null) readShare(intent)
@@ -49,6 +51,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         NotificationPermissionBridge.detach(this)
+        DeviceLockBridge.detach(this)
         super.onDestroy()
     }
 }

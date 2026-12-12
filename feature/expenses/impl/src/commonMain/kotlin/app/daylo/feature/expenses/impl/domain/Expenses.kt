@@ -19,9 +19,17 @@ data class Expense(
     val date: LocalDate,
     /** Set when the expense came from a paid bill. */
     val billId: Long?,
+    /** The receipt photo's name, see [ReceiptPhotos]. */
+    val receipt: String? = null,
 )
 
-data class ExpenseDraft(val amount: Money?, val categoryId: Long?, val note: String, val date: LocalDate)
+data class ExpenseDraft(
+    val amount: Money?,
+    val categoryId: Long?,
+    val note: String,
+    val date: LocalDate,
+    val receipt: String? = null,
+)
 
 enum class ExpenseError { AmountMissing, CategoryMissing }
 
@@ -40,14 +48,32 @@ interface ExpenseRepository {
     suspend fun lastCategoryId(): Long?
 
     /** Adds ([id] null) or updates an expense. Returns its id. */
-    suspend fun save(id: Long?, amount: Money, categoryId: Long, note: String, date: LocalDate): Long
+    suspend fun save(id: Long?, amount: Money, categoryId: Long, note: String, date: LocalDate, receipt: String?): Long
 
+    /** Deletes the expense and its receipt photo. */
     suspend fun delete(id: Long)
 
     suspend fun addCategory(name: String, colorArgb: Long): Long
 
     /** Writes a paid bill's expense in the built-in "Bills" category. */
     suspend fun addBillPayment(billId: Long, amount: Money, note: String, date: LocalDate): Long
+}
+
+/**
+ * Receipt photos, kept as small JPEG files in the app's own folder. Only the file name goes
+ * in the database. The photos are not in the backup file.
+ */
+interface ReceiptPhotos {
+    /** Opens the camera or the photo picker. Returns the photo made smaller, or null when cancelled. */
+    suspend fun take(fromCamera: Boolean): ByteArray?
+
+    /** Writes a photo and returns its new name. */
+    suspend fun save(photo: ByteArray): String
+
+    /** Null when the photo isn't on this phone (for example after restoring a backup on a new phone). */
+    suspend fun load(name: String): ByteArray?
+
+    suspend fun delete(name: String)
 }
 
 /** The categories every new install starts with, in this order. Names are shown from strings by [key]. */
@@ -117,7 +143,7 @@ class SaveExpense(private val repository: ExpenseRepository) {
     suspend operator fun invoke(id: Long?, draft: ExpenseDraft): Set<ExpenseError> {
         val errors = check(draft)
         if (errors.isNotEmpty()) return errors
-        repository.save(id, draft.amount!!, draft.categoryId!!, draft.note.trim(), draft.date)
+        repository.save(id, draft.amount!!, draft.categoryId!!, draft.note.trim(), draft.date, draft.receipt)
         return emptySet()
     }
 }

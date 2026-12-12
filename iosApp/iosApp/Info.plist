@@ -31,6 +31,10 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Daylo uses the camera to take photos of receipts.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Daylo uses Face ID to open the app when App lock is on.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

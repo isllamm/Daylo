@@ -17,4 +17,7 @@
     <string name="library_notes">الملاحظات</string>
     <string name="share_saved">تم الحفظ في Daylo</string>
     <string name="share_known">حفظت هذا الرابط من قبل</string>
+    <string name="lock_title">Daylo مقفل</string>
+    <string name="lock_body">افتحه ببصمتك أو وجهك أو قفل الشاشة.</string>
+    <string name="lock_unlock">فتح</string>
 </resources>

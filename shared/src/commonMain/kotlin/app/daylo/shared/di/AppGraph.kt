@@ -2,6 +2,7 @@ package app.daylo.shared.di
 
 import androidx.lifecycle.ViewModel
 import app.daylo.core.common.settings.SettingsRepository
+import app.daylo.core.lock.AppLock
 import app.daylo.core.reminders.ReminderEngine
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
@@ -22,6 +23,9 @@ interface AppGraph : ViewModelGraph {
 
     /** Plans the phone's notifications; the platform code starts it and calls it from notifications. */
     val reminderEngine: ReminderEngine
+
+    /** Covers the app until you unlock it, when App lock is on. */
+    val appLock: AppLock
 }
 
 /** Builds any ViewModel that a feature put into the graph with @ViewModelKey. */

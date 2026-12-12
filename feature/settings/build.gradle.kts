@@ -7,6 +7,7 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.core.reminders)
             implementation(projects.core.backup)
+            implementation(projects.core.lock)
         }
     }
 }

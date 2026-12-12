@@ -76,6 +76,8 @@ import kotlin.coroutines.CoroutineContext
         AutoMigration(from = 3, to = 4),
         // Version 5 (phase 5) only adds tables: exercises, workouts and their sets.
         AutoMigration(from = 4, to = 5),
+        // Version 6 (phase 6) only adds a column: the receipt photo of an expense.
+        AutoMigration(from = 5, to = 6),
     ],
 )
 @ConstructedBy(AppDatabaseConstructor::class)
@@ -103,7 +105,7 @@ expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {
 const val DATABASE_NAME = "daylo.db"
 
 /** Raise it with every schema change. Backup files remember it, so a newer backup is never loaded into older tables. */
-const val DATABASE_VERSION = 5
+const val DATABASE_VERSION = 6
 
 /** Same driver and threads on every platform: the bundled SQLite, queries off the main thread. */
 fun RoomDatabase.Builder<AppDatabase>.buildDayloDatabase(queryContext: CoroutineContext): AppDatabase =

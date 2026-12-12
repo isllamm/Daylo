@@ -1,5 +1,6 @@
 package app.daylo.shared
 
+import app.daylo.core.lock.IosLockPreviews
 import app.daylo.core.reminders.ReminderAction
 import app.daylo.core.reminders.ReminderId
 import app.daylo.shared.di.IosAppGraph
@@ -42,6 +43,9 @@ object DayloIos {
             onDone()
         }
     }
+
+    /** True while App lock is on: Swift then covers the screen whenever the app is not in front. */
+    fun hidesPreviews(): Boolean = IosLockPreviews.hidden
 
     /** Background refresh (BGAppRefreshTask) and other moments to plan again. */
     fun refreshReminders(onDone: () -> Unit) {

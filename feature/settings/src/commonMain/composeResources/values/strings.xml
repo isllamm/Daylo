@@ -64,4 +64,9 @@
         <item quantity="one">Your last backup was %1$s day ago.</item>
         <item quantity="other">Your last backup was %1$s days ago.</item>
     </plurals>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_app_lock">App lock</string>
+    <string name="settings_app_lock_hint">Ask for your fingerprint, face or screen lock when Daylo opens</string>
+    <string name="settings_app_lock_no_screen_lock">Set a screen lock (PIN, pattern or password) on your phone first</string>
+    <string name="settings_app_lock_not_supported">App lock needs Android 10 or newer</string>
 </resources>

@@ -4,18 +4,24 @@ import app.cash.turbine.test
 import app.daylo.core.common.settings.AppLanguage
 import app.daylo.core.common.settings.AppSettings
 import app.daylo.core.common.settings.AppTheme
+import app.daylo.core.lock.AppLock
+import app.daylo.core.lock.AppLockSettings
+import app.daylo.core.lock.DeviceLock
+import app.daylo.core.lock.LockSupport
 import app.daylo.core.reminders.BatteryOptimization
 import app.daylo.core.testing.FakeNotificationAccess
 import app.daylo.core.testing.FakeSettingsRepository
 import app.daylo.core.testing.TestAppClock
 import app.daylo.core.testing.runViewModelTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class SettingsViewModelTest {
     private var testsSent = 0
@@ -23,10 +29,47 @@ class SettingsViewModelTest {
     private fun viewModel(
         repository: FakeSettingsRepository = FakeSettingsRepository(),
         notifications: FakeNotificationAccess = FakeNotificationAccess(),
-    ) = SettingsViewModel(repository, notifications, NoBatterySaving, TestReminder { testsSent++ }, backup, clock)
+    ) = SettingsViewModel(repository, notifications, NoBatterySaving, TestReminder { testsSent++ }, backup, appLock, clock)
 
     private val backup = FakeBackupSettings()
     private val clock = TestAppClock(LocalDateTime(2026, 12, 10, 9, 0))
+    private val lockSettings = MemoryLockSettings()
+    private val device = FakeDeviceLock()
+    private val appLock = AppLock(lockSettings, device, clock)
+
+    @Test
+    fun appLockTurnsOnOnlyWhenThePhoneCanAsk() = runViewModelTest {
+        val viewModel = viewModel()
+        device.support = LockSupport.NoScreenLock
+        viewModel.effects.test {
+            viewModel.onIntent(SettingsIntent.AppLock(true))
+            assertEquals<SettingsEffect>(SettingsEffect.LockNeedsScreenLock, awaitItem())
+        }
+        assertEquals(false, viewModel.state.value.appLockOn)
+
+        device.support = LockSupport.Ready
+        viewModel.onIntent(SettingsIntent.AppLock(true))
+        assertEquals(true, viewModel.state.value.appLockOn)
+        assertEquals(false, viewModel.state.value.appLockBusy)
+
+        viewModel.onIntent(SettingsIntent.AppLock(false))
+        assertEquals(false, viewModel.state.value.appLockOn)
+    }
+
+    private class MemoryLockSettings : AppLockSettings {
+        private val on = MutableStateFlow(false)
+        override val isOn: Flow<Boolean> = on
+        override suspend fun setOn(on: Boolean) {
+            this.on.value = on
+        }
+    }
+
+    private class FakeDeviceLock : DeviceLock {
+        var support = LockSupport.Ready
+        override suspend fun support(): LockSupport = support
+        override suspend fun confirm(): Boolean = true
+        override fun hidePreviews(hide: Boolean) = Unit
+    }
 
     @Test
     fun showsTheLastBackupAndOpensBackup() = runViewModelTest {

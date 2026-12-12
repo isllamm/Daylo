@@ -1,13 +1,20 @@
 package app.daylo.shared
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -17,6 +24,7 @@ import app.daylo.core.designsystem.component.DayloDateTexts
 import app.daylo.core.designsystem.component.LocalDayloDates
 import app.daylo.core.designsystem.component.LocalDayloNumbers
 import app.daylo.core.designsystem.theme.DayloTheme
+import app.daylo.core.lock.LockState
 import app.daylo.core.ui.DayloFormat
 import app.daylo.core.ui.LocalAppLocale
 import app.daylo.core.ui.dayMonth
@@ -24,11 +32,14 @@ import app.daylo.core.ui.isRtlLanguage
 import app.daylo.core.ui.monthYear
 import app.daylo.core.ui.weekdayNarrow
 import app.daylo.shared.di.AppGraph
+import app.daylo.shared.lock.LockCover
 import app.daylo.shared.navigation.AppNavigator
 import app.daylo.shared.share.SharedText
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 
@@ -43,6 +54,15 @@ fun DayloApp(
     shares: StateFlow<SharedText?> = NoShares,
     onShareHandled: () -> Unit = {},
 ) {
+    val appLock = graph.appLock
+    val lockState by appLock.state.collectAsStateWithLifecycle()
+    val lockScope = rememberCoroutineScope()
+    // Undispatched: when the lock is due, the cover goes up before the first frame is drawn.
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        lockScope.launch(start = CoroutineStart.UNDISPATCHED) { appLock.onForeground() }
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { appLock.onBackground() }
+
     val settings by graph.settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
     val current = settings ?: return
     // Kept outside key() so the open tabs survive a language change.
@@ -68,7 +88,24 @@ fun DayloApp(
                     AppTheme.Dark -> true
                 }
                 DayloTheme(darkTheme = dark) {
-                    AppShell(navigator, showDeveloperTools, shares, onShareHandled)
+                    val covered = lockState != LockState.Open
+                    val focus = LocalFocusManager.current
+                    // Closes the keyboard, so it doesn't stay up over the lock.
+                    LaunchedEffect(covered) { if (covered) focus.clearFocus(force = true) }
+                    Box(Modifier.fillMaxSize()) {
+                        // Kept under the cover, so unlocking returns to the same screen with nothing lost.
+                        // While covered, screen readers can't read it either.
+                        Box(if (covered) Modifier.fillMaxSize().clearAndSetSemantics {} else Modifier.fillMaxSize()) {
+                            AppShell(navigator, showDeveloperTools, shares, onShareHandled)
+                        }
+                        if (covered) {
+                            LockCover(
+                                showUnlock = lockState == LockState.Locked,
+                                onShow = { appLock.unlockOnShow() },
+                                onUnlock = { lockScope.launch { appLock.unlock() } },
+                            )
+                        }
+                    }
                 }
             }
         }

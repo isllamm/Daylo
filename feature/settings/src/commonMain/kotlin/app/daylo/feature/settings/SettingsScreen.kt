@@ -11,6 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.daylo.core.common.settings.AppLanguage
 import app.daylo.core.common.settings.AppTheme
@@ -19,20 +21,30 @@ import app.daylo.core.designsystem.component.DayloIcon
 import app.daylo.core.designsystem.component.DayloIconSquare
 import app.daylo.core.designsystem.component.DayloIcons
 import app.daylo.core.designsystem.component.DayloListRow
+import app.daylo.core.designsystem.component.DayloPillButton
 import app.daylo.core.designsystem.component.DayloSectionLabel
 import app.daylo.core.designsystem.component.DayloSegments
+import app.daylo.core.designsystem.component.DayloSwitchRow
 import app.daylo.core.designsystem.component.DayloTopBar
+import app.daylo.core.designsystem.component.LocalDayloToast
 import app.daylo.core.designsystem.component.LocalTabBarInset
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.ui.CollectEffects
-import app.daylo.feature.settings.resources.Res
 import app.daylo.core.ui.DayloFormat
 import app.daylo.core.ui.LocalAppLocale
 import app.daylo.core.ui.dayMonthYear
+import app.daylo.feature.settings.resources.Res
+import app.daylo.feature.settings.resources.settings_app_lock
+import app.daylo.feature.settings.resources.settings_app_lock_hint
+import app.daylo.feature.settings.resources.settings_app_lock_no_screen_lock
+import app.daylo.feature.settings.resources.settings_app_lock_not_supported
 import app.daylo.feature.settings.resources.settings_backup
 import app.daylo.feature.settings.resources.settings_backup_last
 import app.daylo.feature.settings.resources.settings_backup_never
+import app.daylo.feature.settings.resources.settings_battery
+import app.daylo.feature.settings.resources.settings_battery_ok
+import app.daylo.feature.settings.resources.settings_battery_on
 import app.daylo.feature.settings.resources.settings_data
 import app.daylo.feature.settings.resources.settings_design_system
 import app.daylo.feature.settings.resources.settings_design_system_hint
@@ -40,28 +52,22 @@ import app.daylo.feature.settings.resources.settings_developer
 import app.daylo.feature.settings.resources.settings_language
 import app.daylo.feature.settings.resources.settings_language_arabic
 import app.daylo.feature.settings.resources.settings_language_english
+import app.daylo.feature.settings.resources.settings_notifications
+import app.daylo.feature.settings.resources.settings_notifications_off
+import app.daylo.feature.settings.resources.settings_notifications_on
+import app.daylo.feature.settings.resources.settings_privacy
+import app.daylo.feature.settings.resources.settings_reminders
 import app.daylo.feature.settings.resources.settings_system
+import app.daylo.feature.settings.resources.settings_test_reminder
+import app.daylo.feature.settings.resources.settings_test_reminder_hint
+import app.daylo.feature.settings.resources.settings_test_reminder_sent
 import app.daylo.feature.settings.resources.settings_theme
 import app.daylo.feature.settings.resources.settings_theme_dark
 import app.daylo.feature.settings.resources.settings_theme_light
 import app.daylo.feature.settings.resources.settings_title
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
-import app.daylo.core.designsystem.component.DayloPillButton
-import app.daylo.core.designsystem.component.LocalDayloToast
-import app.daylo.feature.settings.resources.settings_battery
-import app.daylo.feature.settings.resources.settings_battery_ok
-import app.daylo.feature.settings.resources.settings_battery_on
-import app.daylo.feature.settings.resources.settings_notifications
-import app.daylo.feature.settings.resources.settings_notifications_off
-import app.daylo.feature.settings.resources.settings_notifications_on
-import app.daylo.feature.settings.resources.settings_reminders
-import app.daylo.feature.settings.resources.settings_test_reminder
-import app.daylo.feature.settings.resources.settings_test_reminder_hint
-import app.daylo.feature.settings.resources.settings_test_reminder_sent
 import app.daylo.feature.settings.resources.settings_turn_on
-import org.jetbrains.compose.resources.getString
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 /** [showDeveloperTools] is true in debug builds; it adds a link to the design system gallery. */
@@ -82,6 +88,8 @@ fun SettingsRoute(
             SettingsEffect.OpenBackup -> onOpenBackup()
             SettingsEffect.Back -> onBack()
             SettingsEffect.TestReminderSent -> toast.show(getString(Res.string.settings_test_reminder_sent))
+            SettingsEffect.LockNeedsScreenLock -> toast.show(getString(Res.string.settings_app_lock_no_screen_lock))
+            SettingsEffect.LockNotSupported -> toast.show(getString(Res.string.settings_app_lock_not_supported))
         }
     }
     SettingsScreen(state, showDeveloperTools, viewModel::onIntent)
@@ -124,6 +132,19 @@ fun SettingsScreen(
 
         item { DayloSectionLabel(stringResource(Res.string.settings_reminders)) }
         item { RemindersCard(state, onIntent) }
+
+        item { DayloSectionLabel(stringResource(Res.string.settings_privacy)) }
+        item {
+            DayloCard {
+                DayloSwitchRow(
+                    title = stringResource(Res.string.settings_app_lock),
+                    subtitle = stringResource(Res.string.settings_app_lock_hint),
+                    checked = state.appLockOn,
+                    onCheckedChange = { if (!state.appLockBusy) onIntent(SettingsIntent.AppLock(it)) },
+                    color = DayloPalette.Violet,
+                )
+            }
+        }
 
         item { DayloSectionLabel(stringResource(Res.string.settings_data)) }
         item {
