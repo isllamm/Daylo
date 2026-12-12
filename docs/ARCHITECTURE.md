@@ -8,26 +8,29 @@ How the pieces fit together. For the rules and recipes, see [AGENTS.md](../AGENT
  androidApp (MainActivity)          iosApp (SwiftUI ContentView)
           \                               /
            \                             /
-            shared: DayloApp → AppShell (tabs, NavDisplay, AppNavigator), app graph
+            shared: DayloApp → AppShell (tabs, NavDisplay, AppNavigator), appModules() (Koin)
                  |                    |
-          feature/* (screens)    core/* (database, reminders, backup, lock, design system, ...)
+     feature/*/presentation,data  core/* (database, reminders, backup, lock, design system, ...)
+                 \                    /
+                feature/*/domain (pure Kotlin)
 ```
 
-- Both apps are thin. They start the Kotlin app and pass in platform things (the Activity, shared text, notification taps).
-- `shared` builds the dependency graph and draws the app.
-- Each `feature/*` module owns its screens, ViewModels, domain rules and data code.
+- Both apps are thin. They start the Kotlin app (`initAndroidKoin` / `initIosKoin`) and pass in platform things (the Activity, shared text, notification taps).
+- `shared` assembles `appModules()` and draws the app.
+- Each `feature/*` is split into strict Gradle modules: `:domain`, `:data`, and `:presentation` (plus `:api` on features shared across tabs).
 - `core/*` modules are shared tools. They never import features.
 
 ## Layers inside a feature
 
-| Layer | What it holds | May use |
-|---|---|---|
-| `domain/` | Models (`Medicine`, `Expense`...), the repository interface, use cases (`SaveExpense`), pure rule objects (`DoseCalendar`, `BillDates`, `WorkoutRules`) | Plain Kotlin, kotlinx-datetime, coroutines |
-| `data/` | `Room…Repository` implementing the interface; maps entities to models | `core/database`, `core/datastore`, domain |
-| `presentation/` | `FooViewModel` + `FooState/Intent/Effect`, `FooRoute` + `FooScreen` | domain, `core/ui`, `core/designsystem` (screens only) |
-| `reminders/` | The feature's `ReminderSource` | domain, `core/reminders` |
+Gradle dependencies enforce the Clean Architecture dependency rule at compile time (`presentation` -> `domain` <- `data`, and `presentation` cannot see `data`):
 
-Big features also have an `api` module with small interfaces other features may use:
+| Module | What it holds | May use |
+|---|---|---|
+| `:domain` (`daylo.feature.domain`) | Models (`Medicine`, `Expense`...), repository/gateway interfaces, explicit Use Cases (`SaveExpenseUseCase`...), pure rule objects (`DoseCalendar`, `BillDates`, `WorkoutRules`) | Pure Kotlin, `core/common`, kotlinx-datetime, coroutines (no Koin/Compose/Room/Android/iOS) |
+| `:data` (`daylo.feature.data`) | `Room…Repository` / gateway implementations mapping entities & core services to domain types, `DatabaseSeeder`s, Koin `<Feature>DataModule` (binds repos & domain Use Case factories) | `:domain`, `core/database`, `core/datastore`, `core/backup`, `core/lock`, `core/reminders`, Koin Core |
+| `:presentation` (`daylo.feature.presentation`) | `FooContract` (`FooState/Intent/Effect`), `FooStore : BaseUdfStore`, 1-line `FooViewModel : UdfViewModel`, `FooRoute` + `FooScreen`, optional `<Feature>ReminderSource`, `<Feature>PresentationModule` | `:domain`, optional `core/reminders`, `core/ui`, `core/designsystem`, Koin Compose |
+
+Big features also have an `:api` module with small interfaces other features may use (typically implemented in `:data`):
 
 | api module | Used by | Gives |
 |---|---|---|
@@ -37,34 +40,33 @@ Big features also have an `api` module with small interfaces other features may 
 | `feature/bills/api` (`BillsToday`) | Today | Bills due soon, mark paid |
 | `feature/reading/api` (`ReadingToday`) | Today | The book you are reading, add pages |
 
-## MVI
+## Decoupled UDF + MVI
 
 ```
- Screen ──onIntent(intent)──▶ ViewModel.handle(intent) ──reduce{ copy(...) }──▶ state (StateFlow)
-   ▲                                   │                                            │
-   └────────────── draws ◀─────────────┼────────────────────────────────────────────┘
-                                       └──send(effect)──▶ effects (Channel) ──▶ CollectEffects (navigate, toast)
+ Screen ──onIntent(intent)──▶ ViewModel ──▶ FooStore.handle(intent) ──reduce{ copy(...) }──▶ state (StateFlow)
+   ▲                                                │                                             │
+   └────────────── draws ◀──────────────────────────┼─────────────────────────────────────────────┘
+                                                    └──send(effect)──▶ effects (Channel) ──▶ CollectEffects (navigate, toast)
 ```
 
-`MviViewModel<S, I, E>` (`core/ui/MviViewModel.kt`):
+- `BaseUdfStore<S, I, E>` (`core/common/udf/UdfStore.kt`): pure Kotlin, completely decoupled from AndroidX `ViewModel` and Compose.
+  - `state: StateFlow<S>`: immutable screen state.
+  - `effects: Flow<E>`: buffered one-time events (navigation, toasts).
+  - `attach(scope)`: binds `onStart(scope)` and `onIntent(intent)` launching `handle(intent)` into `scope`.
+  - `reduce { copy(...) }`: the only way to change state.
+  - Consumes only explicit domain `*UseCase`s and `AppClock` (never repositories, gateways, DAOs, or Room).
+- `UdfViewModel<S, I, E>(store: BaseUdfStore<S, I, E>)` (`core/ui/UdfViewModel.kt`): thin AndroidX `ViewModel` host attaching `viewModelScope` in `init` and delegating `UdfStore<S, I, E> by store`. Every `FooViewModel` is a 1-line wrapper.
 
-- `state: StateFlow<S>`: everything the screen needs.
-- `onIntent(intent)`: launches `handle(intent)` in `viewModelScope`.
-- `reduce { copy(...) }`: the only way to change state.
-- `send(effect)`: one-time events. Buffered, so none are lost while the screen is away.
-
-Data flows back from Room by itself: ViewModels collect repository `Flow`s, so after a notification button,
+Data flows back from Room by itself: Stores collect Use Case `Flow`s, so after a notification button,
 a backup restore or a change on another screen, every open screen updates.
 
-## Dependency injection (Metro)
+## Dependency injection (Koin 4.2.2)
 
-- Compile-time graph. `AppGraph` (`shared/.../di/AppGraph.kt`) is the interface; `AndroidAppGraph` and
-  `IosAppGraph` are the real graphs, because only the platform modules see every binding.
-- Classes join the graph with annotations: `@Inject`, `@SingleIn(AppScope::class)`,
-  `@ContributesBinding(AppScope::class)` (implements an interface), `@ContributesIntoSet` (reminder sources,
-  database seeders), `@ContributesIntoMap` (ViewModels).
-- ViewModels are made by `DayloViewModelFactory` (metrox-viewmodel), given to Compose through
-  `LocalMetroViewModelFactory`.
+- Pure Koin DSL modules (zero annotations, zero codegen): each `:core:*` module and each feature `:data` / `:presentation` module defines a top-level `val <name>Module = module { ... }` (with `expect val platform*Module` where Android/iOS/JVM differ).
+- `appModules()` (`shared/.../di/AppKoin.kt`) composes all core, feature, and `sharedModule` definitions.
+- Multibindings (`ReminderSource`, `DatabaseSeeder`) bind concrete types with `bind Interface::class` and are collected via `getAll<ReminderSource>().toSet()` / `getAll<DatabaseSeeder>().toSet()`.
+- ViewModels are resolved in Compose via `koinViewModel()` (parameterized routes pass `key` + `parametersOf(...)`).
+- Platform bootstrap: `initAndroidKoin(context)` in `DayloApplication` and `initIosKoin()` in `DayloIos`. Verified on JVM via `KoinGraphTest`.
 
 ## Navigation
 
@@ -148,7 +150,7 @@ feature ReminderSources ──rules──▶ ReminderPlanner (pure) ──planne
 - `TodaySummarySource` (common code) combines `MedicineToday`, `WaterToday`, `BillsToday` and `AppLock.isOn` for
   today's date (checked every minute) into a plain `TodaySummary`; `TodayWidgetTexts` turns it into text in the app language.
 - `TodayWidget` (Glance, `shared/src/androidMain`) draws it. `DayloApplication` implements `WidgetHost` so the widget
-  reaches the graph, and calls `TodayWidget.keepUpdated(...)` so data changes redraw it. Android also redraws it every 30 minutes.
+  reaches `todaySummary` and `appText`, and calls `TodayWidget.keepUpdated(...)` so data changes redraw it. Android also redraws it every 30 minutes.
 
 ## Sharing into Daylo (Android)
 
@@ -159,6 +161,6 @@ saves it as a note (or a link note when it is a URL) and opens it. The iOS share
 
 | Android | iOS |
 |---|---|
-| `DayloApplication` builds the graph, starts reminders and keeps the widget updated | `iOSApp.swift` `AppDelegate` calls `DayloIos.start()` |
+| `DayloApplication` starts Koin (`initAndroidKoin`), starts reminders and keeps the widget updated | `iOSApp.swift` `AppDelegate` calls `DayloIos.start()` |
 | `MainActivity` attaches the bridges (notification permission, backup files, unlock prompt) and reads shares | `ContentView.swift` hosts `MainViewController`, covers the app switcher preview |
 | Receivers: alarm, notification buttons, boot, time change | `DayloIos.handleNotificationResponse`, `refreshReminders` (background refresh) |

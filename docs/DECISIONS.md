@@ -11,7 +11,7 @@ while building phases 4–6 and still need the owner's look.
 - Money is EGP only. Units: kg for workouts, ml for water. No unit setting.
 - The week starts on Sunday everywhere.
 - Own design system, bold style, no Material. The bottom tab bar is "liquid glass".
-- Clean architecture, MVI, one module per feature, Metro for DI, Room 3 for data.
+- Clean architecture with compile-time Gradle layer modules per feature (`:domain`, `:data`, `:presentation`, plus `:api`), pure-Kotlin UDF (`BaseUdfStore`) decoupled from thin `UdfViewModel`, Koin (pure DSL) for DI, Room 3 for data, and unused logging dependency (`kermit`) removed.
 
 ## Medicine and water (phase 2)
 
