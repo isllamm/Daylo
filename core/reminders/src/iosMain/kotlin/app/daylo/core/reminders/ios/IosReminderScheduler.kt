@@ -5,10 +5,6 @@ import app.daylo.core.reminders.ReminderCapacity
 import app.daylo.core.reminders.ReminderChannel
 import app.daylo.core.reminders.ReminderId
 import app.daylo.core.reminders.ReminderScheduler
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesBinding
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
 import kotlin.time.Duration.Companion.days
 import kotlinx.datetime.number
 import platform.Foundation.NSDateComponents
@@ -27,9 +23,6 @@ import platform.UserNotifications.UNUserNotificationCenter
  * the last one says "Open Daylo to keep reminders on". Water uses daily repeating triggers.
  * Triggers use local calendar time, so 08:00 stays 08:00 in a new time zone.
  */
-@Inject
-@SingleIn(AppScope::class)
-@ContributesBinding(AppScope::class)
 class IosReminderScheduler : ReminderScheduler {
     override val capacity = ReminderCapacity(horizon = 14.days, maxPending = 64, repeatingTriggers = true)
 

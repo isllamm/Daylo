@@ -2,10 +2,6 @@ package app.daylo.core.reminders.ios
 
 import app.daylo.core.reminders.BatteryOptimization
 import app.daylo.core.reminders.NotificationAccess
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesBinding
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
 import kotlin.coroutines.resume
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -23,9 +19,6 @@ import platform.UserNotifications.UNAuthorizationStatusNotDetermined
 import platform.UserNotifications.UNAuthorizationStatusProvisional
 import platform.UserNotifications.UNUserNotificationCenter
 
-@Inject
-@SingleIn(AppScope::class)
-@ContributesBinding(AppScope::class)
 class IosNotificationAccess : NotificationAccess {
     private val center get() = UNUserNotificationCenter.currentNotificationCenter()
 
@@ -64,8 +57,6 @@ class IosNotificationAccess : NotificationAccess {
 }
 
 /** iOS has no per-app battery saving that delays scheduled notifications. */
-@Inject
-@ContributesBinding(AppScope::class)
 class IosBatteryOptimization : BatteryOptimization {
     override val isSupported: Boolean = false
     override fun isIgnored(): Boolean = true

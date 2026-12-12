@@ -17,10 +17,6 @@ import app.daylo.core.database.AppDatabase
 import app.daylo.core.database.DATABASE_VERSION
 import app.daylo.core.database.backup.BackupDao
 import app.daylo.core.database.seed.DatabaseSeeder
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesBinding
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -33,9 +29,6 @@ import kotlin.time.Instant
  * Reads every table and setting into a [BackupSnapshot], and writes one back.
  * Settings whose key starts with [DEVICE_ONLY_PREFIX] belong to this phone and are never saved or replaced.
  */
-@Inject
-@SingleIn(AppScope::class)
-@ContributesBinding(AppScope::class)
 class RoomBackupService(
     private val database: AppDatabase,
     private val dao: BackupDao,

@@ -16,6 +16,8 @@ kotlin {
             implementation(libs.filekit.core)
             implementation(libs.filekit.dialogs)
             implementation(libs.okio)
+            implementation(project.dependencies.platform(libs.koin.bom))
+            implementation(libs.koin.core)
         }
         androidMain.dependencies {
             // FileKit opens the system file screens from the open activity.

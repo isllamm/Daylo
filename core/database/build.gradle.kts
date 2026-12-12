@@ -13,6 +13,11 @@ kotlin {
             api(libs.room3.runtime)
             implementation(libs.sqlite.bundled)
             api(libs.kotlinx.serialization.json)
+            implementation(project.dependencies.platform(libs.koin.bom))
+            implementation(libs.koin.core)
+        }
+        androidMain.dependencies {
+            implementation(libs.koin.android)
         }
     }
 }

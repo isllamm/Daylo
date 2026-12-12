@@ -13,10 +13,6 @@ import app.daylo.core.reminders.ReminderChannel
 import app.daylo.core.reminders.ReminderId
 import app.daylo.core.reminders.ReminderScheduler
 import app.daylo.core.reminders.ReminderText
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesBinding
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlinx.coroutines.Dispatchers
@@ -27,9 +23,6 @@ import kotlinx.coroutines.withContext
  * Only the next few days are planned; every fired alarm, restart and app start plans again,
  * and a quiet "plan again" alarm runs at least twice a day.
  */
-@Inject
-@SingleIn(AppScope::class)
-@ContributesBinding(AppScope::class)
 class AndroidReminderScheduler(private val context: Context) : ReminderScheduler {
     override val capacity = ReminderCapacity(horizon = 3.days, maxPending = null, repeatingTriggers = false)
 

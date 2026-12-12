@@ -6,10 +6,6 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.longPreferencesKey
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesBinding
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -30,9 +26,6 @@ interface BackupSettings {
     suspend fun setMonthlyReminder(on: Boolean)
 }
 
-@Inject
-@SingleIn(AppScope::class)
-@ContributesBinding(AppScope::class)
 class DataStoreBackupSettings(private val dataStore: DataStore<Preferences>) : BackupSettings {
     private val preferences = dataStore.data.catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error }
 

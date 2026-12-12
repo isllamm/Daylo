@@ -10,13 +10,6 @@ import app.daylo.core.common.settings.AppLanguage
 import app.daylo.core.common.settings.AppSettings
 import app.daylo.core.common.settings.AppTheme
 import app.daylo.core.common.settings.SettingsRepository
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.BindingContainer
-import dev.zacsweers.metro.ContributesBinding
-import dev.zacsweers.metro.ContributesTo
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.Provides
-import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -29,9 +22,6 @@ class SettingsFile(val path: String)
 
 const val SETTINGS_FILE_NAME = "settings.preferences_pb"
 
-@Inject
-@SingleIn(AppScope::class)
-@ContributesBinding(AppScope::class)
 class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>) : SettingsRepository {
 
     override val settings: Flow<AppSettings> = dataStore.data
@@ -61,14 +51,6 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
 /** Unknown or missing values fall back to the default instead of crashing. */
 private inline fun <reified E : Enum<E>> String?.toEnum(default: E): E =
     enumValues<E>().firstOrNull { it.name == this } ?: default
-
-@BindingContainer
-@ContributesTo(AppScope::class)
-object DataStoreBindings {
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideSettingsDataStore(file: SettingsFile): DataStore<Preferences> = createSettingsDataStore(file)
-}
 
 fun createSettingsDataStore(file: SettingsFile): DataStore<Preferences> =
     PreferenceDataStoreFactory.createWithPath(produceFile = { file.path.toPath() })

@@ -14,10 +14,6 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import app.daylo.core.reminders.BatteryOptimization
 import app.daylo.core.reminders.NotificationAccess
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesBinding
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
 import java.lang.ref.WeakReference
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -60,9 +56,6 @@ object NotificationPermissionBridge {
     }
 }
 
-@Inject
-@SingleIn(AppScope::class)
-@ContributesBinding(AppScope::class)
 class AndroidNotificationAccess(private val context: Context) : NotificationAccess {
     private val store get() = context.getSharedPreferences(AndroidReminderScheduler.STORE, Context.MODE_PRIVATE)
 
@@ -96,9 +89,6 @@ class AndroidNotificationAccess(private val context: Context) : NotificationAcce
     }
 }
 
-@Inject
-@SingleIn(AppScope::class)
-@ContributesBinding(AppScope::class)
 class AndroidBatteryOptimization(private val context: Context) : BatteryOptimization {
     override val isSupported: Boolean = true
 

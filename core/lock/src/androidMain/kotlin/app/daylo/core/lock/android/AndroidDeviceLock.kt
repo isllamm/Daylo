@@ -13,10 +13,6 @@ import app.daylo.core.lock.resources.Res
 import app.daylo.core.lock.resources.lock_prompt_subtitle
 import app.daylo.core.lock.resources.lock_prompt_title
 import app.daylo.core.ui.AppText
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesBinding
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
 import java.lang.ref.WeakReference
 import kotlin.coroutines.resume
 import kotlinx.coroutines.Dispatchers
@@ -54,9 +50,6 @@ object DeviceLockBridge {
  * Uses Android's own BiometricPrompt, which also offers the PIN, pattern or password.
  * Android 10 and newer: older versions can't mix the fingerprint and the screen lock in one prompt.
  */
-@Inject
-@SingleIn(AppScope::class)
-@ContributesBinding(AppScope::class)
 class AndroidDeviceLock(private val context: Context, private val text: AppText) : DeviceLock {
 
     override suspend fun support(): LockSupport {

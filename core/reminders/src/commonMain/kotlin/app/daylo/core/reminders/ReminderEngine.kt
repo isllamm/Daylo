@@ -4,9 +4,6 @@ import app.daylo.core.common.AppClock
 import app.daylo.core.common.settings.SettingsRepository
 import app.daylo.core.database.reminder.ReminderSnoozeDao
 import app.daylo.core.database.reminder.ReminderSnoozeEntity
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -28,8 +25,6 @@ import kotlinx.datetime.toLocalDateTime
  * Plans again when data or the language changes, when the app opens, after every notification button,
  * when a reminder fires, and when the phone restarts or its time changes (the platform code calls [refresh]).
  */
-@Inject
-@SingleIn(AppScope::class)
 class ReminderEngine(
     private val sources: Set<ReminderSource>,
     private val scheduler: ReminderScheduler,

@@ -1,8 +1,5 @@
 package app.daylo.core.backup
 
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesBinding
-import dev.zacsweers.metro.Inject
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.openFilePicker
@@ -23,8 +20,6 @@ interface BackupFiles {
     suspend fun pick(): PickedFile?
 }
 
-@Inject
-@ContributesBinding(AppScope::class)
 class FileKitBackupFiles : BackupFiles {
     override suspend fun save(bytes: ByteArray, suggestedName: String): Boolean {
         val file = FileKit.openFileSaver(suggestedName = suggestedName, defaultExtension = BackupService.FILE_EXTENSION) ?: return false

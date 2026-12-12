@@ -9,9 +9,12 @@ kotlin {
             api(projects.core.common)
             implementation(projects.core.ui)
             implementation(projects.core.datastore)
+            implementation(project.dependencies.platform(libs.koin.bom))
+            implementation(libs.koin.core)
         }
         androidMain.dependencies {
             api(libs.androidx.activity)
+            implementation(libs.koin.android)
         }
         commonTest.dependencies {
             implementation(projects.core.testing)

@@ -3,10 +3,6 @@ package app.daylo.core.lock
 import app.daylo.core.lock.resources.Res
 import app.daylo.core.lock.resources.lock_prompt_subtitle
 import app.daylo.core.ui.AppText
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesBinding
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
 import kotlin.coroutines.resume
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -15,9 +11,6 @@ import platform.LocalAuthentication.LAPolicyDeviceOwnerAuthentication
 
 /** Face ID or Touch ID, falling back to the passcode (the "device owner" policy). */
 @OptIn(ExperimentalForeignApi::class)
-@Inject
-@SingleIn(AppScope::class)
-@ContributesBinding(AppScope::class)
 class IosDeviceLock(private val text: AppText) : DeviceLock {
     override suspend fun support(): LockSupport =
         if (LAContext().canEvaluatePolicy(LAPolicyDeviceOwnerAuthentication, error = null)) LockSupport.Ready else LockSupport.NoScreenLock

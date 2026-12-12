@@ -6,10 +6,6 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import app.daylo.core.common.AppClock
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.ContributesBinding
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -52,9 +48,6 @@ interface AppLockSettings {
  * Kept on this phone only: the key starts with "device_", so a backup restored
  * on another phone doesn't lock it (or unlock it).
  */
-@Inject
-@SingleIn(AppScope::class)
-@ContributesBinding(AppScope::class)
 class DataStoreAppLockSettings(private val dataStore: DataStore<Preferences>) : AppLockSettings {
     override val isOn: Flow<Boolean> = dataStore.data
         .catch { emit(emptyPreferences()) }
@@ -82,8 +75,6 @@ enum class LockState {
  * [AWAY_GRACE] away. Short trips (the share sheet, a file or photo picker, the unlock prompt itself)
  * don't lock it again.
  */
-@Inject
-@SingleIn(AppScope::class)
 class AppLock(
     private val settings: AppLockSettings,
     private val device: DeviceLock,
