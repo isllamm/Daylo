@@ -20,9 +20,17 @@ gradlePlugin {
             id = "daylo.kmp.compose"
             implementationClass = "KmpComposeConventionPlugin"
         }
-        register("feature") {
-            id = "daylo.feature"
-            implementationClass = "FeatureConventionPlugin"
+        register("featureDomain") {
+            id = "daylo.feature.domain"
+            implementationClass = "FeatureDomainConventionPlugin"
+        }
+        register("featureData") {
+            id = "daylo.feature.data"
+            implementationClass = "FeatureDataConventionPlugin"
+        }
+        register("featurePresentation") {
+            id = "daylo.feature.presentation"
+            implementationClass = "FeaturePresentationConventionPlugin"
         }
     }
 }

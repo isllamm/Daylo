@@ -4,10 +4,10 @@ import org.gradle.kotlin.dsl.configure
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 /**
- * A feature module: Compose UI + MVI base + design system + Metro ViewModels.
- * Features never depend on each other's code (Konsist checks this).
+ * Presentation layer for a feature: Compose UI, pure-Kotlin UDF Stores, thin ViewModels, and Koin UI bindings.
+ * Never depends on :data or :core:database (enforced by Gradle and Konsist).
  */
-class FeatureConventionPlugin : Plugin<Project> {
+class FeaturePresentationConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply(KmpComposeConventionPlugin::class.java)
 
@@ -18,7 +18,9 @@ class FeatureConventionPlugin : Plugin<Project> {
                 implementation(project(":core:designsystem"))
                 implementation(libs.lib("lifecycle-viewmodel-compose"))
                 implementation(libs.lib("lifecycle-runtime-compose"))
-                implementation(libs.lib("metrox-viewmodel-compose"))
+                implementation(project.dependencies.platform(libs.lib("koin-bom")))
+                implementation(libs.lib("koin-compose"))
+                implementation(libs.lib("koin-compose-viewmodel"))
             }
             sourceSets.getByName("commonTest").dependencies {
                 implementation(project(":core:testing"))
