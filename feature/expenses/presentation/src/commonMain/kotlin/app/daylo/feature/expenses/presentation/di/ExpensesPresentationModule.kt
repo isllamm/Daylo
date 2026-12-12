@@ -1,0 +1,32 @@
+package app.daylo.feature.expenses.presentation.di
+
+import app.daylo.feature.expenses.presentation.ExpenseEditStore
+import app.daylo.feature.expenses.presentation.ExpenseEditViewModel
+import app.daylo.feature.expenses.presentation.ExpensesStore
+import app.daylo.feature.expenses.presentation.ExpensesViewModel
+import org.koin.core.module.dsl.viewModel
+import org.koin.dsl.module
+
+val expensesPresentationModule = module {
+    factory { ExpensesStore(get(), get(), get()) }
+    viewModel { ExpensesViewModel(get()) }
+
+    viewModel { params ->
+        ExpenseEditViewModel(
+            ExpenseEditStore(
+                expenseId = params.getOrNull<Long>(),
+                observeCategories = get(),
+                getLastCategoryId = get(),
+                getExpense = get(),
+                saveExpense = get(),
+                deleteExpense = get(),
+                addCategory = get(),
+                takePhoto = get(),
+                savePhoto = get(),
+                loadPhoto = get(),
+                deletePhoto = get(),
+                clock = get(),
+            ),
+        )
+    }
+}
