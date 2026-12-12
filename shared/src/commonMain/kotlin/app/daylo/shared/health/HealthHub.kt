@@ -6,8 +6,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import app.daylo.core.designsystem.component.DayloScreenHeader
 import app.daylo.core.designsystem.component.DayloSegments
-import app.daylo.feature.medicine.impl.presentation.MedicineRoute
-import app.daylo.feature.water.impl.presentation.WaterRoute
+import app.daylo.feature.medicine.presentation.MedicineRoute
+import app.daylo.feature.water.presentation.WaterRoute
 import app.daylo.feature.workout.presentation.WorkoutRoute
 import app.daylo.shared.navigation.AppKey
 import app.daylo.shared.navigation.AppNavigator

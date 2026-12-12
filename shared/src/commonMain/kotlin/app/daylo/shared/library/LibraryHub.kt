@@ -7,7 +7,7 @@ import androidx.compose.ui.unit.dp
 import app.daylo.core.designsystem.component.DayloScreenHeader
 import app.daylo.core.designsystem.component.DayloSegments
 import app.daylo.feature.notes.presentation.NotesRoute
-import app.daylo.feature.reading.impl.presentation.ReadingRoute
+import app.daylo.feature.reading.presentation.ReadingRoute
 import app.daylo.shared.navigation.AppKey
 import app.daylo.shared.navigation.AppNavigator
 import app.daylo.shared.navigation.LibrarySegment

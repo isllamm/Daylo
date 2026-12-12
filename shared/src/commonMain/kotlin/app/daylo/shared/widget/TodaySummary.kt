@@ -23,9 +23,6 @@ import app.daylo.shared.resources.widget_no_medicine
 import app.daylo.shared.resources.widget_pm
 import app.daylo.shared.resources.widget_title
 import app.daylo.shared.resources.widget_water
-import dev.zacsweers.metro.AppScope
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.SingleIn
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -75,8 +72,6 @@ data class TodaySummary(
 }
 
 /** Today's summary for the widget, kept current as the data and the date change. */
-@Inject
-@SingleIn(AppScope::class)
 class TodaySummarySource(
     private val medicine: MedicineToday,
     private val water: WaterToday,

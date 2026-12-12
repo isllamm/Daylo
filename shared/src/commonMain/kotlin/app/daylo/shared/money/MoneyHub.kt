@@ -6,8 +6,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import app.daylo.core.designsystem.component.DayloScreenHeader
 import app.daylo.core.designsystem.component.DayloSegments
-import app.daylo.feature.bills.impl.presentation.BillsRoute
-import app.daylo.feature.expenses.impl.presentation.ExpensesRoute
+import app.daylo.feature.bills.presentation.BillsRoute
+import app.daylo.feature.expenses.presentation.ExpensesRoute
 import app.daylo.feature.savings.presentation.SavingsRoute
 import app.daylo.shared.navigation.AppKey
 import app.daylo.shared.navigation.AppNavigator

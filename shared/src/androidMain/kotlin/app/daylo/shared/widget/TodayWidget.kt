@@ -38,15 +38,16 @@ import androidx.glance.text.TextStyle
 import app.daylo.core.designsystem.theme.DarkDayloColors
 import app.daylo.core.designsystem.theme.DayloSection
 import app.daylo.core.designsystem.theme.LightDayloColors
-import app.daylo.shared.di.AppGraph
+import app.daylo.core.ui.AppText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-/** The Application class implements this, so the widget can reach the app's one graph. */
+/** The Application class implements this, so the widget can reach the app's summary and text services. */
 interface WidgetHost {
-    val graph: AppGraph
+    val todaySummary: TodaySummarySource
+    val appText: AppText
 }
 
 /**
@@ -55,12 +56,12 @@ interface WidgetHost {
  */
 class TodayWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val graph = (context.applicationContext as WidgetHost).graph
-        val first = TodayWidgetTexts.of(graph.todaySummary.current(), graph.appText)
+        val host = context.applicationContext as WidgetHost
+        val first = TodayWidgetTexts.of(host.todaySummary.current(), host.appText)
         val open = context.packageManager.getLaunchIntentForPackage(context.packageName)
             ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         provideContent {
-            val updates = remember { graph.todaySummary.observe().map { TodayWidgetTexts.of(it, graph.appText) } }
+            val updates = remember { host.todaySummary.observe().map { TodayWidgetTexts.of(it, host.appText) } }
             val texts by updates.collectAsState(initial = first)
             TodayContent(texts, if (open == null) GlanceModifier else GlanceModifier.clickable(actionStartActivity(open)))
         }
@@ -68,9 +69,9 @@ class TodayWidget : GlanceAppWidget() {
 
     companion object {
         /** Redraws the widgets whenever today's summary changes, while the app process runs. */
-        fun keepUpdated(context: Context, graph: AppGraph, scope: CoroutineScope) {
+        fun keepUpdated(context: Context, todaySummary: TodaySummarySource, scope: CoroutineScope) {
             scope.launch {
-                graph.todaySummary.observe().drop(1).collect { TodayWidget().updateAll(context) }
+                todaySummary.observe().drop(1).collect { TodayWidget().updateAll(context) }
             }
         }
     }

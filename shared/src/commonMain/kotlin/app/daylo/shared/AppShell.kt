@@ -35,21 +35,21 @@ import app.daylo.core.designsystem.gallery.DayloGalleryScreen
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloSection
 import app.daylo.core.ui.CollectEffects
-import app.daylo.feature.bills.impl.presentation.BillEditRoute
-import app.daylo.feature.expenses.impl.presentation.ExpenseEditRoute
-import app.daylo.feature.medicine.impl.presentation.MedicineDetailRoute
-import app.daylo.feature.medicine.impl.presentation.MedicineEditRoute
+import app.daylo.feature.bills.presentation.BillEditRoute
+import app.daylo.feature.expenses.presentation.ExpenseEditRoute
+import app.daylo.feature.medicine.presentation.MedicineDetailRoute
+import app.daylo.feature.medicine.presentation.MedicineEditRoute
 import app.daylo.feature.notes.presentation.NoteEditRoute
 import app.daylo.feature.notes.presentation.ShareEffect
 import app.daylo.feature.notes.presentation.ShareIntent
 import app.daylo.feature.notes.presentation.ShareViewModel
-import app.daylo.feature.reading.impl.presentation.BookEditRoute
+import app.daylo.feature.reading.presentation.BookEditRoute
 import app.daylo.feature.savings.presentation.SavingsGoalEditRoute
 import app.daylo.feature.savings.presentation.SavingsGoalRoute
-import app.daylo.feature.settings.SettingsRoute
-import app.daylo.feature.settings.backup.BackupRoute
-import app.daylo.feature.today.TodayRoute
-import app.daylo.feature.water.impl.presentation.WaterSettingsRoute
+import app.daylo.feature.settings.presentation.SettingsRoute
+import app.daylo.feature.settings.presentation.backup.BackupRoute
+import app.daylo.feature.today.presentation.TodayRoute
+import app.daylo.feature.water.presentation.WaterSettingsRoute
 import app.daylo.feature.workout.presentation.ExerciseEditRoute
 import app.daylo.feature.workout.presentation.WorkoutDetailRoute
 import app.daylo.feature.workout.presentation.WorkoutLogRoute
@@ -70,11 +70,11 @@ import app.daylo.shared.resources.tab_library
 import app.daylo.shared.resources.tab_money
 import app.daylo.shared.resources.tab_today
 import app.daylo.shared.share.SharedText
-import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 
 /** Tab roots swap with a fade, not a slide, so switching tabs feels calm. */
 private val tabRootMetadata = NavDisplay.transitionSpec { fadeIn() togetherWith fadeOut() } +
@@ -245,7 +245,7 @@ private fun ReceiveShares(
     shares: StateFlow<SharedText?>,
     onShareHandled: () -> Unit,
     onSaved: suspend (isNew: Boolean) -> Unit,
-    viewModel: ShareViewModel = metroViewModel(),
+    viewModel: ShareViewModel = koinViewModel(),
 ) {
     LaunchedEffect(shares) {
         shares.filterNotNull().collect { shared ->

@@ -24,12 +24,10 @@ class MainActivity : ComponentActivity() {
         // Same for the "save as" and "open" screens used by backups.
         BackupFilesBridge.attach(this)
         DeviceLockBridge.attach(this)
-        val graph = (application as DayloApplication).graph
         // After a rotation the same share would come again; it was handled the first time.
         if (savedInstanceState == null) readShare(intent)
         setContent {
             DayloApp(
-                graph,
                 showDeveloperTools = BuildConfig.DEBUG,
                 shares = shares,
                 onShareHandled = { shares.value = null },

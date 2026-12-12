@@ -19,29 +19,31 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.daylo.core.common.settings.SettingsRepository
 import app.daylo.core.common.settings.AppTheme
 import app.daylo.core.designsystem.component.DayloDateTexts
 import app.daylo.core.designsystem.component.LocalDayloDates
 import app.daylo.core.designsystem.component.LocalDayloNumbers
 import app.daylo.core.designsystem.theme.DayloTheme
+import app.daylo.core.lock.AppLock
 import app.daylo.core.lock.LockState
+import app.daylo.core.reminders.ReminderEngine
 import app.daylo.core.ui.DayloFormat
 import app.daylo.core.ui.LocalAppLocale
 import app.daylo.core.ui.dayMonth
 import app.daylo.core.ui.isRtlLanguage
 import app.daylo.core.ui.monthYear
 import app.daylo.core.ui.weekdayNarrow
-import app.daylo.shared.di.AppGraph
 import app.daylo.shared.lock.LockCover
 import app.daylo.shared.navigation.AppNavigator
 import app.daylo.shared.share.SharedText
-import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
+import org.koin.compose.koinInject
 
 /**
  * The whole app. Reads the saved language and theme first, then draws.
@@ -49,12 +51,13 @@ import kotlinx.datetime.YearMonth
  */
 @Composable
 fun DayloApp(
-    graph: AppGraph,
     showDeveloperTools: Boolean,
     shares: StateFlow<SharedText?> = NoShares,
     onShareHandled: () -> Unit = {},
 ) {
-    val appLock = graph.appLock
+    val appLock: AppLock = koinInject()
+    val settingsRepository: SettingsRepository = koinInject()
+    val reminderEngine: ReminderEngine = koinInject()
     val lockState by appLock.state.collectAsStateWithLifecycle()
     val lockScope = rememberCoroutineScope()
     // Undispatched: when the lock is due, the cover goes up before the first frame is drawn.
@@ -63,12 +66,12 @@ fun DayloApp(
     }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { appLock.onBackground() }
 
-    val settings by graph.settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
+    val settings by settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
     val current = settings ?: return
     // Kept outside key() so the open tabs survive a language change.
     val navigator = rememberSaveable(saver = AppNavigator.Saver) { AppNavigator() }
     // Coming back to the app is a good moment to plan reminders again (a new day, a changed clock).
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { graph.reminderEngine.refreshSoon() }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { reminderEngine.refreshSoon() }
 
     CompositionLocalProvider(LocalAppLocale provides current.language.tag) {
         val language = LocalAppLocale.current
@@ -78,7 +81,6 @@ fun DayloApp(
             val dates = remember(language) { AppDateTexts(language) }
             CompositionLocalProvider(
                 LocalLayoutDirection provides direction,
-                LocalMetroViewModelFactory provides graph.metroViewModelFactory,
                 LocalDayloNumbers provides numbers,
                 LocalDayloDates provides dates,
             ) {

@@ -2,12 +2,13 @@ package app.daylo.shared
 
 import app.daylo.core.lock.IosLockPreviews
 import app.daylo.core.reminders.ReminderAction
+import app.daylo.core.reminders.ReminderEngine
 import app.daylo.core.reminders.ReminderId
-import app.daylo.shared.di.IosAppGraph
-import dev.zacsweers.metro.createGraph
+import app.daylo.shared.di.initIosKoin
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
+import org.koin.core.Koin
 
 /**
  * What Swift calls (iOSApp.swift): start up, notification buttons, background refresh.
@@ -15,14 +16,16 @@ import kotlinx.coroutines.launch
  */
 @Suppress("unused")
 object DayloIos {
-    val graph: IosAppGraph by lazy { createGraph<IosAppGraph>() }
+    val koin: Koin by lazy { initIosKoin() }
+
+    private val reminderEngine: ReminderEngine get() = koin.get()
 
     private val scope = MainScope()
 
     /** Call once when the app starts. */
     fun start() {
-        graph.reminderEngine.start(scope)
-        graph.reminderEngine.refreshSoon()
+        reminderEngine.start(scope)
+        reminderEngine.refreshSoon()
     }
 
     /**
@@ -35,9 +38,9 @@ object DayloIos {
                 val id = ReminderId.decode(notificationId)
                 val action = ReminderAction.entries.firstOrNull { it.name == actionId }
                 if (id != null && action != null) {
-                    graph.reminderEngine.onAction(id, action)
+                    reminderEngine.onAction(id, action)
                 } else {
-                    graph.reminderEngine.refresh()
+                    reminderEngine.refresh()
                 }
             }
             onDone()
@@ -50,7 +53,7 @@ object DayloIos {
     /** Background refresh (BGAppRefreshTask) and other moments to plan again. */
     fun refreshReminders(onDone: () -> Unit) {
         scope.launch {
-            safely { graph.reminderEngine.refresh() }
+            safely { reminderEngine.refresh() }
             onDone()
         }
     }

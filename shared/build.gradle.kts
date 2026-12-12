@@ -13,20 +13,35 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.common)
-            implementation(projects.core.ui)
+            api(projects.core.ui)
             implementation(projects.core.designsystem)
             implementation(projects.core.database)
             implementation(projects.core.datastore)
-            implementation(projects.feature.today)
-            implementation(projects.feature.settings)
-            implementation(projects.feature.medicine.impl)
-            implementation(projects.feature.water.impl)
-            implementation(projects.feature.expenses.impl)
-            implementation(projects.feature.bills.impl)
-            implementation(projects.feature.savings)
-            implementation(projects.feature.reading.impl)
-            implementation(projects.feature.notes)
-            implementation(projects.feature.workout)
+            implementation(projects.feature.medicine.api)
+            implementation(projects.feature.water.api)
+            implementation(projects.feature.expenses.api)
+            implementation(projects.feature.bills.api)
+            implementation(projects.feature.reading.api)
+            implementation(projects.feature.today.data)
+            implementation(projects.feature.today.presentation)
+            implementation(projects.feature.settings.data)
+            implementation(projects.feature.settings.presentation)
+            implementation(projects.feature.medicine.data)
+            implementation(projects.feature.medicine.presentation)
+            implementation(projects.feature.water.data)
+            implementation(projects.feature.water.presentation)
+            implementation(projects.feature.expenses.data)
+            implementation(projects.feature.expenses.presentation)
+            implementation(projects.feature.bills.data)
+            implementation(projects.feature.bills.presentation)
+            implementation(projects.feature.savings.data)
+            implementation(projects.feature.savings.presentation)
+            implementation(projects.feature.reading.data)
+            implementation(projects.feature.reading.presentation)
+            implementation(projects.feature.notes.data)
+            implementation(projects.feature.notes.presentation)
+            implementation(projects.feature.workout.data)
+            implementation(projects.feature.workout.presentation)
             // api: the Android app hands the open screen to the reminders module (notification permission).
             api(projects.core.reminders)
             // api: the Android app connects the backup file screens to its activity.
@@ -38,15 +53,23 @@ kotlin {
             implementation(libs.lifecycle.viewmodel.navigation3)
             implementation(libs.lifecycle.viewmodel.compose)
             implementation(libs.lifecycle.runtime.compose)
-            // The app graph type is part of this module's public API, so the app modules need to see it.
-            api(libs.metrox.viewmodel.compose)
+            implementation(project.dependencies.platform(libs.koin.bom))
+            implementation(libs.koin.core)
+            implementation(libs.koin.compose)
+            implementation(libs.koin.compose.viewmodel)
         }
         androidMain.dependencies {
             // The Today widget on the home screen.
             implementation(libs.glance.appwidget)
+            implementation(project.dependencies.platform(libs.koin.bom))
+            implementation(libs.koin.android)
         }
         commonTest.dependencies {
             implementation(projects.core.testing)
+        }
+        jvmTest.dependencies {
+            implementation(project.dependencies.platform(libs.koin.bom))
+            implementation(libs.koin.test)
         }
     }
 }
