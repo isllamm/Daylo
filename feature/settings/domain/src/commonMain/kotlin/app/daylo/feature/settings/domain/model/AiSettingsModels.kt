@@ -1,8 +1,8 @@
 package app.daylo.feature.settings.domain.model
 
 enum class AiModelChoice {
-    Hydrogen,
     Lite,
+    Hydrogen,
 }
 
 enum class AiPrivacyScope {
@@ -20,7 +20,7 @@ data class AiSettingsSnapshot(
     val enabled: Boolean = false,
     val hasApiKey: Boolean = false,
     val keyHint: String? = null,
-    val model: AiModelChoice = AiModelChoice.Hydrogen,
+    val model: AiModelChoice = AiModelChoice.Lite,
     val allowedScopes: Set<AiPrivacyScope> = AiPrivacyScope.entries.toSet(),
 )
 
@@ -29,6 +29,7 @@ enum class AiTestOutcome {
     MissingKey,
     InvalidKey,
     RateLimited,
+    TimedOut,
     Offline,
     Failed,
 }

@@ -32,19 +32,20 @@ class DataStoreAiConfigRepositoryTest {
         assertFalse(initial.enabled)
         assertFalse(initial.hasApiKey)
         assertNull(initial.keyHint)
-        assertEquals(AiModel.Hydrogen, initial.model)
+        assertEquals(AiModel.Lite, initial.model)
         assertEquals(AiScope.entries.toSet(), initial.allowedScopes)
 
-        repo.saveApiKey("  AIzaSyTestSecretKey9876  ")
+        repo.saveApiKey("  AIzaSyTest\nSecretKey9876  ")
         repo.setEnabled(true)
-        repo.setModel(AiModel.Lite)
+        repo.setModel(AiModel.Hydrogen)
         repo.setScopeEnabled(AiScope.Medicine, false)
 
         val updated = repo.config.first()
         assertTrue(updated.enabled)
         assertTrue(updated.hasApiKey)
+        assertEquals("AIzaSyTestSecretKey9876", keys.value)
         assertEquals("AIza…9876", updated.keyHint)
-        assertEquals(AiModel.Lite, updated.model)
+        assertEquals(AiModel.Hydrogen, updated.model)
         assertFalse(AiScope.Medicine in updated.allowedScopes)
 
         val rawPrefKeys = dataStore.data.first().asMap().keys.map { it.name }

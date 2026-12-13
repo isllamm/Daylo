@@ -24,21 +24,21 @@ class GeminiAiClient(
     override suspend fun generate(request: AiRequest): AiResult<AiResponse> {
         val current = configRepository.config.first()
         if (!current.enabled) return AiResult.Failure(AiError.Disabled)
-        val key = keyStorage.readKey()?.trim()?.takeIf { it.isNotEmpty() }
+        val key = keyStorage.readKey()?.filterNot { it.isWhitespace() }?.takeIf { it.isNotEmpty() }
             ?: return AiResult.Failure(AiError.MissingApiKey)
         return execute(apiKey = key, request = request)
     }
 
     override suspend fun testConnection(): AiResult<Unit> {
         val current = configRepository.config.first()
-        val key = keyStorage.readKey()?.trim()?.takeIf { it.isNotEmpty() }
+        val key = keyStorage.readKey()?.filterNot { it.isWhitespace() }?.takeIf { it.isNotEmpty() }
             ?: return AiResult.Failure(AiError.MissingApiKey)
         val ping = AiRequest(
             model = current.model,
             systemInstruction = "Reply with a short confirmation.",
             steps = listOf(AiStep.UserInput(listOf(AiContentPart.Text("Reply with OK.")))),
             store = false,
-            timeoutMillis = 20_000L,
+            timeoutMillis = if (current.model == AiModel.Hydrogen) HYDROGEN_TEST_TIMEOUT_MS else LITE_TEST_TIMEOUT_MS,
         )
         return when (val result = execute(apiKey = key, request = ping)) {
             is AiResult.Success -> if (result.value.text.isNotBlank()) AiResult.Success(Unit) else AiResult.Failure(AiError.InvalidResponse)
@@ -47,19 +47,41 @@ class GeminiAiClient(
     }
 
     private suspend fun execute(apiKey: String, request: AiRequest): AiResult<AiResponse> {
+        val canFallbackToLite = request.model == AiModel.Hydrogen && request.steps.none { it is AiStep.RawModelStep }
+        val firstAttempt = if (canFallbackToLite) {
+            request.copy(timeoutMillis = minOf(request.timeoutMillis, HYDROGEN_PRIMARY_TIMEOUT_MS))
+        } else {
+            request
+        }
+        val primary = executeSingle(apiKey, firstAttempt)
+        if (canFallbackToLite && primary is AiResult.Failure && primary.error.shouldFallbackToLite()) {
+            val fallback = request.copy(
+                model = AiModel.Lite,
+                timeoutMillis = maxOf(request.timeoutMillis, FALLBACK_LITE_TIMEOUT_MS),
+            )
+            return executeSingle(apiKey, fallback)
+        }
+        return primary
+    }
+
+    private suspend fun executeSingle(apiKey: String, request: AiRequest): AiResult<AiResponse> {
         val payload = buildPayload(request).toString()
         val headers = mapOf(
             HEADER_API_KEY to apiKey,
             HEADER_CONTENT_TYPE to CONTENT_TYPE_JSON,
+            HEADER_ACCEPT to CONTENT_TYPE_JSON,
             HEADER_API_REVISION to API_REVISION,
         )
         return when (val outcome = transport.postJson(INTERACTIONS_ENDPOINT, headers, payload, request.timeoutMillis)) {
             is AiHttpOutcome.NetworkFailure -> {
                 if (outcome.isTimeout) AiResult.Failure(AiError.Timeout) else AiResult.Failure(AiError.Offline)
             }
-            is AiHttpOutcome.Response -> parseHttpResponse(outcome)
+            is AiHttpOutcome.Response -> parseHttpResponse(outcome, request.model)
         }
     }
+
+    private fun AiError.shouldFallbackToLite(): Boolean =
+        this is AiError.Timeout || this is AiError.ServerError
 
     private fun buildPayload(request: AiRequest): JsonObject = buildJsonObject {
         put("model", request.model.apiId)
@@ -157,7 +179,7 @@ class GeminiAiClient(
         }
     }
 
-    private fun parseHttpResponse(response: AiHttpOutcome.Response): AiResult<AiResponse> {
+    private fun parseHttpResponse(response: AiHttpOutcome.Response, model: AiModel): AiResult<AiResponse> {
         val code = response.statusCode
         if (code !in 200..299) {
             return AiResult.Failure(mapHttpError(code, response.body, response.retryAfterSeconds))
@@ -222,6 +244,7 @@ class GeminiAiClient(
                 toolCalls = toolCalls,
                 rawModelSteps = rawModelSteps,
                 interactionId = (root["id"] as? JsonPrimitive)?.content,
+                model = model,
             ),
         )
     }
@@ -253,8 +276,13 @@ class GeminiAiClient(
     companion object {
         const val INTERACTIONS_ENDPOINT = "https://generativelanguage.googleapis.com/v1/interactions"
         const val API_REVISION = "2026-05-20"
+        private const val HYDROGEN_PRIMARY_TIMEOUT_MS = 25_000L
+        private const val HYDROGEN_TEST_TIMEOUT_MS = 15_000L
+        private const val LITE_TEST_TIMEOUT_MS = 30_000L
+        private const val FALLBACK_LITE_TIMEOUT_MS = 30_000L
         private const val HEADER_API_KEY = "x-goog-api-key"
         private const val HEADER_CONTENT_TYPE = "Content-Type"
+        private const val HEADER_ACCEPT = "Accept"
         private const val HEADER_API_REVISION = "Api-Revision"
         private const val CONTENT_TYPE_JSON = "application/json"
     }

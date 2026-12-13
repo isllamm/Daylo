@@ -39,7 +39,7 @@ class DataStoreAiConfigRepository(
             enabled = prefs[ENABLED] ?: false,
             hasApiKey = hint != null,
             keyHint = hint,
-            model = AiModel.entries.firstOrNull { it.name == prefs[MODEL] } ?: AiModel.Hydrogen,
+            model = AiModel.entries.firstOrNull { it.name == prefs[MODEL] } ?: AiModel.Lite,
             allowedScopes = allowed,
         )
     }.distinctUntilChanged()
@@ -47,7 +47,7 @@ class DataStoreAiConfigRepository(
     private suspend fun hydrateKeyHint() {
         mutex.withLock {
             if (!keyHydrated) {
-                keyHint.value = keyStorage.readKey()?.trim()?.takeIf { it.isNotEmpty() }?.let(::maskApiKey)
+                keyHint.value = keyStorage.readKey()?.filterNot { it.isWhitespace() }?.takeIf { it.isNotEmpty() }?.let(::maskApiKey)
                 keyHydrated = true
             }
         }
@@ -58,7 +58,7 @@ class DataStoreAiConfigRepository(
     }
 
     override suspend fun saveApiKey(rawKey: String) {
-        val cleaned = rawKey.trim()
+        val cleaned = rawKey.filterNot { it.isWhitespace() }
         if (cleaned.isEmpty()) return
         mutex.withLock {
             keyStorage.writeKey(cleaned)

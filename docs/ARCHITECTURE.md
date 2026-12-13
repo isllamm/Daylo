@@ -143,8 +143,8 @@ feature ReminderSources ──rules──▶ ReminderPlanner (pure) ──planne
 
 ## AI Assistant (`core/ai` & `feature/assistant`)
 
-- `core/ai`: zero-library KMP Interactions API v1 client (`GeminiAiClient`) targeting `gemini-4-hydrogen` (default)
-  and `gemini-3.5-flash-lite` over `HttpURLConnection` (Android/JVM) and `NSURLSession` (iOS), storing the user's
+- `core/ai`: zero-library KMP Interactions API v1 client (`GeminiAiClient`) targeting `gemini-3.5-flash-lite` (default)
+  and `gemini-4-hydrogen` (with automatic Flash-Lite fallback on timeouts or 5xx demand spikes) over `HttpURLConnection` (Android/JVM) and `NSURLSession` (iOS), storing the user's
   Google AI Studio key in Android Keystore (AES-256-GCM) or Apple Keychain (`AiKeyStorage`) and settings under
   `device_ai_*` DataStore keys (excluded from backups). Always sets `store = false`.
 - `feature/assistant`: pure UDF Assistant store/screen reachable from every root tab header, Preview & Confirm cards

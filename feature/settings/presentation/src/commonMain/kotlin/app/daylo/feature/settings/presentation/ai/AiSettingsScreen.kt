@@ -74,6 +74,7 @@ import app.daylo.feature.settings.presentation.resources.ai_settings_test_invali
 import app.daylo.feature.settings.presentation.resources.ai_settings_test_missing
 import app.daylo.feature.settings.presentation.resources.ai_settings_test_offline
 import app.daylo.feature.settings.presentation.resources.ai_settings_test_rate_limited
+import app.daylo.feature.settings.presentation.resources.ai_settings_test_timeout
 import app.daylo.feature.settings.presentation.resources.ai_settings_testing
 import app.daylo.feature.settings.presentation.resources.ai_settings_title
 import app.daylo.feature.settings.presentation.resources.ai_settings_toast_empty
@@ -201,7 +202,11 @@ fun AiSettingsScreen(
                     state.lastTestOutcome?.let { outcome ->
                         val color = when (outcome) {
                             AiTestOutcome.Connected -> DayloPalette.Green
-                            AiTestOutcome.RateLimited, AiTestOutcome.Offline, AiTestOutcome.MissingKey -> DayloPalette.Yellow
+                            AiTestOutcome.RateLimited,
+                            AiTestOutcome.TimedOut,
+                            AiTestOutcome.Offline,
+                            AiTestOutcome.MissingKey,
+                            -> DayloPalette.Yellow
                             AiTestOutcome.InvalidKey, AiTestOutcome.Failed -> DayloPalette.Coral
                         }
                         DayloText(
@@ -287,6 +292,7 @@ private fun AiTestOutcome.labelRes(): StringResource = when (this) {
     AiTestOutcome.MissingKey -> Res.string.ai_settings_test_missing
     AiTestOutcome.InvalidKey -> Res.string.ai_settings_test_invalid
     AiTestOutcome.RateLimited -> Res.string.ai_settings_test_rate_limited
+    AiTestOutcome.TimedOut -> Res.string.ai_settings_test_timeout
     AiTestOutcome.Offline -> Res.string.ai_settings_test_offline
     AiTestOutcome.Failed -> Res.string.ai_settings_test_failed
 }

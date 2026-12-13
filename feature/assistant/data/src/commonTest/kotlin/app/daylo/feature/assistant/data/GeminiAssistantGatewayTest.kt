@@ -220,6 +220,39 @@ class GeminiAssistantGatewayTest {
     }
 
     @Test
+    fun sticksToFallbackLiteModelForSubsequentToolHops() = runStoreTest {
+        val config = FakeAiConfigRepository(
+            AiConfig(enabled = true, hasApiKey = true, keyHint = "AIza…1234", model = AiModel.Hydrogen),
+        )
+        val client = RecordingAiClient().apply {
+            queuedResults += AiResult.Success(
+                AiResponse(
+                    text = "",
+                    toolCalls = listOf(AiToolCall("c-1", LocalToolExecutor.TOOL_SAVINGS_PROGRESS, JsonObject(emptyMap()))),
+                    rawModelSteps = listOf(buildJsonObject { put("type", "thought"); put("signature", "lite_sig") }),
+                    model = AiModel.Lite,
+                ),
+            )
+            queuedResults += AiResult.Success(
+                AiResponse(
+                    text = """{"reply":"Done.","action_type":"none","medical_notice":false}""",
+                    toolCalls = emptyList(),
+                    rawModelSteps = emptyList(),
+                    model = AiModel.Lite,
+                ),
+            )
+        }
+        val gateway = gateway(config = config, client = client)
+        val ok = assertIs<AssistantSendResult.Success>(
+            gateway.sendMessage(AssistantContext.Savings, emptyList(), "Savings status?", null, "en"),
+        )
+        assertEquals("Done.", ok.reply.text)
+        assertEquals(2, client.recorded.size)
+        assertEquals(AiModel.Hydrogen, client.recorded[0].model)
+        assertEquals(AiModel.Lite, client.recorded[1].model)
+    }
+
+    @Test
     fun executesQuickNoteAndWaterThroughFeatureApis() = runStoreTest {
         val water = FakeWaterToday()
         val notes = FakeNotesApi()

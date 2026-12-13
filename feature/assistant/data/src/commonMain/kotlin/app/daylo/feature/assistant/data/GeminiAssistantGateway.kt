@@ -91,10 +91,11 @@ class GeminiAssistantGateway(
         val tools = toolExecutor.declarationsFor(config.allowedScopes)
         val systemInstruction = buildSystemInstruction(context, config, snapshot, tools, today, languageTag)
         var steps = buildSteps(history, userText, imageJpeg)
+        var activeModel = config.model
 
         for (hop in 0 until MAX_TOOL_HOPS) {
             val request = AiRequest(
-                model = config.model,
+                model = activeModel,
                 systemInstruction = systemInstruction,
                 steps = steps,
                 tools = tools,
@@ -108,6 +109,7 @@ class GeminiAssistantGateway(
                 )
                 is AiResult.Success -> {
                     val response = result.value
+                    response.model?.let { activeModel = it }
                     if (response.toolCalls.isEmpty()) {
                         return buildSuccessReply(
                             rawText = response.text,
@@ -127,7 +129,7 @@ class GeminiAssistantGateway(
         }
 
         val finalRequest = AiRequest(
-            model = config.model,
+            model = activeModel,
             systemInstruction = systemInstruction,
             steps = steps,
             tools = emptyList(),

@@ -93,7 +93,7 @@
     <string name="ai_settings_model_section">النموذج</string>
     <string name="ai_settings_model_hydrogen">Gemini 4 Hydrogen</string>
     <string name="ai_settings_model_lite">Gemini 3.5 Flash-Lite</string>
-    <string name="ai_settings_model_hint">نموذج Hydrogen الأفضل للمهام اليومية وصور الفواتير، وLite هو الأسرع لتوفير الحصة المجانية.</string>
+    <string name="ai_settings_model_hint">نموذج Flash-Lite هو الأسرع والموصى به للباقة المجانية. ينتقل Hydrogen تلقائيًا إلى Flash-Lite عند ارتفاع الضغط.</string>
     <string name="ai_settings_scopes_section">ما يمكن للمساعد قراءته</string>
     <string name="ai_settings_scope_hint">أوقف أي قسم تريد إبقاءه خاصًا تمامًا بعيدًا عن Gemini.</string>
     <string name="ai_settings_scope_medicine">الأدوية</string>
@@ -113,5 +113,6 @@
     <string name="ai_settings_test_invalid">رفضت Google هذا المفتاح</string>
     <string name="ai_settings_test_rate_limited">تم بلوغ حد الباقة المجانية؛ جرّب بعد قليل</string>
     <string name="ai_settings_test_offline">تعذّر الوصول إلى Gemini؛ تحقق من الإنترنت</string>
+    <string name="ai_settings_test_timeout">استغرق Gemini وقتًا طويلًا؛ جرّب Flash-Lite أو أعد المحاولة</string>
     <string name="ai_settings_test_failed">فشل فحص الاتصال؛ حاول مرة أخرى</string>
 </resources>

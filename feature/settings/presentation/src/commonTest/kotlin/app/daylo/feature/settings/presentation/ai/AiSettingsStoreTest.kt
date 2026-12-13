@@ -61,11 +61,21 @@ class AiSettingsStoreTest {
     @Test
     fun changesModelScopesAndTestsConnection() = runStoreTest {
         val store = createStore().apply { attach(backgroundScope) }
-        store.onIntent(AiSettingsIntent.SelectModel(AiModelChoice.Lite))
         assertEquals(AiModelChoice.Lite, store.state.value.model)
+
+        store.onIntent(AiSettingsIntent.SelectModel(AiModelChoice.Hydrogen))
+        assertEquals(AiModelChoice.Hydrogen, store.state.value.model)
 
         store.onIntent(AiSettingsIntent.ToggleScope(AiPrivacyScope.Notes, false))
         assertFalse(AiPrivacyScope.Notes in store.state.value.allowedScopes)
+
+        gateway.nextTestOutcome = AiTestOutcome.TimedOut
+        store.effects.test {
+            store.onIntent(AiSettingsIntent.TestConnection)
+            assertEquals(AiSettingsEffect.TestFinished(AiTestOutcome.TimedOut), awaitItem())
+        }
+        assertEquals(AiTestOutcome.TimedOut, store.state.value.lastTestOutcome)
+        assertFalse(store.state.value.testing)
 
         gateway.nextTestOutcome = AiTestOutcome.Connected
         store.effects.test {

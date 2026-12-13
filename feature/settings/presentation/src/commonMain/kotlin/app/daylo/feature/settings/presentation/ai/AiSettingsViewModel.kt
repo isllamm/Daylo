@@ -63,7 +63,7 @@ class AiSettingsStore(
     }
 
     private suspend fun saveKey() {
-        val raw = state.value.keyInput.trim()
+        val raw = state.value.keyInput.filterNot { it.isWhitespace() }
         if (raw.isEmpty()) {
             send(AiSettingsEffect.KeyEmpty)
             return

@@ -11,7 +11,7 @@ data class AiSettingsState(
     val keyHint: String? = null,
     val keyInput: String = "",
     val formVersion: Int = 0,
-    val model: AiModelChoice = AiModelChoice.Hydrogen,
+    val model: AiModelChoice = AiModelChoice.Lite,
     val allowedScopes: Set<AiPrivacyScope> = AiPrivacyScope.entries.toSet(),
     val testing: Boolean = false,
     val lastTestOutcome: AiTestOutcome? = null,

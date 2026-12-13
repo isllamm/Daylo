@@ -89,7 +89,7 @@
     <string name="ai_settings_model_section">Model</string>
     <string name="ai_settings_model_hydrogen">Gemini 4 Hydrogen</string>
     <string name="ai_settings_model_lite">Gemini 3.5 Flash-Lite</string>
-    <string name="ai_settings_model_hint">Hydrogen is best for daily tasks and receipt photos. Lite is fastest when conserving free-tier quota.</string>
+    <string name="ai_settings_model_hint">Flash-Lite is fastest and recommended for the free tier. Hydrogen automatically falls back to Flash-Lite during high-demand spikes.</string>
     <string name="ai_settings_scopes_section">What Daylo AI can read</string>
     <string name="ai_settings_scope_hint">Turn off any area you want kept completely private from Gemini prompts.</string>
     <string name="ai_settings_scope_medicine">Medicine</string>
@@ -109,5 +109,6 @@
     <string name="ai_settings_test_invalid">API key was rejected by Google</string>
     <string name="ai_settings_test_rate_limited">Free-tier rate limit reached; try again shortly</string>
     <string name="ai_settings_test_offline">Could not reach Gemini; check your connection</string>
+    <string name="ai_settings_test_timeout">Gemini took too long to respond; try Flash-Lite or retry</string>
     <string name="ai_settings_test_failed">Connection check failed; try again</string>
 </resources>

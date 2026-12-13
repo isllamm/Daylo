@@ -5,7 +5,7 @@ import app.daylo.core.ai.AiHttpTransport
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
-import java.net.URL
+import java.net.URI
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -18,15 +18,18 @@ internal class JvmAiHttpTransport : AiHttpTransport {
     ): AiHttpOutcome = withContext(Dispatchers.IO) {
         var connection: HttpURLConnection? = null
         try {
-            connection = (URL(url).openConnection() as HttpURLConnection).apply {
+            val bodyBytes = body.toByteArray(Charsets.UTF_8)
+            connection = (URI.create(url).toURL().openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 doOutput = true
-                connectTimeout = 15_000
+                useCaches = false
+                connectTimeout = 20_000
                 readTimeout = timeoutMillis.coerceIn(5_000L, 120_000L).toInt()
+                setFixedLengthStreamingMode(bodyBytes.size)
                 headers.forEach { (key, value) -> setRequestProperty(key, value) }
             }
             connection.outputStream.use { out ->
-                out.write(body.toByteArray(Charsets.UTF_8))
+                out.write(bodyBytes)
                 out.flush()
             }
             val code = connection.responseCode

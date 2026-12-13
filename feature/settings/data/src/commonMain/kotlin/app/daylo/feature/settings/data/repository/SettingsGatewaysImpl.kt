@@ -130,7 +130,8 @@ class AiSettingsGatewayImpl(
             AiError.MissingApiKey -> AiTestOutcome.MissingKey
             AiError.InvalidApiKey -> AiTestOutcome.InvalidKey
             is AiError.RateLimited -> AiTestOutcome.RateLimited
-            AiError.Offline, AiError.Timeout -> AiTestOutcome.Offline
+            AiError.Offline -> AiTestOutcome.Offline
+            AiError.Timeout -> AiTestOutcome.TimedOut
             AiError.Disabled,
             AiError.BlockedBySafety,
             is AiError.BadRequest,

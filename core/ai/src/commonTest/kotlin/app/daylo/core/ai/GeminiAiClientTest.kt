@@ -37,6 +37,8 @@ class GeminiAiClientTest {
         var lastUrl: String? = null
         var lastHeaders: Map<String, String> = emptyMap()
         var lastBody: String = ""
+        val bodies = mutableListOf<String>()
+        val timeouts = mutableListOf<Long>()
 
         override suspend fun postJson(
             url: String,
@@ -47,6 +49,8 @@ class GeminiAiClientTest {
             lastUrl = url
             lastHeaders = headers
             lastBody = body
+            bodies += body
+            timeouts += timeoutMillis
             return handler()
         }
     }
@@ -116,9 +120,11 @@ class GeminiAiClientTest {
         assertEquals("{\"amount\":12500}", success.text)
         assertEquals("int_1", success.interactionId)
         assertEquals(2, success.rawModelSteps.size)
+        assertEquals(AiModel.Hydrogen, success.model)
 
         assertEquals(GeminiAiClient.INTERACTIONS_ENDPOINT, transport.lastUrl)
         assertEquals("AIzaSecret9999", transport.lastHeaders["x-goog-api-key"])
+        assertEquals("application/json", transport.lastHeaders["Accept"])
         assertEquals(GeminiAiClient.API_REVISION, transport.lastHeaders["Api-Revision"])
 
         val sent = Json.parseToJsonElement(transport.lastBody).jsonObject
@@ -184,7 +190,7 @@ class GeminiAiClientTest {
 
     @Test
     fun testConnectionWorksEvenWhileAiIsToggledOffAndMapsHttpErrors() = runTest {
-        val repo = FakeConfigRepo(AiConfig(enabled = false, hasApiKey = true, model = AiModel.Hydrogen))
+        val repo = FakeConfigRepo(AiConfig(enabled = false, hasApiKey = true, model = AiModel.Lite))
         var nextOutcome: AiHttpOutcome = AiHttpOutcome.Response(200, """{"output_text":"OK"}""")
         val client = GeminiAiClient(repo, FakeKeyStorage(), FakeHttpTransport { nextOutcome })
 
@@ -201,5 +207,57 @@ class GeminiAiClientTest {
 
         nextOutcome = AiHttpOutcome.NetworkFailure(isTimeout = false)
         assertEquals(AiResult.Failure(AiError.Offline), client.testConnection())
+    }
+
+    @Test
+    fun hydrogenFallsBackToLiteOnTimeoutAndServerErrorOnlyWhenFresh() = runTest {
+        val repo = FakeConfigRepo(AiConfig(enabled = true, hasApiKey = true, model = AiModel.Hydrogen))
+        val queued = ArrayDeque<AiHttpOutcome>()
+        val transport = FakeHttpTransport { queued.removeFirst() }
+        val client = GeminiAiClient(repo, FakeKeyStorage(), transport)
+
+        val freshRequest = AiRequest(
+            model = AiModel.Hydrogen,
+            systemInstruction = "Help",
+            steps = listOf(AiStep.UserInput(listOf(AiContentPart.Text("Hi")))),
+        )
+
+        // Case 1: Hydrogen timeout -> automatic retry on Lite
+        queued += AiHttpOutcome.NetworkFailure(isTimeout = true)
+        queued += AiHttpOutcome.Response(200, """{"output_text":"Recovered"}""")
+        val timeoutRecovered = assertIs<AiResult.Success<AiResponse>>(client.generate(freshRequest)).value
+        assertEquals("Recovered", timeoutRecovered.text)
+        assertEquals(AiModel.Lite, timeoutRecovered.model)
+        assertEquals(2, transport.bodies.size)
+        val firstSent = Json.parseToJsonElement(transport.bodies[0]).jsonObject
+        val secondSent = Json.parseToJsonElement(transport.bodies[1]).jsonObject
+        assertEquals("gemini-4-hydrogen", firstSent["model"]?.jsonPrimitive?.content)
+        assertEquals("low", firstSent["generation_config"]!!.jsonObject["thinking_level"]?.jsonPrimitive?.content)
+        assertEquals("gemini-3.5-flash-lite", secondSent["model"]?.jsonPrimitive?.content)
+        assertEquals("minimal", secondSent["generation_config"]!!.jsonObject["thinking_level"]?.jsonPrimitive?.content)
+
+        // Case 2: Hydrogen 503 high demand -> automatic retry on Lite
+        transport.bodies.clear()
+        queued += AiHttpOutcome.Response(503, """{"error":{"message":"experiencing high demand"}}""")
+        queued += AiHttpOutcome.Response(200, """{"output_text":"Fallback OK"}""")
+        val serverRecovered = assertIs<AiResult.Success<AiResponse>>(client.generate(freshRequest)).value
+        assertEquals("Fallback OK", serverRecovered.text)
+        assertEquals(AiModel.Lite, serverRecovered.model)
+        assertEquals(2, transport.bodies.size)
+
+        // Case 3: Replay with Hydrogen thought step must NOT fall back across models
+        transport.bodies.clear()
+        val replayRequest = freshRequest.copy(
+            steps = freshRequest.steps + AiStep.RawModelStep(buildJsonObject { put("type", "thought") }),
+        )
+        queued += AiHttpOutcome.Response(503, """{"error":{"message":"unavailable"}}""")
+        assertEquals(AiResult.Failure(AiError.ServerError(503)), client.generate(replayRequest))
+        assertEquals(1, transport.bodies.size)
+
+        // Case 4: Invalid API key must NOT retry
+        transport.bodies.clear()
+        queued += AiHttpOutcome.Response(401, """{"error":{"message":"API key not valid"}}""")
+        assertEquals(AiResult.Failure(AiError.InvalidApiKey), client.generate(freshRequest))
+        assertEquals(1, transport.bodies.size)
     }
 }

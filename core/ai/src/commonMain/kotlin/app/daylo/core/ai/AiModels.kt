@@ -4,8 +4,8 @@ import kotlinx.serialization.json.JsonObject
 
 /** Supported Gemini API models for Daylo's BYOK assistant. */
 enum class AiModel(val apiId: String) {
-    Hydrogen("gemini-4-hydrogen"),
     Lite("gemini-3.5-flash-lite"),
+    Hydrogen("gemini-4-hydrogen"),
 }
 
 /** Per-area privacy toggles controlling what local data the Assistant may read via tools. */
@@ -24,13 +24,13 @@ data class AiConfig(
     val enabled: Boolean = false,
     val hasApiKey: Boolean = false,
     val keyHint: String? = null,
-    val model: AiModel = AiModel.Hydrogen,
+    val model: AiModel = AiModel.Lite,
     val allowedScopes: Set<AiScope> = AiScope.entries.toSet(),
 )
 
 /** Masks a user API key for UI display without exposing the full secret. */
 fun maskApiKey(raw: String): String {
-    val trimmed = raw.trim()
+    val trimmed = raw.filterNot { it.isWhitespace() }
     if (trimmed.isEmpty()) return ""
     return if (trimmed.length <= 8) "••••" else "${trimmed.take(4)}…${trimmed.takeLast(4)}"
 }
@@ -84,7 +84,7 @@ data class AiRequest(
     val tools: List<AiToolDeclaration> = emptyList(),
     val responseJsonSchema: JsonObject? = null,
     val store: Boolean = false,
-    val timeoutMillis: Long = 45_000L,
+    val timeoutMillis: Long = 60_000L,
 )
 
 data class AiResponse(
@@ -92,6 +92,7 @@ data class AiResponse(
     val toolCalls: List<AiToolCall>,
     val rawModelSteps: List<JsonObject>,
     val interactionId: String? = null,
+    val model: AiModel? = null,
 )
 
 sealed interface AiError {
