@@ -1,5 +1,7 @@
 package app.daylo.shared.di
 
+import app.daylo.core.ai.di.aiModule
+import app.daylo.core.ai.di.platformAiModule
 import app.daylo.core.backup.di.backupModule
 import app.daylo.core.common.di.commonModule
 import app.daylo.core.database.di.databaseModule
@@ -54,6 +56,8 @@ fun appModules(): List<Module> = listOf(
     backupModule,
     platformLockModule,
     lockModule,
+    platformAiModule,
+    aiModule,
     medicineDataModule,
     medicinePresentationModule,
     waterDataModule,

@@ -18,6 +18,8 @@ data class SettingsState(
     val appLockOn: Boolean = false,
     /** True while the phone's prompt is open from the switch. */
     val appLockBusy: Boolean = false,
+    val aiEnabled: Boolean = false,
+    val aiConfigured: Boolean = false,
 )
 
 sealed interface SettingsIntent {
@@ -31,6 +33,7 @@ sealed interface SettingsIntent {
     data object SendTestReminder : SettingsIntent
     data object OpenGallery : SettingsIntent
     data object OpenBackup : SettingsIntent
+    data object OpenAiSettings : SettingsIntent
     data class AppLock(val on: Boolean) : SettingsIntent
     data object Back : SettingsIntent
 }
@@ -38,6 +41,7 @@ sealed interface SettingsIntent {
 sealed interface SettingsEffect {
     data object OpenGallery : SettingsEffect
     data object OpenBackup : SettingsEffect
+    data object OpenAiSettings : SettingsEffect
     data object Back : SettingsEffect
     data object TestReminderSent : SettingsEffect
 

@@ -19,6 +19,7 @@ sealed interface AppKey {
     data object MoneyRoot : AppKey { override val id = "money" }
     data object LibraryRoot : AppKey { override val id = "library" }
     data object Settings : AppKey { override val id = "settings" }
+    data object AiSettings : AppKey { override val id = "ai-settings" }
     data object Gallery : AppKey { override val id = "gallery" }
     data object WaterSettings : AppKey { override val id = "water-settings" }
     data object Backup : AppKey { override val id = "backup" }
@@ -90,7 +91,7 @@ sealed interface AppKey {
         private const val EXERCISE_EDIT = "exercise-edit/"
         private const val NEW = "new"
         private const val NEW_LINK = "new-link"
-        private val fixed by lazy { listOf(TodayRoot, HealthRoot, MoneyRoot, LibraryRoot, Settings, Gallery, WaterSettings, Backup) }
+        private val fixed by lazy { listOf(TodayRoot, HealthRoot, MoneyRoot, LibraryRoot, Settings, AiSettings, Gallery, WaterSettings, Backup) }
 
         fun fromId(id: String): AppKey? = fixed.firstOrNull { it.id == id } ?: when {
             id.startsWith(MEDICINE) -> id.removePrefix(MEDICINE).toLongOrNull()?.let(::MedicineDetail)

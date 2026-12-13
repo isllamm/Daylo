@@ -6,6 +6,10 @@ import app.daylo.core.common.settings.AppSettings
 import app.daylo.core.common.settings.AppTheme
 import app.daylo.core.common.settings.SettingsRepository
 import app.daylo.core.common.today
+import app.daylo.feature.settings.domain.model.AiModelChoice
+import app.daylo.feature.settings.domain.model.AiPrivacyScope
+import app.daylo.feature.settings.domain.model.AiSettingsSnapshot
+import app.daylo.feature.settings.domain.model.AiTestOutcome
 import app.daylo.feature.settings.domain.model.AppLockOutcome
 import app.daylo.feature.settings.domain.model.BackupCheckException
 import app.daylo.feature.settings.domain.model.BackupPreferences
@@ -13,6 +17,7 @@ import app.daylo.feature.settings.domain.model.DevicePermissionsStatus
 import app.daylo.feature.settings.domain.model.ExportBackupOutcome
 import app.daylo.feature.settings.domain.model.PickBackupOutcome
 import app.daylo.feature.settings.domain.model.RestoreBackupOutcome
+import app.daylo.feature.settings.domain.repository.AiSettingsGateway
 import app.daylo.feature.settings.domain.repository.AppLockGateway
 import app.daylo.feature.settings.domain.repository.BackupGateway
 import app.daylo.feature.settings.domain.repository.DevicePermissionsGateway
@@ -134,4 +139,32 @@ class OpenBatterySettingsUseCase(private val gateway: DevicePermissionsGateway) 
 
 class SendTestReminderUseCase(private val gateway: TestReminderGateway) {
     suspend operator fun invoke() = gateway.send()
+}
+
+class ObserveAiSettingsUseCase(private val gateway: AiSettingsGateway) {
+    operator fun invoke(): Flow<AiSettingsSnapshot> = gateway.observe()
+}
+
+class SetAiEnabledUseCase(private val gateway: AiSettingsGateway) {
+    suspend operator fun invoke(enabled: Boolean) = gateway.setEnabled(enabled)
+}
+
+class SaveAiApiKeyUseCase(private val gateway: AiSettingsGateway) {
+    suspend operator fun invoke(rawKey: String) = gateway.saveApiKey(rawKey)
+}
+
+class ClearAiApiKeyUseCase(private val gateway: AiSettingsGateway) {
+    suspend operator fun invoke() = gateway.clearApiKey()
+}
+
+class SetAiModelUseCase(private val gateway: AiSettingsGateway) {
+    suspend operator fun invoke(model: AiModelChoice) = gateway.setModel(model)
+}
+
+class SetAiScopeEnabledUseCase(private val gateway: AiSettingsGateway) {
+    suspend operator fun invoke(scope: AiPrivacyScope, enabled: Boolean) = gateway.setScopeEnabled(scope, enabled)
+}
+
+class TestAiConnectionUseCase(private val gateway: AiSettingsGateway) {
+    suspend operator fun invoke(): AiTestOutcome = gateway.testConnection()
 }

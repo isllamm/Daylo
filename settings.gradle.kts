@@ -41,6 +41,7 @@ include(":core:datastore")
 include(":core:reminders")
 include(":core:backup")
 include(":core:lock")
+include(":core:ai")
 include(":core:testing")
 
 include(":feature:today:domain")

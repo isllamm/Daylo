@@ -1,10 +1,15 @@
 package app.daylo.feature.settings.presentation
 
+import app.daylo.feature.settings.domain.model.AiModelChoice
+import app.daylo.feature.settings.domain.model.AiPrivacyScope
+import app.daylo.feature.settings.domain.model.AiSettingsSnapshot
+import app.daylo.feature.settings.domain.model.AiTestOutcome
 import app.daylo.feature.settings.domain.model.AppLockOutcome
 import app.daylo.feature.settings.domain.model.BackupCheckException
 import app.daylo.feature.settings.domain.model.BackupFailureReason
 import app.daylo.feature.settings.domain.model.PickedBackupFile
 import app.daylo.feature.settings.domain.model.RestoredBackupInfo
+import app.daylo.feature.settings.domain.repository.AiSettingsGateway
 import app.daylo.feature.settings.domain.repository.AppLockGateway
 import app.daylo.feature.settings.domain.repository.BackupGateway
 import app.daylo.feature.settings.domain.repository.DevicePermissionsGateway
@@ -84,4 +89,41 @@ class FakeDevicePermissionsGateway(
     override fun batteryUnrestricted(): Boolean = unrestricted
 
     override fun openBatterySettings() = Unit
+}
+
+class FakeAiSettingsGateway(
+    initial: AiSettingsSnapshot = AiSettingsSnapshot(),
+) : AiSettingsGateway {
+    val state = MutableStateFlow(initial)
+    var savedKey: String? = null
+    var nextTestOutcome: AiTestOutcome = AiTestOutcome.Connected
+
+    override fun observe() = state
+
+    override suspend fun setEnabled(enabled: Boolean) {
+        state.value = state.value.copy(enabled = enabled)
+    }
+
+    override suspend fun saveApiKey(rawKey: String) {
+        val cleaned = rawKey.trim()
+        savedKey = cleaned
+        val hint = if (cleaned.length <= 8) "••••" else "${cleaned.take(4)}…${cleaned.takeLast(4)}"
+        state.value = state.value.copy(hasApiKey = true, keyHint = hint)
+    }
+
+    override suspend fun clearApiKey() {
+        savedKey = null
+        state.value = state.value.copy(enabled = false, hasApiKey = false, keyHint = null)
+    }
+
+    override suspend fun setModel(model: AiModelChoice) {
+        state.value = state.value.copy(model = model)
+    }
+
+    override suspend fun setScopeEnabled(scope: AiPrivacyScope, enabled: Boolean) {
+        val next = if (enabled) state.value.allowedScopes + scope else state.value.allowedScopes - scope
+        state.value = state.value.copy(allowedScopes = next)
+    }
+
+    override suspend fun testConnection(): AiTestOutcome = nextTestOutcome
 }

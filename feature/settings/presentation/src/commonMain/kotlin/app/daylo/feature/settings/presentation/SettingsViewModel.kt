@@ -7,6 +7,7 @@ import app.daylo.feature.settings.domain.model.AppLockOutcome
 import app.daylo.feature.settings.domain.usecase.ChangeLanguageUseCase
 import app.daylo.feature.settings.domain.usecase.ChangeThemeUseCase
 import app.daylo.feature.settings.domain.usecase.CheckDevicePermissionsUseCase
+import app.daylo.feature.settings.domain.usecase.ObserveAiSettingsUseCase
 import app.daylo.feature.settings.domain.usecase.ObserveAppLockUseCase
 import app.daylo.feature.settings.domain.usecase.ObserveLastBackupAtUseCase
 import app.daylo.feature.settings.domain.usecase.ObserveSettingsUseCase
@@ -26,6 +27,7 @@ class SettingsStore(
     private val observeAppLock: ObserveAppLockUseCase,
     private val toggleAppLock: ToggleAppLockUseCase,
     private val observeLastBackupAt: ObserveLastBackupAtUseCase,
+    private val observeAiSettings: ObserveAiSettingsUseCase,
     private val checkDevicePermissions: CheckDevicePermissionsUseCase,
     private val requestNotifications: RequestNotificationsUseCase,
     private val openNotificationSettings: OpenNotificationSettingsUseCase,
@@ -47,6 +49,11 @@ class SettingsStore(
         }
         scope.launch {
             observeAppLock().collect { on -> reduce { copy(appLockOn = on) } }
+        }
+        scope.launch {
+            observeAiSettings().collect { ai ->
+                reduce { copy(aiEnabled = ai.enabled, aiConfigured = ai.hasApiKey) }
+            }
         }
         onIntent(SettingsIntent.Refresh)
     }
@@ -77,6 +84,7 @@ class SettingsStore(
             }
             SettingsIntent.OpenGallery -> send(SettingsEffect.OpenGallery)
             SettingsIntent.OpenBackup -> send(SettingsEffect.OpenBackup)
+            SettingsIntent.OpenAiSettings -> send(SettingsEffect.OpenAiSettings)
             is SettingsIntent.AppLock -> changeAppLock(intent.on)
             SettingsIntent.Back -> send(SettingsEffect.Back)
         }

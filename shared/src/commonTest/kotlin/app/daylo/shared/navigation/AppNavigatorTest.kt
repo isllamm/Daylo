@@ -79,7 +79,7 @@ class AppNavigatorTest {
     @Test
     fun screensWithAnIdSurviveTheTripThroughText() {
         val keys = listOf(
-            AppKey.MedicineDetail(12), AppKey.MedicineEdit(null), AppKey.MedicineEdit(7), AppKey.WaterSettings, AppKey.Gallery,
+            AppKey.MedicineDetail(12), AppKey.MedicineEdit(null), AppKey.MedicineEdit(7), AppKey.WaterSettings, AppKey.AiSettings, AppKey.Gallery,
             AppKey.ExpenseEdit(null), AppKey.ExpenseEdit(3), AppKey.BillEdit(null), AppKey.BillEdit(4),
             AppKey.SavingsGoal(5), AppKey.SavingsGoalEdit(null), AppKey.SavingsGoalEdit(5), AppKey.Backup,
             AppKey.BookEdit(null), AppKey.BookEdit(3), AppKey.NoteEdit(null), AppKey.NoteEdit(null, startAsLink = true), AppKey.NoteEdit(8),

@@ -6,7 +6,7 @@ while building phases 4–6 and still need the owner's look.
 
 ## Whole app
 
-- Just for one person. Android and iOS. Local only: no server, no account, no analytics, no ads.
+- Just for one person. Android and iOS. Local-first by default: no account, no analytics, no ads. Optional BYOK Gemini API (`INTERNET` permission) connects only when the owner enables AI and pastes their own Google AI Studio key in Settings; the key and AI preferences stay device-only (`device_ai_*`) and are excluded from backups.
 - English and Arabic. Arabic is right-to-left with Arabic digits. Font: Readex Pro for both.
 - Money is EGP only. Units: kg for workouts, ml for water. No unit setting.
 - The week starts on Sunday everywhere.

@@ -1,5 +1,9 @@
 package app.daylo.feature.settings.domain.repository
 
+import app.daylo.feature.settings.domain.model.AiModelChoice
+import app.daylo.feature.settings.domain.model.AiPrivacyScope
+import app.daylo.feature.settings.domain.model.AiSettingsSnapshot
+import app.daylo.feature.settings.domain.model.AiTestOutcome
 import app.daylo.feature.settings.domain.model.AppLockOutcome
 import app.daylo.feature.settings.domain.model.BackupFailureReason
 import app.daylo.feature.settings.domain.model.PickedBackupFile
@@ -36,4 +40,14 @@ interface DevicePermissionsGateway {
 /** Shows one notification now, so the user can see that reminders reach them. */
 fun interface TestReminderGateway {
     suspend fun send()
+}
+
+interface AiSettingsGateway {
+    fun observe(): Flow<AiSettingsSnapshot>
+    suspend fun setEnabled(enabled: Boolean)
+    suspend fun saveApiKey(rawKey: String)
+    suspend fun clearApiKey()
+    suspend fun setModel(model: AiModelChoice)
+    suspend fun setScopeEnabled(scope: AiPrivacyScope, enabled: Boolean)
+    suspend fun testConnection(): AiTestOutcome
 }

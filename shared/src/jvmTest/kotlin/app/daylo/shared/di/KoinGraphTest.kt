@@ -6,6 +6,8 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
+import app.daylo.core.ai.AiClient
+import app.daylo.core.ai.AiConfigRepository
 import app.daylo.core.backup.BackupService
 import app.daylo.core.common.settings.SettingsRepository
 import app.daylo.core.database.AppDatabase
@@ -42,6 +44,7 @@ import app.daylo.feature.savings.presentation.SavingsGoalEditViewModel
 import app.daylo.feature.savings.presentation.SavingsGoalViewModel
 import app.daylo.feature.savings.presentation.SavingsViewModel
 import app.daylo.feature.settings.presentation.SettingsViewModel
+import app.daylo.feature.settings.presentation.ai.AiSettingsViewModel
 import app.daylo.feature.settings.presentation.backup.BackupViewModel
 import app.daylo.feature.today.presentation.TodayViewModel
 import app.daylo.feature.water.presentation.WaterSettingsViewModel
@@ -123,6 +126,8 @@ class KoinGraphTest {
             assertNotNull(koin.get<TodaySummarySource>())
             assertNotNull(koin.get<SettingsRepository>())
             assertNotNull(koin.get<AppText>())
+            assertNotNull(koin.get<AiClient>())
+            assertNotNull(koin.get<AiConfigRepository>())
 
             assertEquals(
                 setOf("medicine", "water", "bill", "backup"),
@@ -133,6 +138,7 @@ class KoinGraphTest {
             // Parameterless ViewModels (13)
             resolveVm(TodayViewModel::class) { koin.get() }
             resolveVm(SettingsViewModel::class) { koin.get() }
+            resolveVm(AiSettingsViewModel::class) { koin.get() }
             resolveVm(BackupViewModel::class) { koin.get() }
             resolveVm(MedicineViewModel::class) { koin.get() }
             resolveVm(WaterViewModel::class) { koin.get() }

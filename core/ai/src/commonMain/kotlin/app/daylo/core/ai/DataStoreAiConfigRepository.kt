@@ -1,0 +1,96 @@
+package app.daylo.core.ai
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import okio.IOException
+
+/**
+ * Stores AI toggles under `device_ai_*` DataStore keys so backups never include them,
+ * and delegates the API key to platform secure storage ([AiKeyStorage]).
+ */
+class DataStoreAiConfigRepository(
+    private val dataStore: DataStore<Preferences>,
+    private val keyStorage: AiKeyStorage,
+) : AiConfigRepository {
+    private val mutex = Mutex()
+    private val keyHint = MutableStateFlow<String?>(null)
+    private var keyHydrated = false
+
+    override val config: Flow<AiConfig> = combine(
+        dataStore.data.catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error },
+        keyHint.onStart { hydrateKeyHint() },
+    ) { prefs, hint ->
+        val disabledNames = prefs[DISABLED_SCOPES].orEmpty()
+        val allowed = AiScope.entries.filterTo(linkedSetOf()) { it.name !in disabledNames }
+        AiConfig(
+            enabled = prefs[ENABLED] ?: false,
+            hasApiKey = hint != null,
+            keyHint = hint,
+            model = AiModel.entries.firstOrNull { it.name == prefs[MODEL] } ?: AiModel.Hydrogen,
+            allowedScopes = allowed,
+        )
+    }.distinctUntilChanged()
+
+    private suspend fun hydrateKeyHint() {
+        mutex.withLock {
+            if (!keyHydrated) {
+                keyHint.value = keyStorage.readKey()?.trim()?.takeIf { it.isNotEmpty() }?.let(::maskApiKey)
+                keyHydrated = true
+            }
+        }
+    }
+
+    override suspend fun setEnabled(enabled: Boolean) {
+        dataStore.edit { it[ENABLED] = enabled }
+    }
+
+    override suspend fun saveApiKey(rawKey: String) {
+        val cleaned = rawKey.trim()
+        if (cleaned.isEmpty()) return
+        mutex.withLock {
+            keyStorage.writeKey(cleaned)
+            keyHint.value = maskApiKey(cleaned)
+            keyHydrated = true
+        }
+    }
+
+    override suspend fun clearApiKey() {
+        mutex.withLock {
+            keyStorage.clearKey()
+            keyHint.value = null
+            keyHydrated = true
+        }
+        dataStore.edit { it[ENABLED] = false }
+    }
+
+    override suspend fun setModel(model: AiModel) {
+        dataStore.edit { it[MODEL] = model.name }
+    }
+
+    override suspend fun setScopeEnabled(scope: AiScope, enabled: Boolean) {
+        dataStore.edit { prefs ->
+            val current = prefs[DISABLED_SCOPES].orEmpty()
+            prefs[DISABLED_SCOPES] = if (enabled) current - scope.name else current + scope.name
+        }
+    }
+
+    private companion object {
+        // device_ prefix guarantees RoomBackupService excludes these from backups.
+        val ENABLED = booleanPreferencesKey("device_ai_enabled")
+        val MODEL = stringPreferencesKey("device_ai_model")
+        val DISABLED_SCOPES = stringSetPreferencesKey("device_ai_disabled_scopes")
+    }
+}

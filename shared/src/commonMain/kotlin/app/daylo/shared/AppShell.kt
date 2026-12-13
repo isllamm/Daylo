@@ -47,6 +47,7 @@ import app.daylo.feature.reading.presentation.BookEditRoute
 import app.daylo.feature.savings.presentation.SavingsGoalEditRoute
 import app.daylo.feature.savings.presentation.SavingsGoalRoute
 import app.daylo.feature.settings.presentation.SettingsRoute
+import app.daylo.feature.settings.presentation.ai.AiSettingsRoute
 import app.daylo.feature.settings.presentation.backup.BackupRoute
 import app.daylo.feature.today.presentation.TodayRoute
 import app.daylo.feature.water.presentation.WaterSettingsRoute
@@ -208,9 +209,11 @@ internal fun AppShell(
                             onBack = { navigator.goBack() },
                             onOpenGallery = { navigator.navigate(AppKey.Gallery) },
                             onOpenBackup = { navigator.navigate(AppKey.Backup) },
+                            onOpenAiSettings = { navigator.navigate(AppKey.AiSettings) },
                             showDeveloperTools = showDeveloperTools,
                         )
                     }
+                    entry<AppKey.AiSettings> { AiSettingsRoute(onBack = { navigator.goBack() }) }
                     entry<AppKey.Gallery> { DayloGalleryScreen(onBack = { navigator.goBack() }) }
                     entry<AppKey.Backup> { BackupRoute(onBack = { navigator.goBack() }) }
                 },

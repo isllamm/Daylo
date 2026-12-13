@@ -49,6 +49,8 @@ object DayloIcons {
     val Pin by lazy { icon("Pin", "M12 2a5 5 0 0 1 1 9.9V21l-1 1-1-1v-9.1A5 5 0 0 1 12 2z") }
     val Repeat by lazy { icon("Repeat", "M17 1l4 4-4 4V6H7a2 2 0 0 0-2 2v3H3V8a4 4 0 0 1 4-4h10zM7 23l-4-4 4-4v3h10a2 2 0 0 0 2-2v-3h2v3a4 4 0 0 1-4 4H7z") }
     val Alarm by lazy { icon("Alarm", "M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z") }
+    val Sparkle by lazy { icon("Sparkle", "M12 2l2.2 6.2L20 10l-5.8 1.8L12 18l-2.2-6.2L4 10l5.8-1.8L12 2zm7 13l1 2.7L22.5 19 20 20l-1 2.5L18 20l-2.5-1 2.5-1.3L19 15z") }
+    val Send by lazy { icon("Send", "M2.01 21L23 12 2.01 3 2 10l15 2-15 2z", autoMirror = true) }
     val Settings by lazy {
         icon(
             "Settings",

@@ -5,6 +5,8 @@ import app.daylo.feature.settings.domain.repository.TestReminderGateway
 import app.daylo.feature.settings.domain.usecase.SendTestReminderUseCase
 import app.daylo.feature.settings.presentation.SettingsStore
 import app.daylo.feature.settings.presentation.SettingsViewModel
+import app.daylo.feature.settings.presentation.ai.AiSettingsStore
+import app.daylo.feature.settings.presentation.ai.AiSettingsViewModel
 import app.daylo.feature.settings.presentation.backup.BackupStore
 import app.daylo.feature.settings.presentation.backup.BackupViewModel
 import app.daylo.feature.settings.presentation.reminders.BackupReminderSource
@@ -26,6 +28,7 @@ val settingsPresentationModule = module {
             observeAppLock = get(),
             toggleAppLock = get(),
             observeLastBackupAt = get(),
+            observeAiSettings = get(),
             checkDevicePermissions = get(),
             requestNotifications = get(),
             openNotificationSettings = get(),
@@ -47,4 +50,17 @@ val settingsPresentationModule = module {
         )
     }
     viewModel { BackupViewModel(get()) }
+
+    factory {
+        AiSettingsStore(
+            observeAiSettings = get(),
+            setAiEnabled = get(),
+            saveAiApiKey = get(),
+            clearAiApiKey = get(),
+            setAiModel = get(),
+            setAiScopeEnabled = get(),
+            testAiConnection = get(),
+        )
+    }
+    viewModel { AiSettingsViewModel(get()) }
 }

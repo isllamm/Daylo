@@ -26,7 +26,7 @@ class ArchitectureTest {
     @Test
     fun rulesSeeTheWholeApp() {
         val prefixes = listOf(
-            "Today", "Settings", "Backup",
+            "Today", "Settings", "AiSettings", "Backup",
             "Medicine", "MedicineDetail", "MedicineEdit",
             "Water", "WaterSettings",
             "Expenses", "ExpenseEdit",
@@ -65,6 +65,7 @@ class ArchitectureTest {
             kotlin.test.assertTrue(appFiles.any { "/feature/$feature/api/" in it.path }, "Api files of $feature not found")
         }
         kotlin.test.assertTrue(appFiles.any { "/core/backup/" in it.path }, "Backup files not found")
+        kotlin.test.assertTrue(appFiles.any { "/core/ai/" in it.path }, "AI core files not found")
         kotlin.test.assertTrue(appFiles.any { "/core/designsystem/" in it.path }, "Design system files not found")
         kotlin.test.assertTrue(appFiles.any { "/shared/" in it.path }, "App shell files not found")
     }
@@ -123,6 +124,7 @@ class ArchitectureTest {
                     import.name.startsWith("app.daylo.core.reminders") ||
                     import.name.startsWith("app.daylo.core.backup") ||
                     import.name.startsWith("app.daylo.core.lock") ||
+                    import.name.startsWith("app.daylo.core.ai") ||
                     import.name.startsWith("org.jetbrains.compose")
             }
         }
@@ -139,7 +141,8 @@ class ArchitectureTest {
                     import.name.startsWith("app.daylo.core.datastore") ||
                     import.name.startsWith("androidx.room") ||
                     import.name.startsWith("app.daylo.core.backup") ||
-                    import.name.startsWith("app.daylo.core.lock")
+                    import.name.startsWith("app.daylo.core.lock") ||
+                    import.name.startsWith("app.daylo.core.ai")
             }
         }
     }
@@ -150,6 +153,7 @@ class ArchitectureTest {
         val forbiddenTypes = setOf(
             "NotificationAccess", "BatteryOptimization", "AppLock",
             "BackupService", "BackupFiles", "BackupSettings",
+            "AiClient", "AiKeyStorage",
         )
         stores().assertTrue(
             additionalMessage = "FooStore extends BaseUdfStore<FooState, FooIntent, FooEffect>, uses Use Cases, and imports no Lifecycle/Compose/Room/Koin.",

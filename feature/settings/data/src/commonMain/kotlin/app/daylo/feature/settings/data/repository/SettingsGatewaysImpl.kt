@@ -1,5 +1,11 @@
 package app.daylo.feature.settings.data.repository
 
+import app.daylo.core.ai.AiClient
+import app.daylo.core.ai.AiConfigRepository
+import app.daylo.core.ai.AiError
+import app.daylo.core.ai.AiModel
+import app.daylo.core.ai.AiResult
+import app.daylo.core.ai.AiScope
 import app.daylo.core.backup.BackupException
 import app.daylo.core.backup.BackupFiles
 import app.daylo.core.backup.BackupProblem
@@ -9,15 +15,21 @@ import app.daylo.core.lock.AppLock
 import app.daylo.core.lock.LockSupport
 import app.daylo.core.reminders.BatteryOptimization
 import app.daylo.core.reminders.NotificationAccess
+import app.daylo.feature.settings.domain.model.AiModelChoice
+import app.daylo.feature.settings.domain.model.AiPrivacyScope
+import app.daylo.feature.settings.domain.model.AiSettingsSnapshot
+import app.daylo.feature.settings.domain.model.AiTestOutcome
 import app.daylo.feature.settings.domain.model.AppLockOutcome
 import app.daylo.feature.settings.domain.model.BackupCheckException
 import app.daylo.feature.settings.domain.model.BackupFailureReason
 import app.daylo.feature.settings.domain.model.PickedBackupFile
 import app.daylo.feature.settings.domain.model.RestoredBackupInfo
+import app.daylo.feature.settings.domain.repository.AiSettingsGateway
 import app.daylo.feature.settings.domain.repository.AppLockGateway
 import app.daylo.feature.settings.domain.repository.BackupGateway
 import app.daylo.feature.settings.domain.repository.DevicePermissionsGateway
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlin.time.Instant
 
 class BackupGatewayImpl(
@@ -85,4 +97,79 @@ class DevicePermissionsGatewayImpl(
     override fun batteryUnrestricted(): Boolean = battery.isIgnored()
 
     override fun openBatterySettings() = battery.openSettings()
+}
+
+class AiSettingsGatewayImpl(
+    private val configRepository: AiConfigRepository,
+    private val client: AiClient,
+) : AiSettingsGateway {
+    override fun observe(): Flow<AiSettingsSnapshot> = configRepository.config.map { cfg ->
+        AiSettingsSnapshot(
+            enabled = cfg.enabled,
+            hasApiKey = cfg.hasApiKey,
+            keyHint = cfg.keyHint,
+            model = cfg.model.toDomain(),
+            allowedScopes = cfg.allowedScopes.mapTo(linkedSetOf()) { it.toDomain() },
+        )
+    }
+
+    override suspend fun setEnabled(enabled: Boolean) = configRepository.setEnabled(enabled)
+
+    override suspend fun saveApiKey(rawKey: String) = configRepository.saveApiKey(rawKey)
+
+    override suspend fun clearApiKey() = configRepository.clearApiKey()
+
+    override suspend fun setModel(model: AiModelChoice) = configRepository.setModel(model.toCore())
+
+    override suspend fun setScopeEnabled(scope: AiPrivacyScope, enabled: Boolean) =
+        configRepository.setScopeEnabled(scope.toCore(), enabled)
+
+    override suspend fun testConnection(): AiTestOutcome = when (val result = client.testConnection()) {
+        is AiResult.Success -> AiTestOutcome.Connected
+        is AiResult.Failure -> when (result.error) {
+            AiError.MissingApiKey -> AiTestOutcome.MissingKey
+            AiError.InvalidApiKey -> AiTestOutcome.InvalidKey
+            is AiError.RateLimited -> AiTestOutcome.RateLimited
+            AiError.Offline, AiError.Timeout -> AiTestOutcome.Offline
+            AiError.Disabled,
+            AiError.BlockedBySafety,
+            is AiError.BadRequest,
+            is AiError.ServerError,
+            AiError.InvalidResponse,
+            is AiError.Unknown,
+            -> AiTestOutcome.Failed
+        }
+    }
+}
+
+private fun AiModel.toDomain(): AiModelChoice = when (this) {
+    AiModel.Hydrogen -> AiModelChoice.Hydrogen
+    AiModel.Lite -> AiModelChoice.Lite
+}
+
+private fun AiModelChoice.toCore(): AiModel = when (this) {
+    AiModelChoice.Hydrogen -> AiModel.Hydrogen
+    AiModelChoice.Lite -> AiModel.Lite
+}
+
+private fun AiScope.toDomain(): AiPrivacyScope = when (this) {
+    AiScope.Medicine -> AiPrivacyScope.Medicine
+    AiScope.Water -> AiPrivacyScope.Water
+    AiScope.Workout -> AiPrivacyScope.Workout
+    AiScope.Expenses -> AiPrivacyScope.Expenses
+    AiScope.Bills -> AiPrivacyScope.Bills
+    AiScope.Savings -> AiPrivacyScope.Savings
+    AiScope.Reading -> AiPrivacyScope.Reading
+    AiScope.Notes -> AiPrivacyScope.Notes
+}
+
+private fun AiPrivacyScope.toCore(): AiScope = when (this) {
+    AiPrivacyScope.Medicine -> AiScope.Medicine
+    AiPrivacyScope.Water -> AiScope.Water
+    AiPrivacyScope.Workout -> AiScope.Workout
+    AiPrivacyScope.Expenses -> AiScope.Expenses
+    AiPrivacyScope.Bills -> AiScope.Bills
+    AiPrivacyScope.Savings -> AiScope.Savings
+    AiPrivacyScope.Reading -> AiScope.Reading
+    AiPrivacyScope.Notes -> AiScope.Notes
 }

@@ -35,6 +35,11 @@ import app.daylo.core.ui.DayloFormat
 import app.daylo.core.ui.LocalAppLocale
 import app.daylo.core.ui.dayMonthYear
 import app.daylo.feature.settings.presentation.resources.Res
+import app.daylo.feature.settings.presentation.resources.settings_ai_not_set
+import app.daylo.feature.settings.presentation.resources.settings_ai_off
+import app.daylo.feature.settings.presentation.resources.settings_ai_on
+import app.daylo.feature.settings.presentation.resources.settings_ai_section
+import app.daylo.feature.settings.presentation.resources.settings_ai_title
 import app.daylo.feature.settings.presentation.resources.settings_app_lock
 import app.daylo.feature.settings.presentation.resources.settings_app_lock_hint
 import app.daylo.feature.settings.presentation.resources.settings_app_lock_no_screen_lock
@@ -76,6 +81,7 @@ fun SettingsRoute(
     onBack: () -> Unit,
     onOpenGallery: () -> Unit,
     onOpenBackup: () -> Unit,
+    onOpenAiSettings: () -> Unit,
     showDeveloperTools: Boolean,
     viewModel: SettingsViewModel = koinViewModel(),
 ) {
@@ -86,6 +92,7 @@ fun SettingsRoute(
         when (effect) {
             SettingsEffect.OpenGallery -> onOpenGallery()
             SettingsEffect.OpenBackup -> onOpenBackup()
+            SettingsEffect.OpenAiSettings -> onOpenAiSettings()
             SettingsEffect.Back -> onBack()
             SettingsEffect.TestReminderSent -> toast.show(getString(Res.string.settings_test_reminder_sent))
             SettingsEffect.LockNeedsScreenLock -> toast.show(getString(Res.string.settings_app_lock_no_screen_lock))
@@ -132,6 +139,24 @@ fun SettingsScreen(
 
         item { DayloSectionLabel(stringResource(Res.string.settings_reminders)) }
         item { RemindersCard(state, onIntent) }
+
+        item { DayloSectionLabel(stringResource(Res.string.settings_ai_section)) }
+        item {
+            val aiStatus = when {
+                !state.aiConfigured -> stringResource(Res.string.settings_ai_not_set)
+                state.aiEnabled -> stringResource(Res.string.settings_ai_on)
+                else -> stringResource(Res.string.settings_ai_off)
+            }
+            DayloCard {
+                DayloListRow(
+                    title = stringResource(Res.string.settings_ai_title),
+                    subtitle = aiStatus,
+                    leading = { DayloIconSquare(DayloIcons.Sparkle, DayloPalette.Aqua) },
+                    trailing = { DayloIcon(DayloIcons.Chevron, contentDescription = null, tint = Daylo.colors.textMuted) },
+                    onClick = { onIntent(SettingsIntent.OpenAiSettings) },
+                )
+            }
+        }
 
         item { DayloSectionLabel(stringResource(Res.string.settings_privacy)) }
         item {

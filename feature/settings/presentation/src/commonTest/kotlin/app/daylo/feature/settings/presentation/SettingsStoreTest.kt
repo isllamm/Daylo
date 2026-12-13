@@ -12,6 +12,7 @@ import app.daylo.feature.settings.domain.repository.TestReminderGateway
 import app.daylo.feature.settings.domain.usecase.ChangeLanguageUseCase
 import app.daylo.feature.settings.domain.usecase.ChangeThemeUseCase
 import app.daylo.feature.settings.domain.usecase.CheckDevicePermissionsUseCase
+import app.daylo.feature.settings.domain.usecase.ObserveAiSettingsUseCase
 import app.daylo.feature.settings.domain.usecase.ObserveAppLockUseCase
 import app.daylo.feature.settings.domain.usecase.ObserveLastBackupAtUseCase
 import app.daylo.feature.settings.domain.usecase.ObserveSettingsUseCase
@@ -32,6 +33,7 @@ class SettingsStoreTest {
     private var testsSent = 0
     private val backup = FakeBackupGateway()
     private val appLock = FakeAppLockGateway()
+    private val ai = FakeAiSettingsGateway()
     private val clock = TestAppClock(LocalDateTime(2026, 12, 10, 9, 0))
 
     private fun store(
@@ -44,6 +46,7 @@ class SettingsStoreTest {
         observeAppLock = ObserveAppLockUseCase(appLock),
         toggleAppLock = ToggleAppLockUseCase(appLock),
         observeLastBackupAt = ObserveLastBackupAtUseCase(backup),
+        observeAiSettings = ObserveAiSettingsUseCase(ai),
         checkDevicePermissions = CheckDevicePermissionsUseCase(permissions),
         requestNotifications = RequestNotificationsUseCase(permissions),
         openNotificationSettings = OpenNotificationSettingsUseCase(permissions),
@@ -136,5 +139,20 @@ class SettingsStoreTest {
             assertEquals(SettingsEffect.Back, awaitItem())
         }
         assertTrue(!store.state.value.batteryRowShown)
+    }
+
+    @Test
+    fun opensAiSettingsAndReflectsStatus() = runStoreTest {
+        val store = store().apply { attach(backgroundScope) }
+        assertEquals(false, store.state.value.aiConfigured)
+        ai.saveApiKey("AIzaTest123456")
+        ai.setEnabled(true)
+        assertEquals(true, store.state.value.aiConfigured)
+        assertEquals(true, store.state.value.aiEnabled)
+
+        store.effects.test {
+            store.onIntent(SettingsIntent.OpenAiSettings)
+            assertEquals(SettingsEffect.OpenAiSettings, awaitItem())
+        }
     }
 }
