@@ -1,6 +1,6 @@
 # Daylo AI Assistant & Strong Medicine Alerts — End-to-End Plan
 
-> Status: **Planned** (not yet implemented).
+> Status: **Implemented** (Phases 1–4 implemented & verified).
 > Companion docs: [ARCHITECTURE.md](ARCHITECTURE.md) · [FEATURES.md](FEATURES.md) · [DECISIONS.md](DECISIONS.md) · [AGENTS.md](../AGENTS.md)
 
 ---

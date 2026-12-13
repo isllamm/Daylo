@@ -10,7 +10,7 @@ How the pieces fit together. For the rules and recipes, see [AGENTS.md](../AGENT
            \                             /
             shared: DayloApp → AppShell (tabs, NavDisplay, AppNavigator), appModules() (Koin)
                  |                    |
-     feature/*/presentation,data  core/* (database, reminders, backup, lock, design system, ...)
+     feature/*/presentation,data  core/* (database, reminders, backup, lock, ai, design system, ...)
                  \                    /
                 feature/*/domain (pure Kotlin)
 ```
@@ -34,11 +34,15 @@ Big features also have an `:api` module with small interfaces other features may
 
 | api module | Used by | Gives |
 |---|---|---|
-| `feature/medicine/api` (`MedicineToday`) | Today | Today's doses, mark taken, refill warnings |
-| `feature/water/api` (`WaterToday`) | Today | Today's water total and goal, add water |
-| `feature/expenses/api` (`ExpensesToday`, `ExpenseRecorder`) | Today, Bills | Month total; Bills writes an expense when a bill is paid |
-| `feature/bills/api` (`BillsToday`) | Today | Bills due soon, mark paid |
-| `feature/reading/api` (`ReadingToday`) | Today | The book you are reading, add pages |
+| `feature/medicine/api` (`MedicineToday`, `MedicineAssistantApi`) | Today, Assistant | Today's doses, mark taken, refill warnings, adherence stats & quick create |
+| `feature/water/api` (`WaterToday`, `WaterAssistantApi`) | Today, Assistant | Today's water total, recent history & quick add |
+| `feature/expenses/api` (`ExpensesToday`, `ExpenseRecorder`, `ExpensesAssistantApi`) | Today, Bills, Assistant | Month total & breakdown, bill payment recording, quick capture |
+| `feature/bills/api` (`BillsToday`, `BillsAssistantApi`) | Today, Assistant | Bills due soon, monthly estimate, mark paid |
+| `feature/reading/api` (`ReadingToday`, `ReadingAssistantApi`) | Today, Assistant | Current books, yearly count, add pages |
+| `feature/notes/api` (`NotesAssistantApi`) | Assistant | Full-text search, tag listing, quick note save |
+| `feature/savings/api` (`SavingsAssistantApi`) | Assistant | Savings goals, progress & monthly pace |
+| `feature/workout/api` (`WorkoutAssistantApi`) | Assistant | Recent workouts and exercise best weights/reps |
+| `feature/assistant/api` (`ReceiptScanner`, `MedicineExtractor`, `NoteOrganizer`) | Expenses, Notes | AI receipt scanning, medicine extraction & note auto-organization |
 
 ## Decoupled UDF + MVI
 
@@ -98,10 +102,10 @@ a backup restore or a change on another screen, every open screen updates.
 
 ## Database (`core/database`)
 
-- One Room database, `AppDatabase`, version 6. Entities and DAOs live in one folder per area
+- One Room database, `AppDatabase`, version 7. Entities and DAOs live in one folder per area
   (`medicine/`, `water/`, `expense/`, `bill/`, `savings/`, `book/`, `note/`, `workout/`, `reminder/`, `category/`).
 - Each version change has an `AutoMigration` and a schema file in `core/database/schemas`. Tests:
-  `Migration4To5Test`, `Migration5To6Test` build an old database from the schema file and open it with the new code.
+  `Migration4To5Test`, `Migration5To6Test`, `Migration6To7Test` build an old database from the schema file and open it with the new code.
 - `DatabaseSeeder`s add built-in rows (expense categories) and run again after a restore.
 - Notes have a full-text search index (FTS) kept in sync by triggers.
 
@@ -116,6 +120,10 @@ feature ReminderSources ──rules──▶ ReminderPlanner (pure) ──planne
 
 - Each feature describes what it wants as `ReminderRule`s (daily times, or every N minutes between two times),
   with an optional follow-up and buttons (Taken, Snooze, Skip).
+- `MedicineReminderSource` routes medicines with `strongAlert` to `ReminderChannel.MedicineAlert`:
+  `AlarmManager.setAlarmClock` + `MedicineAlertActivity` full-screen lockscreen alarm on Android (with 60 s auto-silence),
+  and `UNNotificationInterruptionLevelTimeSensitive` on iOS. `DueDoseBannerHost` (`shared/alerts/`) surfaces an
+  offline-local due-dose banner above `GlassTabBar`.
 - `ReminderPlanner` turns rules into exact times. It is pure and fully unit tested.
 - Android: one exact alarm per reminder (`AlarmManager`), planned 3 days ahead; receivers re-plan after a restart.
 - iOS: `UNUserNotificationCenter`, at most 64 waiting notifications, so the planner fills a budget
@@ -132,6 +140,17 @@ feature ReminderSources ──rules──▶ ReminderPlanner (pure) ──planne
 - Restore replaces everything in one transaction, then the screens update by themselves.
 - Receipt photos are **not** in the backup file (only their file names). See [DECISIONS.md](DECISIONS.md).
 - A monthly backup reminder can be turned off.
+
+## AI Assistant (`core/ai` & `feature/assistant`)
+
+- `core/ai`: zero-library KMP Interactions API v1 client (`GeminiAiClient`) targeting `gemini-4-hydrogen` (default)
+  and `gemini-3.5-flash-lite` over `HttpURLConnection` (Android/JVM) and `NSURLSession` (iOS), storing the user's
+  Google AI Studio key in Android Keystore (AES-256-GCM) or Apple Keychain (`AiKeyStorage`) and settings under
+  `device_ai_*` DataStore keys (excluded from backups). Always sets `store = false`.
+- `feature/assistant`: pure UDF Assistant store/screen reachable from every root tab header, Preview & Confirm cards
+  before any write, receipt & medicine photo extraction (`ReceiptScanner`, `MedicineExtractor`), note organizer
+  (`NoteOrganizer`), and stateless multi-turn read-only local tool calling (`LocalToolExecutor`, max 4 hops) gated
+  strictly by per-area `AiScope` toggles.
 
 ## App lock (`core/lock`)
 

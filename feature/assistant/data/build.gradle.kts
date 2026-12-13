@@ -15,6 +15,8 @@ kotlin {
             implementation(projects.feature.bills.api)
             implementation(projects.feature.reading.api)
             implementation(projects.feature.notes.api)
+            implementation(projects.feature.savings.api)
+            implementation(projects.feature.workout.api)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.filekit.core)
             implementation(libs.filekit.dialogs)

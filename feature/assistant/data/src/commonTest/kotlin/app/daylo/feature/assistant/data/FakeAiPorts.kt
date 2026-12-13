@@ -47,10 +47,11 @@ internal class RecordingAiClient(
     var nextResult: AiResult<AiResponse> = AiResult.Failure(AiError.InvalidResponse),
 ) : AiClient {
     val recorded = mutableListOf<AiRequest>()
+    val queuedResults = ArrayDeque<AiResult<AiResponse>>()
 
     override suspend fun generate(request: AiRequest): AiResult<AiResponse> {
         recorded += request
-        return nextResult
+        return if (queuedResults.isNotEmpty()) queuedResults.removeFirst() else nextResult
     }
 
     override suspend fun testConnection(): AiResult<Unit> = AiResult.Success(Unit)

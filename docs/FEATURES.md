@@ -51,6 +51,7 @@ Files: `shared/src/commonMain/.../widget/TodaySummary.kt` (`TodaySummary`, `Toda
 - Each dose is **Taken, Skipped, Missed, Due or Upcoming** (`DoseCalendar`, pure and tested).
 - Week grid of the last days on the medicine detail screen. The week starts on Sunday.
 - Reminders: loud channel, buttons Taken / Snooze (10 min) / Skip, one follow-up 15 minutes later if nothing was done.
+- **Strong alert:** opt-in alarm mode per medicine (full-screen lockscreen alarm on Android, Time-Sensitive alert on iOS), plus an offline in-app due-dose banner above the tab bar.
 
 Screens: list (`MedicineScreen`), detail (`MedicineDetailScreen`), add/edit (`MedicineEditScreen`).
 Domain: `domain/Medicine.kt`, `domain/UseCases.kt` (`AnswerDose`, `SaveMedicine`, `DeleteMedicine`, `AddStock`).
@@ -109,6 +110,7 @@ Tables: `exercise`, `workout`, `workout_set`. Tests: `WorkoutDomainTest`, `Worko
   own folder (`receipts/`); only the file name is in the database. A new photo is written only when you save.
   Replacing or removing a photo, or deleting the expense, deletes the file. Photos are **not** in the backup;
   after a restore on another phone the expense says "The photo is not on this phone".
+- **Scan with AI (optional):** when Gemini is enabled, a **Scan with AI** button fills amount, date, note, and category from the attached receipt photo for review.
 
 Files: `domain/Expenses.kt` (`SaveExpense`, `AddCategory`, `MonthMath`, `ReceiptPhotos`),
 `data/RoomExpenseRepository.kt`, `data/FileKitReceiptPhotos.kt` (+ `Camera.android.kt` / `Camera.ios.kt`),
@@ -163,6 +165,7 @@ Files: `domain/Reading.kt` (`ReadingRules`, `SaveBook`, `ReadPages`, `FinishBook
 - Links found in text keep a closing bracket only when the address opened it (`wiki/Kotlin_(language)`).
 - **Share to Daylo** (Android): text shared from another app is saved as a note, or as a link if it is a web
   address; a link you already saved is opened instead of saved twice.
+- **Suggest tags & summary (optional):** when Gemini is enabled, NoteEdit offers AI tag/title/summary suggestions matching existing tags.
 
 Files: `domain/Notes.kt` (`Links`, `Tags`, `NoteSearch`), `data/RoomNoteRepository.kt`, `presentation/Note*`,
 `presentation/ShareViewModel.kt`. Tables: `note`, `note_fts` (FTS4 search index), `tag`, `note_tag`. Tests: `NotesDomainTest`,
@@ -176,10 +179,19 @@ Files: `domain/Notes.kt` (`Links`, `Tags`, `NoteSearch`), `data/RoomNoteReposito
 - **Privacy → App lock:** fingerprint, face or screen lock when Daylo opens (see ARCHITECTURE.md, App lock).
   Needs a screen lock on the phone, and Android 10 or newer.
 - Reminders: notification permission, battery saving (Android), send a test reminder.
+- Assistant → **AI Assistant (Gemini):** opt-in master switch, encrypted Google AI Studio API key, Test Connection, model choice (`gemini-4-hydrogen` / `gemini-3.5-flash-lite`), and per-area privacy toggles (`AiScope`).
 - Data → **Backup:** make an encrypted backup file, restore one, monthly backup reminder.
 - Debug builds: the design system gallery.
 
-Files: `SettingsContract.kt`, `SettingsViewModel.kt`, `SettingsScreen.kt`, `backup/Backup*`.
+Files: `SettingsContract.kt`, `SettingsViewModel.kt`, `SettingsScreen.kt`, `ai/AiSettings*`, `backup/Backup*`.
+
+---
+
+## AI Assistant (`core/ai`, `feature/assistant`)
+
+- Opened from any of the four root tabs (**Today**, **Health**, **Money**, **Library**) with context-aware starter prompts.
+- **Quick Capture with Preview & Confirm cards:** natural-language text or attached box/receipt photos propose typed actions (medicine with duration & strong alert, expense, dose, water, bill paid, reading pages, note) that are saved only after tapping Confirm.
+- **Ask My Daylo (local tool-calling):** answers questions about spending breakdown, medicine adherence, water intake, upcoming bills, savings pace, workout history/weights, and notes via read-only tools filtered by per-area `AiScope` settings.
 
 ---
 

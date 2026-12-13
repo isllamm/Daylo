@@ -29,6 +29,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.daylo.core.designsystem.component.DayloCard
+import app.daylo.core.designsystem.component.DayloChoiceChip
 import app.daylo.core.designsystem.component.DayloIcons
 import app.daylo.core.designsystem.component.DayloPillButton
 import app.daylo.core.designsystem.component.DayloSectionLabel
@@ -42,9 +43,18 @@ import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
 import app.daylo.core.ui.CollectEffects
+import app.daylo.core.ui.LocalAppLocale
 import app.daylo.feature.notes.domain.model.NoteError
 import app.daylo.feature.notes.domain.model.NoteKind
 import app.daylo.feature.notes.presentation.resources.Res
+import app.daylo.feature.notes.presentation.resources.note_ai_organize
+import app.daylo.feature.notes.presentation.resources.note_ai_organize_failed
+import app.daylo.feature.notes.presentation.resources.note_ai_organize_offline
+import app.daylo.feature.notes.presentation.resources.note_ai_organize_rate_limited
+import app.daylo.feature.notes.presentation.resources.note_ai_organized
+import app.daylo.feature.notes.presentation.resources.note_ai_organizing
+import app.daylo.feature.notes.presentation.resources.note_ai_summary
+import app.daylo.feature.notes.presentation.resources.note_ai_summary_hide
 import app.daylo.feature.notes.presentation.resources.note_body
 import app.daylo.feature.notes.presentation.resources.note_cancel
 import app.daylo.feature.notes.presentation.resources.note_delete
@@ -99,6 +109,10 @@ fun NoteEditRoute(
             } catch (notOpened: IllegalArgumentException) {
                 // No app can open it, or the address is broken: nothing opens and nothing crashes.
             }
+            NoteEditEffect.Organized -> toast.show(getString(Res.string.note_ai_organized))
+            NoteEditEffect.OrganizeRateLimited -> toast.show(getString(Res.string.note_ai_organize_rate_limited))
+            NoteEditEffect.OrganizeOffline -> toast.show(getString(Res.string.note_ai_organize_offline))
+            NoteEditEffect.OrganizeFailed -> toast.show(getString(Res.string.note_ai_organize_failed))
             NoteEditEffect.Back -> onDone()
         }
     }
@@ -113,6 +127,7 @@ fun NoteEditScreen(
 ) {
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val keyboard = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+    val locale = LocalAppLocale.current
 
     // The text boxes keep their own text; they start again only when a saved note finishes loading.
     val title = remember(state.formVersion) { TextFieldState(state.title) }
@@ -194,6 +209,37 @@ fun NoteEditScreen(
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false, imeAction = ImeAction.Done),
                 inputTransformation = InputTransformation.maxLengthTrim(200),
             )
+        }
+
+        if (state.aiReady && (state.title.isNotBlank() || state.body.isNotBlank() || state.url.isNotBlank())) {
+            item {
+                DayloPillButton(
+                    text = stringResource(if (state.organizing) Res.string.note_ai_organizing else Res.string.note_ai_organize),
+                    onClick = { onIntent(NoteEditIntent.OrganizeWithAi(locale)) },
+                    icon = DayloIcons.Sparkle,
+                    color = DayloPalette.Aqua,
+                    enabled = !state.organizing,
+                    compact = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+
+        state.aiSummary?.let { summary ->
+            item {
+                DayloCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        DayloText(stringResource(Res.string.note_ai_summary), style = Daylo.type.label, color = DayloPalette.Aqua)
+                        DayloText(summary, color = Daylo.colors.textMuted)
+                        DayloChoiceChip(
+                            text = stringResource(Res.string.note_ai_summary_hide),
+                            selected = false,
+                            onClick = { onIntent(NoteEditIntent.DismissSummary) },
+                            showDot = false,
+                        )
+                    }
+                }
+            }
         }
 
         item {

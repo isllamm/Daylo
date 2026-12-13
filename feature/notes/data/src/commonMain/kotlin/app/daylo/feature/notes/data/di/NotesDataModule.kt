@@ -6,8 +6,10 @@ import app.daylo.feature.notes.data.repository.RoomNoteRepository
 import app.daylo.feature.notes.domain.repository.NoteRepository
 import app.daylo.feature.notes.domain.usecase.DeleteNoteUseCase
 import app.daylo.feature.notes.domain.usecase.GetNoteUseCase
+import app.daylo.feature.notes.domain.usecase.ObserveNoteOrganizeReadyUseCase
 import app.daylo.feature.notes.domain.usecase.ObserveNoteTagsUseCase
 import app.daylo.feature.notes.domain.usecase.ObserveNotesUseCase
+import app.daylo.feature.notes.domain.usecase.OrganizeNoteUseCase
 import app.daylo.feature.notes.domain.usecase.ReceiveShareUseCase
 import app.daylo.feature.notes.domain.usecase.SaveNoteUseCase
 import app.daylo.feature.notes.domain.usecase.ToggleNotePinnedUseCase
@@ -24,4 +26,6 @@ val notesDataModule = module {
     factory { ToggleNotePinnedUseCase(get()) }
     factory { DeleteNoteUseCase(get()) }
     factory { ReceiveShareUseCase(get()) }
+    factory { ObserveNoteOrganizeReadyUseCase(get()) }
+    factory { OrganizeNoteUseCase(get()) }
 }

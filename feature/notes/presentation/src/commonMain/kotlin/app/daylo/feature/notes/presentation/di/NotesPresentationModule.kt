@@ -21,6 +21,9 @@ val notesPresentationModule = module {
                 getNote = get(),
                 saveNote = get(),
                 deleteNote = get(),
+                observeTags = get(),
+                observeOrganizeReady = get(),
+                organizeNote = get(),
             ),
         )
     }

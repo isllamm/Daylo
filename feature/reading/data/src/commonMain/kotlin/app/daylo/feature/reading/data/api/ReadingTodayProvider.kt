@@ -31,6 +31,9 @@ class ReadingAssistantApiImpl(
         .filter { it.status == BookStatus.Reading }
         .map { BookNow(it.id, it.title, it.author, it.currentPage, it.totalPages) }
 
+    override suspend fun finishedCountInYear(year: Int): Int =
+        ReadingRules.finishedIn(year, repository.observeAll().first())
+
     override suspend fun addPages(bookId: Long, pages: Int): BookNow? {
         val book = repository.book(bookId) ?: return null
         val step = pages.coerceAtLeast(1)

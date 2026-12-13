@@ -1,5 +1,7 @@
 package app.daylo.feature.workout.data.di
 
+import app.daylo.feature.workout.api.WorkoutAssistantApi
+import app.daylo.feature.workout.data.api.WorkoutAssistantApiImpl
 import app.daylo.feature.workout.data.repository.RoomWorkoutRepository
 import app.daylo.feature.workout.domain.repository.WorkoutRepository
 import app.daylo.feature.workout.domain.usecase.DeleteExerciseUseCase
@@ -25,6 +27,7 @@ import org.koin.dsl.module
 
 val workoutDataModule = module {
     single<WorkoutRepository> { RoomWorkoutRepository(get(), get(), get(), get()) }
+    factory<WorkoutAssistantApi> { WorkoutAssistantApiImpl(get(), get()) }
 
     factory { ObserveExercisesUseCase(get()) }
     factory { GetExerciseUseCase(get()) }

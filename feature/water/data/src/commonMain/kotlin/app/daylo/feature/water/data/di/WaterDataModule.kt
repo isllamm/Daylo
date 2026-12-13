@@ -1,6 +1,8 @@
 package app.daylo.feature.water.data.di
 
+import app.daylo.feature.water.api.WaterAssistantApi
 import app.daylo.feature.water.api.WaterToday
+import app.daylo.feature.water.data.api.WaterAssistantApiImpl
 import app.daylo.feature.water.data.api.WaterTodayProvider
 import app.daylo.feature.water.data.repository.WaterDataRepository
 import app.daylo.feature.water.data.repository.WaterNotificationGatewayImpl
@@ -19,6 +21,7 @@ val waterDataModule = module {
     single<WaterRepository> { WaterDataRepository(get(), get()) }
     single<WaterNotificationGateway> { WaterNotificationGatewayImpl(get()) }
     factory<WaterToday> { WaterTodayProvider(get(), get()) }
+    factory<WaterAssistantApi> { WaterAssistantApiImpl(get(), get()) }
 
     factory { ObserveWaterEntriesUseCase(get()) }
     factory { ObserveWaterSettingsUseCase(get()) }

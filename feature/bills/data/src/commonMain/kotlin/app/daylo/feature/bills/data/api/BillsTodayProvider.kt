@@ -1,8 +1,10 @@
 package app.daylo.feature.bills.data.api
 
+import app.daylo.core.common.Money
 import app.daylo.feature.bills.api.BillDue
 import app.daylo.feature.bills.api.BillsAssistantApi
 import app.daylo.feature.bills.api.BillsToday
+import app.daylo.feature.bills.domain.model.BillCycle
 import app.daylo.feature.bills.domain.repository.BillRepository
 import app.daylo.feature.bills.domain.usecase.MarkBillPaidUseCase
 import kotlinx.coroutines.flow.Flow
@@ -33,6 +35,21 @@ class BillsAssistantApiImpl(
         .filter { it.active }
         .sortedBy { it.nextDue }
         .map { BillDue(it.id, it.name, it.amount, it.nextDue) }
+
+    override suspend fun estimatedMonthlyTotal(): Money {
+        val sum = repository.observeAll().first()
+            .filter { it.active }
+            .sumOf { bill ->
+                val piasters = bill.amount.piasters
+                when (bill.cycle) {
+                    BillCycle.Monthly -> piasters
+                    BillCycle.Weekly -> piasters * 52L / 12L
+                    BillCycle.Yearly -> piasters / 12L
+                    BillCycle.EveryDays -> if (bill.everyDays > 0) piasters * 30L / bill.everyDays else piasters
+                }
+            }
+        return Money(sum)
+    }
 
     override suspend fun markPaid(billId: Long) {
         markBillPaid(billId)

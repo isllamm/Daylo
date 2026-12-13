@@ -63,3 +63,32 @@ interface MedicineExtractor {
         languageTag: String,
     ): MedicineExtractResult
 }
+
+data class NoteOrganizeData(
+    val suggestedTitle: String,
+    val summary: String,
+    val suggestedTags: List<String>,
+)
+
+sealed interface NoteOrganizeResult {
+    data class Success(val data: NoteOrganizeData) : NoteOrganizeResult
+    data object AiDisabled : NoteOrganizeResult
+    data object MissingApiKey : NoteOrganizeResult
+    data class RateLimited(val retryAfterSeconds: Int? = null) : NoteOrganizeResult
+    data object Offline : NoteOrganizeResult
+    data object Failed : NoteOrganizeResult
+}
+
+/** Suggests tags, concise title, and summary for a note or link. */
+interface NoteOrganizer {
+    fun observeReady(): Flow<Boolean>
+
+    suspend fun organize(
+        isLink: Boolean,
+        title: String,
+        body: String,
+        url: String,
+        existingTags: List<String>,
+        languageTag: String,
+    ): NoteOrganizeResult
+}

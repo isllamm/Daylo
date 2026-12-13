@@ -32,4 +32,12 @@
     <string name="note_deleted">تم حذف الملاحظة</string>
     <string name="note_error_empty">اكتب عنوانًا أو نصًا.</string>
     <string name="note_error_link">أضف عنوان ويب، مثل example.com.</string>
+    <string name="note_ai_organize">اقتراح وسوم وملخص</string>
+    <string name="note_ai_organizing">جارٍ التنظيم…</string>
+    <string name="note_ai_summary">ملخص المساعد</string>
+    <string name="note_ai_summary_hide">إخفاء</string>
+    <string name="note_ai_organized">تم تطبيق الاقتراحات</string>
+    <string name="note_ai_organize_rate_limited">تم بلوغ حد الباقة المجانية؛ جرّب بعد قليل</string>
+    <string name="note_ai_organize_offline">تعذّر الوصول إلى Gemini؛ تحقق من الإنترنت</string>
+    <string name="note_ai_organize_failed">تعذّر تنظيم هذه الملاحظة؛ حاول مرة أخرى</string>
 </resources>

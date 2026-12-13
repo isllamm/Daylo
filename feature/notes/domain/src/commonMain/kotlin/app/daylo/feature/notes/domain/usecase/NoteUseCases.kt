@@ -1,5 +1,7 @@
 package app.daylo.feature.notes.domain.usecase
 
+import app.daylo.feature.assistant.api.NoteOrganizeResult
+import app.daylo.feature.assistant.api.NoteOrganizer
 import app.daylo.feature.notes.domain.model.Note
 import app.daylo.feature.notes.domain.model.NoteDraft
 import app.daylo.feature.notes.domain.model.NoteError
@@ -81,4 +83,19 @@ class ReceiveShareUseCase(private val repository: NoteRepository) {
     private companion object {
         const val TITLE_MAX = 200
     }
+}
+
+class ObserveNoteOrganizeReadyUseCase(private val organizer: NoteOrganizer) {
+    operator fun invoke(): Flow<Boolean> = organizer.observeReady()
+}
+
+class OrganizeNoteUseCase(private val organizer: NoteOrganizer) {
+    suspend operator fun invoke(
+        isLink: Boolean,
+        title: String,
+        body: String,
+        url: String,
+        existingTags: List<String>,
+        languageTag: String,
+    ): NoteOrganizeResult = organizer.organize(isLink, title, body, url, existingTags, languageTag)
 }

@@ -4,11 +4,13 @@ import app.daylo.core.ai.AiClient
 import app.daylo.core.ai.AiConfig
 import app.daylo.core.ai.AiConfigRepository
 import app.daylo.core.ai.AiContentPart
+import app.daylo.core.ai.AiError
 import app.daylo.core.ai.AiModel
 import app.daylo.core.ai.AiRequest
 import app.daylo.core.ai.AiResult
 import app.daylo.core.ai.AiScope
 import app.daylo.core.ai.AiStep
+import app.daylo.core.ai.AiToolDeclaration
 import app.daylo.core.common.AppClock
 import app.daylo.core.common.today
 import app.daylo.feature.bills.api.BillDue
@@ -56,6 +58,7 @@ class GeminiAssistantGateway(
     private val billsApi: BillsAssistantApi,
     private val readingApi: ReadingAssistantApi,
     private val notesApi: NotesAssistantApi,
+    private val toolExecutor: LocalToolExecutor,
     private val clock: AppClock,
 ) : AssistantGateway {
 
@@ -85,43 +88,92 @@ class GeminiAssistantGateway(
 
         val today = clock.today()
         val snapshot = loadSnapshot(config, today)
-        val systemInstruction = buildSystemInstruction(context, config, snapshot, today, languageTag)
-        val steps = buildSteps(history, userText, imageJpeg)
+        val tools = toolExecutor.declarationsFor(config.allowedScopes)
+        val systemInstruction = buildSystemInstruction(context, config, snapshot, tools, today, languageTag)
+        var steps = buildSteps(history, userText, imageJpeg)
 
-        val request = AiRequest(
+        for (hop in 0 until MAX_TOOL_HOPS) {
+            val request = AiRequest(
+                model = config.model,
+                systemInstruction = systemInstruction,
+                steps = steps,
+                tools = tools,
+                responseJsonSchema = assistantSchema,
+                store = false,
+            )
+            when (val result = aiClient.generate(request)) {
+                is AiResult.Failure -> return AssistantSendResult.Failure(
+                    kind = result.error.toAssistantErrorKind(),
+                    retryAfterSeconds = (result.error as? AiError.RateLimited)?.retryAfterSeconds,
+                )
+                is AiResult.Success -> {
+                    val response = result.value
+                    if (response.toolCalls.isEmpty()) {
+                        return buildSuccessReply(
+                            rawText = response.text,
+                            allowedScopes = config.allowedScopes,
+                            snapshot = snapshot,
+                            today = today,
+                            hadImage = imageJpeg != null,
+                        )
+                    }
+                    val toolResults = response.toolCalls.map { call ->
+                        val output = toolExecutor.execute(call, config.allowedScopes, today)
+                        AiStep.FunctionResult(callId = call.id, name = call.name, resultJson = output)
+                    }
+                    steps = steps + response.rawModelSteps.map { AiStep.RawModelStep(it) } + toolResults
+                }
+            }
+        }
+
+        val finalRequest = AiRequest(
             model = config.model,
             systemInstruction = systemInstruction,
             steps = steps,
+            tools = emptyList(),
             responseJsonSchema = assistantSchema,
             store = false,
         )
-
-        return when (val result = aiClient.generate(request)) {
+        return when (val result = aiClient.generate(finalRequest)) {
             is AiResult.Failure -> AssistantSendResult.Failure(
                 kind = result.error.toAssistantErrorKind(),
-                retryAfterSeconds = (result.error as? app.daylo.core.ai.AiError.RateLimited)?.retryAfterSeconds,
+                retryAfterSeconds = (result.error as? AiError.RateLimited)?.retryAfterSeconds,
             )
-            is AiResult.Success -> {
-                val obj = parseJsonObject(result.value.text)
-                    ?: return AssistantSendResult.Success(AssistantReply(text = result.value.text.trim()))
-                val replyText = obj.str("reply").trim().ifEmpty { result.value.text.trim() }
-                val action = parseAction(
-                    obj = obj,
-                    allowedScopes = config.allowedScopes,
-                    snapshot = snapshot,
-                    today = today,
-                    hadImage = imageJpeg != null,
-                )
-                val isMedNotice = obj.boolOrNull("medical_notice") == true || action is ProposedAction.CreateMedicine
-                AssistantSendResult.Success(
-                    AssistantReply(
-                        text = replyText,
-                        action = action,
-                        medicalNotice = isMedNotice,
-                    ),
-                )
-            }
+            is AiResult.Success -> buildSuccessReply(
+                rawText = result.value.text,
+                allowedScopes = config.allowedScopes,
+                snapshot = snapshot,
+                today = today,
+                hadImage = imageJpeg != null,
+            )
         }
+    }
+
+    private fun buildSuccessReply(
+        rawText: String,
+        allowedScopes: Set<AiScope>,
+        snapshot: ContextSnapshot,
+        today: LocalDate,
+        hadImage: Boolean,
+    ): AssistantSendResult.Success {
+        val obj = parseJsonObject(rawText)
+            ?: return AssistantSendResult.Success(AssistantReply(text = rawText.trim()))
+        val replyText = obj.str("reply").trim().ifEmpty { rawText.trim() }
+        val action = parseAction(
+            obj = obj,
+            allowedScopes = allowedScopes,
+            snapshot = snapshot,
+            today = today,
+            hadImage = hadImage,
+        )
+        val isMedNotice = obj.boolOrNull("medical_notice") == true || action is ProposedAction.CreateMedicine
+        return AssistantSendResult.Success(
+            AssistantReply(
+                text = replyText,
+                action = action,
+                medicalNotice = isMedNotice,
+            ),
+        )
     }
 
     override suspend fun executeAction(action: ProposedAction): Boolean = runCatching {
@@ -208,6 +260,7 @@ class GeminiAssistantGateway(
         context: AssistantContext,
         config: AiConfig,
         snapshot: ContextSnapshot,
+        tools: List<AiToolDeclaration>,
         today: LocalDate,
         languageTag: String,
     ): String = buildString {
@@ -218,6 +271,9 @@ class GeminiAssistantGateway(
         appendLine("MEDICAL SAFETY: Never diagnose, prescribe, or recommend medical dosages. Help only with scheduling, reminders, and tracking what the user or label specifies.")
         appendLine("Output JSON matching the schema. Use action_type='none' for normal conversation or questions.")
         appendLine("Allowed data areas: ${config.allowedScopes.joinToString { it.name }}. Never propose an action for a disabled area.")
+        if (tools.isNotEmpty()) {
+            appendLine("When the user asks about their Daylo history, spending, medicine adherence, water, bills, savings, workouts, or notes, call the provided read-only tools before answering. Never invent numbers.")
+        }
         if (snapshot.medicines.isNotEmpty() || snapshot.todayDoses.isNotEmpty()) {
             val meds = snapshot.medicines.joinToString("; ") { "${it.id}:${it.name}(${it.dose})" }
             val open = snapshot.todayDoses.filter { it.status == DoseStatus.Open }
@@ -368,6 +424,8 @@ class GeminiAssistantGateway(
     )
 
     private companion object {
+        const val MAX_TOOL_HOPS = 4
+
         val assistantSchema = buildJsonObject {
             put("type", "object")
             put(

@@ -32,4 +32,12 @@
     <string name="note_deleted">Note deleted</string>
     <string name="note_error_empty">Write a title or some text.</string>
     <string name="note_error_link">Add a web address, like example.com.</string>
+    <string name="note_ai_organize">Suggest tags &amp; summary</string>
+    <string name="note_ai_organizing">Organizing…</string>
+    <string name="note_ai_summary">AI summary</string>
+    <string name="note_ai_summary_hide">Dismiss</string>
+    <string name="note_ai_organized">Suggestions applied</string>
+    <string name="note_ai_organize_rate_limited">Free-tier rate limit reached; try again shortly</string>
+    <string name="note_ai_organize_offline">Couldn’t reach Gemini; check your connection</string>
+    <string name="note_ai_organize_failed">Couldn’t organize this note; try again</string>
 </resources>

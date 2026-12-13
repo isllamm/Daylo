@@ -46,6 +46,9 @@ data class NoteEditState(
     val errors: Set<NoteError> = emptySet(),
     val saving: Boolean = false,
     val confirmDelete: Boolean = false,
+    val aiReady: Boolean = false,
+    val organizing: Boolean = false,
+    val aiSummary: String? = null,
 )
 
 sealed interface NoteEditIntent {
@@ -60,6 +63,8 @@ sealed interface NoteEditIntent {
     data object Delete : NoteEditIntent
     data object ConfirmDelete : NoteEditIntent
     data object CancelDelete : NoteEditIntent
+    data class OrganizeWithAi(val languageTag: String) : NoteEditIntent
+    data object DismissSummary : NoteEditIntent
     data object Back : NoteEditIntent
 }
 
@@ -67,6 +72,10 @@ sealed interface NoteEditEffect {
     data object Saved : NoteEditEffect
     data object Deleted : NoteEditEffect
     data class OpenUrl(val url: String) : NoteEditEffect
+    data object Organized : NoteEditEffect
+    data object OrganizeRateLimited : NoteEditEffect
+    data object OrganizeOffline : NoteEditEffect
+    data object OrganizeFailed : NoteEditEffect
     data object Back : NoteEditEffect
 }
 

@@ -61,7 +61,7 @@ class ArchitectureTest {
                 "Presentation files of $feature not found",
             )
         }
-        listOf("medicine", "water", "expenses", "bills", "reading", "notes", "assistant").forEach { feature ->
+        listOf("medicine", "water", "expenses", "bills", "reading", "notes", "savings", "workout", "assistant").forEach { feature ->
             kotlin.test.assertTrue(appFiles.any { "/feature/$feature/api/" in it.path }, "Api files of $feature not found")
         }
         kotlin.test.assertTrue(appFiles.any { "/core/backup/" in it.path }, "Backup files not found")

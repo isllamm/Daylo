@@ -29,6 +29,7 @@ import app.daylo.core.testing.FakeNotificationAccess
 import app.daylo.core.testing.runViewModelTest
 import app.daylo.core.ui.AppText
 import app.daylo.feature.assistant.api.MedicineExtractor
+import app.daylo.feature.assistant.api.NoteOrganizer
 import app.daylo.feature.assistant.api.ReceiptScanner
 import app.daylo.feature.assistant.domain.model.AssistantContext
 import app.daylo.feature.assistant.presentation.AssistantViewModel
@@ -49,6 +50,7 @@ import app.daylo.feature.notes.presentation.ShareViewModel
 import app.daylo.feature.reading.api.ReadingAssistantApi
 import app.daylo.feature.reading.presentation.BookEditViewModel
 import app.daylo.feature.reading.presentation.ReadingViewModel
+import app.daylo.feature.savings.api.SavingsAssistantApi
 import app.daylo.feature.savings.presentation.SavingsGoalEditViewModel
 import app.daylo.feature.savings.presentation.SavingsGoalViewModel
 import app.daylo.feature.savings.presentation.SavingsViewModel
@@ -56,8 +58,10 @@ import app.daylo.feature.settings.presentation.SettingsViewModel
 import app.daylo.feature.settings.presentation.ai.AiSettingsViewModel
 import app.daylo.feature.settings.presentation.backup.BackupViewModel
 import app.daylo.feature.today.presentation.TodayViewModel
+import app.daylo.feature.water.api.WaterAssistantApi
 import app.daylo.feature.water.presentation.WaterSettingsViewModel
 import app.daylo.feature.water.presentation.WaterViewModel
+import app.daylo.feature.workout.api.WorkoutAssistantApi
 import app.daylo.feature.workout.presentation.ExerciseEditViewModel
 import app.daylo.feature.workout.presentation.WorkoutDetailViewModel
 import app.daylo.feature.workout.presentation.WorkoutLogViewModel
@@ -139,11 +143,15 @@ class KoinGraphTest {
             assertNotNull(koin.get<AiConfigRepository>())
             assertNotNull(koin.get<ReceiptScanner>())
             assertNotNull(koin.get<MedicineExtractor>())
+            assertNotNull(koin.get<NoteOrganizer>())
             assertNotNull(koin.get<MedicineAssistantApi>())
+            assertNotNull(koin.get<WaterAssistantApi>())
             assertNotNull(koin.get<ExpensesAssistantApi>())
             assertNotNull(koin.get<BillsAssistantApi>())
             assertNotNull(koin.get<ReadingAssistantApi>())
             assertNotNull(koin.get<NotesAssistantApi>())
+            assertNotNull(koin.get<SavingsAssistantApi>())
+            assertNotNull(koin.get<WorkoutAssistantApi>())
 
             assertEquals(
                 setOf("medicine", "water", "bill", "backup"),

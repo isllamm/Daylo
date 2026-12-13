@@ -25,10 +25,21 @@ data class ActiveMedicineInfo(
     val strongAlert: Boolean,
 )
 
+data class MedicineAdherenceSummary(
+    val from: LocalDate,
+    val to: LocalDate,
+    val totalPlanned: Int,
+    val taken: Int,
+    val skipped: Int,
+    val missed: Int,
+    val adherencePercent: Int,
+)
+
 /** Medicine capability exposed to the Assistant feature without leaking domain/data details. */
 interface MedicineAssistantApi {
     suspend fun listActive(): List<ActiveMedicineInfo>
     suspend fun todayDoses(date: LocalDate): List<PlannedDose>
+    suspend fun adherenceSummary(from: LocalDate, to: LocalDate): MedicineAdherenceSummary
     suspend fun createMedicine(draft: MedicineQuickDraft): Long
     suspend fun markDose(medicineId: Long, date: LocalDate, time: LocalTime, taken: Boolean)
 }
