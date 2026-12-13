@@ -1,6 +1,7 @@
 package app.daylo.core.database.medicine
 
 import kotlinx.serialization.Serializable
+import androidx.room3.ColumnInfo
 import androidx.room3.Dao
 import androidx.room3.Entity
 import androidx.room3.ForeignKey
@@ -31,6 +32,7 @@ data class MedicineEntity(
     val endDate: Long?,
     val active: Boolean,
     val createdAt: Long,
+    @ColumnInfo(defaultValue = "0") val strongAlert: Boolean = false,
 )
 
 /** One reminder time of a medicine, as minutes after midnight in local time, on [days] (bit 0 = Monday ... bit 6 = Sunday). */

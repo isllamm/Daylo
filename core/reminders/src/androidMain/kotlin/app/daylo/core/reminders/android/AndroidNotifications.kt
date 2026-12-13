@@ -9,6 +9,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
+import android.media.AudioAttributes
+import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
 import app.daylo.core.reminders.R
@@ -30,12 +32,27 @@ internal object AndroidNotifications {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         names.forEach { (channel, name) ->
             val importance = when (channel) {
-                ReminderChannel.Medicine -> NotificationManager.IMPORTANCE_HIGH
+                ReminderChannel.Medicine, ReminderChannel.MedicineAlert -> NotificationManager.IMPORTANCE_HIGH
                 ReminderChannel.Water -> NotificationManager.IMPORTANCE_LOW
                 ReminderChannel.Bills -> NotificationManager.IMPORTANCE_DEFAULT
                 ReminderChannel.General -> NotificationManager.IMPORTANCE_DEFAULT
             }
-            manager.createNotificationChannel(NotificationChannel(channelId(channel), name, importance))
+            val notificationChannel = NotificationChannel(channelId(channel), name, importance)
+            if (channel == ReminderChannel.MedicineAlert) {
+                val alarmSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                    ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                notificationChannel.setSound(
+                    alarmSound,
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build(),
+                )
+                notificationChannel.enableVibration(true)
+                notificationChannel.vibrationPattern = longArrayOf(0L, 500L, 300L, 500L, 300L, 500L)
+                notificationChannel.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            }
+            manager.createNotificationChannel(notificationChannel)
         }
     }
 
@@ -54,10 +71,17 @@ internal object AndroidNotifications {
             .setColor(ACCENT)
             .setContentTitle(text.title)
             .setContentText(text.body)
-            .setCategory(Notification.CATEGORY_REMINDER)
+            .setCategory(if (channel == ReminderChannel.MedicineAlert) Notification.CATEGORY_ALARM else Notification.CATEGORY_REMINDER)
+            .setVisibility(if (channel == ReminderChannel.MedicineAlert) Notification.VISIBILITY_PUBLIC else Notification.VISIBILITY_PRIVATE)
             .setAutoCancel(true)
             .setShowWhen(true)
             .setWhen(System.currentTimeMillis())
+        if (channel == ReminderChannel.MedicineAlert) {
+            builder.setFullScreenIntent(
+                MedicineAlertActivity.launchPendingIntent(context, id, channel, text, buttons),
+                true,
+            )
+        }
         openAppIntent(context)?.let(builder::setContentIntent)
         buttons.forEach { button ->
             val icon = Icon.createWithResource(context, R.drawable.ic_stat_daylo)
@@ -68,6 +92,7 @@ internal object AndroidNotifications {
     }
 
     fun dismiss(context: Context, id: ReminderId) {
+        ActiveMedicineAlerts.finish(id.occurrenceKey)
         context.getSystemService(NotificationManager::class.java)?.cancel(id.occurrenceKey, NOTIFICATION_ID)
     }
 

@@ -52,11 +52,21 @@ class AndroidReminderScheduler(private val context: Context) : ReminderScheduler
     private fun schedule(reminder: PlannedReminder) {
         val operation = fireIntent(reminder.id, reminder, PendingIntent.FLAG_UPDATE_CURRENT) ?: return
         val at = reminder.at.toEpochMilliseconds()
-        if (Build.VERSION.SDK_INT >= 31 && !alarms.canScheduleExactAlarms()) {
-            alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, operation)
-        } else {
-            alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, operation)
+        val canExact = Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()
+        when {
+            !canExact -> alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, operation)
+            reminder.channel == ReminderChannel.MedicineAlert -> {
+                val info = AlarmManager.AlarmClockInfo(at, showClockIntent())
+                alarms.setAlarmClock(info, operation)
+            }
+            else -> alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, operation)
         }
+    }
+
+    private fun showClockIntent(): PendingIntent? {
+        val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return null
+        launch.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        return PendingIntent.getActivity(context, 0, launch, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
     private fun cancel(id: ReminderId) {

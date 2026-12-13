@@ -51,7 +51,9 @@ object ReminderPlanner {
         // iOS: keep the last slot for the "open Daylo" notice.
         val slots = if (keepAlive != null) max - 1 else max
         val medicineFirst = now + MEDICINE_FIRST_DAYS.days
-        val guaranteed = oneOffs.count { it.channel == ReminderChannel.Medicine && it.at < medicineFirst }
+        val guaranteed = oneOffs.count {
+            (it.channel == ReminderChannel.Medicine || it.channel == ReminderChannel.MedicineAlert) && it.at < medicineFirst
+        }
         val keptRepeating = if (repeating.size + guaranteed <= slots) repeating else emptyList()
         val keptOneOffs = oneOffs.take((slots - keptRepeating.size).coerceAtLeast(0))
 

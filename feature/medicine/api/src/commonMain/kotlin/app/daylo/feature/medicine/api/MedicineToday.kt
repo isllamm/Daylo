@@ -14,6 +14,7 @@ data class PlannedDose(
     val dose: String,
     val time: LocalTime,
     val status: DoseStatus,
+    val strongAlert: Boolean = false,
 )
 
 /** A medicine whose stock is at or below its refill level. */

@@ -53,6 +53,7 @@ import app.daylo.feature.medicine.presentation.resources.medicine_refill_soon
 import app.daylo.feature.medicine.presentation.resources.medicine_stock_not_tracked
 import app.daylo.feature.medicine.presentation.resources.medicine_stock_section
 import app.daylo.feature.medicine.presentation.resources.medicine_stock_value
+import app.daylo.feature.medicine.presentation.resources.medicine_strong_alert_badge
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.jetbrains.compose.resources.stringResource
@@ -108,7 +109,10 @@ fun MedicineDetailScreen(
         item {
             DayloCard {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    DayloIconSquare(DayloIcons.Pill, DayloSection.Medicine.color)
+                    DayloIconSquare(
+                        if (medicine.strongAlert) DayloIcons.Alarm else DayloIcons.Pill,
+                        if (medicine.strongAlert) DayloPalette.Yellow else DayloSection.Medicine.color,
+                    )
                     Column(Modifier.weight(1f)) {
                         if (medicine.dose.isNotBlank()) DayloText(medicine.dose, style = Daylo.type.heading)
                         DayloText(
@@ -116,6 +120,7 @@ fun MedicineDetailScreen(
                             color = Daylo.colors.textMuted,
                         )
                     }
+                    if (medicine.strongAlert) DayloChip(stringResource(Res.string.medicine_strong_alert_badge), DayloPalette.Yellow)
                 }
             }
         }

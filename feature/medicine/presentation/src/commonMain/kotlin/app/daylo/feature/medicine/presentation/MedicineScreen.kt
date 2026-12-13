@@ -61,6 +61,7 @@ import app.daylo.feature.medicine.presentation.resources.medicine_notifications_
 import app.daylo.feature.medicine.presentation.resources.medicine_refill_soon
 import app.daylo.feature.medicine.presentation.resources.medicine_skip_label
 import app.daylo.feature.medicine.presentation.resources.medicine_stock_left
+import app.daylo.feature.medicine.presentation.resources.medicine_strong_alert_badge
 import app.daylo.feature.medicine.presentation.resources.medicine_take
 import app.daylo.feature.medicine.presentation.resources.medicine_take_label
 import app.daylo.feature.medicine.presentation.resources.medicine_taken_toast
@@ -312,7 +313,12 @@ private fun MedicinesCard(medicines: List<MedicineItem>, onIntent: (MedicineInte
                 title = medicine.name,
                 subtitle = listOfNotNull(medicine.dose.ifBlank { null }, schedule).joinToString(" · "),
                 showDivider = index > 0,
-                leading = { DayloIconSquare(DayloIcons.Pill, DayloSection.Medicine.color) },
+                leading = {
+                    DayloIconSquare(
+                        if (medicine.strongAlert) DayloIcons.Alarm else DayloIcons.Pill,
+                        if (medicine.strongAlert) DayloPalette.Yellow else DayloSection.Medicine.color,
+                    )
+                },
                 trailing = {
                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         medicine.stock?.let {
@@ -323,6 +329,7 @@ private fun MedicinesCard(medicines: List<MedicineItem>, onIntent: (MedicineInte
                             )
                         }
                         if (medicine.needsRefill) DayloChip(stringResource(Res.string.medicine_refill_soon), DayloPalette.Yellow)
+                        if (medicine.strongAlert) DayloChip(stringResource(Res.string.medicine_strong_alert_badge), DayloPalette.Yellow)
                     }
                 },
                 onClick = { onIntent(MedicineIntent.Open(medicine.id)) },

@@ -248,7 +248,7 @@ class RoomBackupServiceTest {
             ),
         )
         dao.insertMedicines(
-            listOf(MedicineEntity(id = 1, name = "Vitamin D", dose = "1 pill", perDose = 1, stockCount = 30, refillAt = 5, startDate = 20_000, endDate = null, active = true, createdAt = 1)),
+            listOf(MedicineEntity(id = 1, name = "Vitamin D", dose = "1 pill", perDose = 1, stockCount = 30, refillAt = 5, startDate = 20_000, endDate = null, active = true, createdAt = 1, strongAlert = true)),
         )
         dao.insertMedicineSchedules(listOf(MedicineScheduleEntity(id = 1, medicineId = 1, minuteOfDay = 480, days = 127)))
         dao.insertDoseLogs(listOf(DoseLogEntity(id = 1, medicineId = 1, scheduledDate = 20_430, scheduledMinute = 480, status = "taken", actedAt = 2)))

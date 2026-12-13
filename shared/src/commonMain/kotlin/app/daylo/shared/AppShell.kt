@@ -53,6 +53,7 @@ import app.daylo.feature.water.presentation.WaterSettingsRoute
 import app.daylo.feature.workout.presentation.ExerciseEditRoute
 import app.daylo.feature.workout.presentation.WorkoutDetailRoute
 import app.daylo.feature.workout.presentation.WorkoutLogRoute
+import app.daylo.shared.alerts.DueDoseBannerHost
 import app.daylo.shared.health.HealthHub
 import app.daylo.shared.library.LibraryHub
 import app.daylo.shared.money.MoneyHub
@@ -63,6 +64,7 @@ import app.daylo.shared.navigation.LibrarySegment
 import app.daylo.shared.navigation.MoneySegment
 import app.daylo.shared.navigation.Tab
 import app.daylo.shared.resources.Res
+import app.daylo.shared.resources.alert_taken_toast
 import app.daylo.shared.resources.share_known
 import app.daylo.shared.resources.share_saved
 import app.daylo.shared.resources.tab_health
@@ -94,6 +96,12 @@ internal fun AppShell(
     })
     val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val tabBarInset = GlassTabBarDefaults.Height + GlassTabBarDefaults.Margin + navigationBar
+    val isRootTab = navigator.backStack.lastOrNull() in setOf(
+        AppKey.TodayRoot,
+        AppKey.HealthRoot,
+        AppKey.MoneyRoot,
+        AppKey.LibraryRoot,
+    )
 
     Box(Modifier.fillMaxSize().background(Daylo.colors.background)) {
         CompositionLocalProvider(LocalTabBarInset provides tabBarInset, LocalDayloToast provides toast) {
@@ -208,6 +216,20 @@ internal fun AppShell(
                 },
             )
         }
+
+        DueDoseBannerHost(
+            visible = isRootTab,
+            onOpenMedicine = {
+                navigator.healthSegment = HealthSegment.Medicine
+                navigator.openInTab(Tab.Health)
+            },
+            onTakenToast = { name -> toast.show(getString(Res.string.alert_taken_toast, name)) },
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .widthIn(max = TabBarMaxWidth)
+                .padding(horizontal = GlassTabBarDefaults.Margin)
+                .padding(bottom = tabBarInset + 8.dp),
+        )
 
         DayloToastHost(
             state = toast,

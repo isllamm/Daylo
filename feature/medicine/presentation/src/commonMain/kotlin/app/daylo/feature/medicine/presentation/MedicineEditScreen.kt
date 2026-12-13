@@ -51,6 +51,7 @@ import app.daylo.feature.medicine.domain.model.MedicineError
 import app.daylo.feature.medicine.presentation.resources.Res
 import app.daylo.feature.medicine.presentation.resources.medicine_add_time
 import app.daylo.feature.medicine.presentation.resources.medicine_add_title
+import app.daylo.feature.medicine.presentation.resources.medicine_alerts_section
 import app.daylo.feature.medicine.presentation.resources.medicine_days
 import app.daylo.feature.medicine.presentation.resources.medicine_dose
 import app.daylo.feature.medicine.presentation.resources.medicine_dose_hint
@@ -67,6 +68,8 @@ import app.daylo.feature.medicine.presentation.resources.medicine_remove_time
 import app.daylo.feature.medicine.presentation.resources.medicine_save
 import app.daylo.feature.medicine.presentation.resources.medicine_stock
 import app.daylo.feature.medicine.presentation.resources.medicine_stock_now
+import app.daylo.feature.medicine.presentation.resources.medicine_strong_alert
+import app.daylo.feature.medicine.presentation.resources.medicine_strong_alert_hint
 import app.daylo.feature.medicine.presentation.resources.medicine_time_n
 import app.daylo.feature.medicine.presentation.resources.medicine_times
 import app.daylo.feature.medicine.presentation.resources.medicine_track_stock
@@ -209,6 +212,19 @@ fun MedicineEditScreen(
                 }
                 DayloText(state.days.text(), style = Daylo.type.caption, color = Daylo.colors.textMuted)
                 ErrorText(MedicineError.NoDays in state.errors, stringResource(Res.string.medicine_error_days))
+            }
+        }
+
+        item { DayloSectionLabel(stringResource(Res.string.medicine_alerts_section)) }
+        item {
+            DayloCard {
+                DayloSwitchRow(
+                    title = stringResource(Res.string.medicine_strong_alert),
+                    subtitle = stringResource(Res.string.medicine_strong_alert_hint),
+                    checked = state.strongAlert,
+                    onCheckedChange = { onIntent(MedicineEditIntent.StrongAlert(it)) },
+                    color = DayloPalette.Yellow,
+                )
             }
         }
 

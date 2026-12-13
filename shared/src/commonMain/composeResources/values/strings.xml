@@ -17,6 +17,10 @@
     <string name="library_notes">Notes</string>
     <string name="share_saved">Saved to Daylo</string>
     <string name="share_known">You saved this link before</string>
+    <string name="alert_due_now">Dose due</string>
+    <string name="alert_take">Take</string>
+    <string name="alert_dismiss">Dismiss alert</string>
+    <string name="alert_taken_toast">%1$s: marked as taken</string>
     <string name="lock_title">Daylo is locked</string>
     <string name="lock_body">Open it with your fingerprint, face or screen lock.</string>
     <string name="lock_unlock">Unlock</string>

@@ -12,6 +12,9 @@ enum class ReminderChannel {
     /** Loud: doses must not be missed. */
     Medicine,
 
+    /** Alarm-style strong alert for critical doses. */
+    MedicineAlert,
+
     /** Quiet. */
     Water,
 

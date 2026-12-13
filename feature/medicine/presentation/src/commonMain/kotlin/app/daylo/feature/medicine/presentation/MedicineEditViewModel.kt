@@ -42,6 +42,7 @@ class MedicineEditStore(
                     stock = medicine.stock,
                     perDose = medicine.perDose,
                     refillAt = medicine.refillAt,
+                    strongAlert = medicine.strongAlert,
                 )
             }
         }
@@ -69,6 +70,7 @@ class MedicineEditStore(
             is MedicineEditIntent.Stock -> edit { copy(stock = intent.count) }
             is MedicineEditIntent.PerDose -> reduce { copy(perDose = intent.count.coerceIn(1, 20)) }
             is MedicineEditIntent.RefillAt -> reduce { copy(refillAt = intent.count.coerceIn(0, 999)) }
+            is MedicineEditIntent.StrongAlert -> reduce { copy(strongAlert = intent.on) }
             MedicineEditIntent.Save -> save()
             MedicineEditIntent.Back -> send(MedicineEditEffect.Done)
         }
@@ -97,6 +99,7 @@ class MedicineEditStore(
         perDose = perDose,
         stock = stock,
         refillAt = refillAt,
+        strongAlert = strongAlert,
     )
 
     private companion object {

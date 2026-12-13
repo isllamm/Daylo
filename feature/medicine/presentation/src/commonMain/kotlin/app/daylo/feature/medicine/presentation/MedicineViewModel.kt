@@ -69,7 +69,7 @@ class MedicineStore(
                 week = week,
                 weekTaken = sofar.count { it == DoseState.Taken },
                 weekPlanned = sofar.count { it != DoseState.Upcoming },
-                medicines = medicines.map { MedicineItem(it.id, it.name, it.dose, it.times, it.days, it.stock, it.needsRefill) },
+                medicines = medicines.map { MedicineItem(it.id, it.name, it.dose, it.times, it.days, it.stock, it.needsRefill, it.strongAlert) },
             )
         }
     }

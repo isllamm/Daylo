@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="medicine_channel">Medicine</string>
+    <string name="medicine_alert_channel">Medicine alerts (Alarm)</string>
+    <string name="medicine_alerts_section">Alert style</string>
+    <string name="medicine_strong_alert">Strong alert (alarm)</string>
+    <string name="medicine_strong_alert_hint">Rings like an alarm and shows over your lock screen so you don’t miss a dose.</string>
+    <string name="medicine_strong_alert_badge">Alarm</string>
     <string name="medicine_reminder_title">Time for %1$s</string>
     <string name="medicine_reminder_body_empty">Tap Mark taken when you have it.</string>
     <string name="medicine_follow_up_title">Still to take: %1$s</string>

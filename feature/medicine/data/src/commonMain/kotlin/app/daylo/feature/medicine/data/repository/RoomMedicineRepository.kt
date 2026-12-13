@@ -68,6 +68,7 @@ class RoomMedicineRepository(
                         endDate = null,
                         active = true,
                         createdAt = now.toEpochMilliseconds(),
+                        strongAlert = draft.strongAlert,
                     ),
                 )
             } else {
@@ -78,6 +79,7 @@ class RoomMedicineRepository(
                         perDose = draft.perDose,
                         stockCount = draft.stock,
                         refillAt = draft.refillAt,
+                        strongAlert = draft.strongAlert,
                     ),
                 )
                 existing.id
@@ -144,6 +146,7 @@ class RoomMedicineRepository(
         refillAt = refillAt,
         startDate = LocalDate.fromEpochDays(startDate),
         endDate = endDate?.let(LocalDate::fromEpochDays),
+        strongAlert = strongAlert,
     )
 
     private fun DoseLogEntity.toDomain(): DoseRecord? {

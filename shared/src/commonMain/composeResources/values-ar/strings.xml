@@ -17,6 +17,10 @@
     <string name="library_notes">الملاحظات</string>
     <string name="share_saved">تم الحفظ في Daylo</string>
     <string name="share_known">حفظت هذا الرابط من قبل</string>
+    <string name="alert_due_now">حان وقت الجرعة</string>
+    <string name="alert_take">تناول</string>
+    <string name="alert_dismiss">إخفاء التنبيه</string>
+    <string name="alert_taken_toast">%1$s: تم تسجيل الجرعة</string>
     <string name="lock_title">Daylo مقفل</string>
     <string name="lock_body">افتحه ببصمتك أو وجهك أو قفل الشاشة.</string>
     <string name="lock_unlock">فتح</string>

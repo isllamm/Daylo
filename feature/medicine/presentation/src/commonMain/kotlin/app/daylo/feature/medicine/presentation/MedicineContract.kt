@@ -31,6 +31,7 @@ data class MedicineItem(
     val days: Set<DayOfWeek>,
     val stock: Int?,
     val needsRefill: Boolean,
+    val strongAlert: Boolean = false,
 )
 
 sealed interface MedicineIntent {
@@ -90,6 +91,7 @@ data class MedicineEditState(
     val stock: Int? = null,
     val perDose: Int = 1,
     val refillAt: Int = 5,
+    val strongAlert: Boolean = false,
     /** Shown only after the first Save tap. */
     val errors: Set<MedicineError> = emptySet(),
     val saving: Boolean = false,
@@ -107,6 +109,7 @@ sealed interface MedicineEditIntent {
     data class Stock(val count: Int?) : MedicineEditIntent
     data class PerDose(val count: Int) : MedicineEditIntent
     data class RefillAt(val count: Int) : MedicineEditIntent
+    data class StrongAlert(val on: Boolean) : MedicineEditIntent
     data object Save : MedicineEditIntent
     data object Back : MedicineEditIntent
 }

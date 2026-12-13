@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="medicine_channel">الأدوية</string>
+    <string name="medicine_alert_channel">تنبيهات الدواء القوية</string>
+    <string name="medicine_alerts_section">نوع التنبيه</string>
+    <string name="medicine_strong_alert">تنبيه قوي (منبّه)</string>
+    <string name="medicine_strong_alert_hint">يرن كالمنبّه ويظهر فوق شاشة القفل حتى لا تفوتك الجرعة.</string>
+    <string name="medicine_strong_alert_badge">منبّه</string>
     <string name="medicine_reminder_title">حان وقت %1$s</string>
     <string name="medicine_reminder_body_empty">اضغط «تم التناول» بعد أن تأخذه.</string>
     <string name="medicine_follow_up_title">لم تأخذه بعد: %1$s</string>

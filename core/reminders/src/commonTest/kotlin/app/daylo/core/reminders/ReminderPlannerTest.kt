@@ -113,6 +113,41 @@ class ReminderPlannerTest {
     }
 
     @Test
+    fun strongMedicineAlertsKeepIosPriorityAndFollowUps() {
+        val strong = ReminderRule(
+            key = "medicine:9",
+            channel = ReminderChannel.MedicineAlert,
+            schedule = ReminderSchedule.Daily(
+                (8..20 step 2).map { LocalTime(it, 0) },
+                DayOfWeek.entries.toSet(),
+                LocalDate(2026, 1, 1),
+            ),
+            text = ReminderText("Time for Heart Pill", "1 tablet"),
+            followUp = FollowUp(15.minutes, ReminderText("Still to take: Heart Pill", "1 tablet")),
+        )
+        val androidPlan = ReminderPlanner.plan(listOf(strong), emptyList(), now, zone, android, null)
+        val firstDay = androidPlan.filter { it.id.occurrence == LocalDateTime(2026, 12, 10, 8, 0) }
+        assertEquals(listOf(Attempt.First, Attempt.FollowUp), firstDay.map { it.id.attempt })
+        assertTrue(firstDay.all { it.channel == ReminderChannel.MedicineAlert })
+
+        // 7 doses * 2 * 3 days = 42 slots (< 63): water still fits; if pushed over 63 with 12 doses, water gives way.
+        val busyStrong = ReminderRule(
+            key = "medicine:10",
+            channel = ReminderChannel.MedicineAlert,
+            schedule = ReminderSchedule.Daily(
+                (0..22 step 2).map { LocalTime(it, 30) },
+                DayOfWeek.entries.toSet(),
+                LocalDate(2026, 1, 1),
+            ),
+            text = ReminderText("Critical Pill", ""),
+            followUp = FollowUp(15.minutes, ReminderText("Still to take: Critical Pill", "")),
+        )
+        val crowded = ReminderPlanner.plan(listOf(busyStrong, water), emptyList(), now, zone, ios, keepAlive)
+        assertEquals(0, crowded.count { it.channel == ReminderChannel.Water })
+        assertTrue(crowded.count { it.channel == ReminderChannel.MedicineAlert } >= 63)
+    }
+
+    @Test
     fun nothingToRemindMeansNoKeepAliveNotice() {
         val plan = ReminderPlanner.plan(emptyList(), emptyList(), now, zone, ios, keepAlive)
         assertTrue(plan.isEmpty())

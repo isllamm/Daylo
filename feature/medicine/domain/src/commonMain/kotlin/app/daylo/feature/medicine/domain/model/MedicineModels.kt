@@ -17,6 +17,7 @@ data class Medicine(
     val refillAt: Int,
     val startDate: LocalDate,
     val endDate: LocalDate?,
+    val strongAlert: Boolean = false,
 ) {
     val needsRefill: Boolean get() = stock != null && stock <= refillAt
     val everyDay: Boolean get() = days.size == DayOfWeek.entries.size
@@ -46,6 +47,7 @@ data class MedicineDraft(
     val perDose: Int,
     val stock: Int?,
     val refillAt: Int,
+    val strongAlert: Boolean = false,
 )
 
 data class StockChange(val before: Int?, val after: Int?)

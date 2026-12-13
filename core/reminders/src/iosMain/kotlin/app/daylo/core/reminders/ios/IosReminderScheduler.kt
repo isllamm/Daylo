@@ -14,6 +14,7 @@ import platform.UserNotifications.UNNotificationAction
 import platform.UserNotifications.UNNotificationActionOptionNone
 import platform.UserNotifications.UNNotificationCategory
 import platform.UserNotifications.UNNotificationCategoryOptionNone
+import platform.UserNotifications.UNNotificationInterruptionLevel
 import platform.UserNotifications.UNNotificationRequest
 import platform.UserNotifications.UNNotificationSound
 import platform.UserNotifications.UNUserNotificationCenter
@@ -53,6 +54,9 @@ class IosReminderScheduler : ReminderScheduler {
         if (reminder.buttons.isNotEmpty()) content.setCategoryIdentifier(categoryId(reminder))
         // Water is quiet, like its Android channel.
         if (reminder.channel != ReminderChannel.Water) content.setSound(UNNotificationSound.defaultSound)
+        if (reminder.channel == ReminderChannel.MedicineAlert) {
+            content.setInterruptionLevel(UNNotificationInterruptionLevel.UNNotificationInterruptionLevelTimeSensitive)
+        }
 
         val trigger = if (immediate) {
             null

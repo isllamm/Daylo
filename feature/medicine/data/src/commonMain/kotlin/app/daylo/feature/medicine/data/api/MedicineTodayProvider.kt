@@ -30,7 +30,7 @@ class MedicineTodayProvider(
                         DoseAnswer.Skipped -> DoseStatus.Skipped
                         null -> DoseStatus.Open
                     }
-                    PlannedDose(medicine.id, medicine.name, medicine.dose, time, status)
+                    PlannedDose(medicine.id, medicine.name, medicine.dose, time, status, medicine.strongAlert)
                 }
             MedicineDay(
                 date = date,

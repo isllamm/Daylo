@@ -21,6 +21,7 @@ import app.daylo.feature.medicine.domain.repository.MedicineRepository
 import app.daylo.feature.medicine.domain.repository.RefillAlert
 import app.daylo.feature.medicine.domain.usecase.AnswerDoseUseCase
 import app.daylo.feature.medicine.presentation.resources.Res
+import app.daylo.feature.medicine.presentation.resources.medicine_alert_channel
 import app.daylo.feature.medicine.presentation.resources.medicine_channel
 import app.daylo.feature.medicine.presentation.resources.medicine_follow_up_title
 import app.daylo.feature.medicine.presentation.resources.medicine_mark_taken
@@ -67,7 +68,7 @@ class MedicineReminderSource(
             val body = medicine.dose.ifBlank { emptyBody }
             ReminderRule(
                 key = keyOf(medicine.id),
-                channel = ReminderChannel.Medicine,
+                channel = if (medicine.strongAlert) ReminderChannel.MedicineAlert else ReminderChannel.Medicine,
                 schedule = ReminderSchedule.Daily(medicine.times, medicine.days, medicine.startDate, medicine.endDate),
                 text = ReminderText(text.get(Res.string.medicine_reminder_title, medicine.name), body),
                 buttons = buttons,
@@ -77,8 +78,10 @@ class MedicineReminderSource(
         }
     }
 
-    override suspend fun channelNames(): Map<ReminderChannel, String> =
-        mapOf(ReminderChannel.Medicine to text.get(Res.string.medicine_channel))
+    override suspend fun channelNames(): Map<ReminderChannel, String> = mapOf(
+        ReminderChannel.Medicine to text.get(Res.string.medicine_channel),
+        ReminderChannel.MedicineAlert to text.get(Res.string.medicine_alert_channel),
+    )
 
     override suspend fun isDue(id: ReminderId): Boolean {
         val medicineId = medicineIdOf(id) ?: return false

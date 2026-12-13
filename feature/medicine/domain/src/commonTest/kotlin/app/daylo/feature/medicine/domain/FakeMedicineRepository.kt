@@ -58,6 +58,7 @@ class FakeMedicineRepository : MedicineRepository {
             refillAt = draft.refillAt,
             startDate = existing?.startDate ?: today,
             endDate = null,
+            strongAlert = draft.strongAlert,
         )
         medicines.update { list -> list.filter { it.id != saved.id } + saved }
         return saved.id
