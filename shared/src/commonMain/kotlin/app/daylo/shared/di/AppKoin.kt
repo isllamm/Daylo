@@ -1,5 +1,6 @@
 package app.daylo.shared.di
 
+import app.daylo.core.ai.DefaultAiApiKey
 import app.daylo.core.ai.di.aiModule
 import app.daylo.core.ai.di.platformAiModule
 import app.daylo.core.backup.di.backupModule
@@ -46,7 +47,7 @@ val sharedModule = module {
     single { TodaySummarySource(get(), get(), get(), get(), get()) }
 }
 
-fun appModules(): List<Module> = listOf(
+fun appModules(defaultAiApiKey: String? = null): List<Module> = listOf(
     commonModule,
     platformDatabaseModule,
     databaseModule,
@@ -59,6 +60,7 @@ fun appModules(): List<Module> = listOf(
     platformLockModule,
     lockModule,
     platformAiModule,
+    module { single { DefaultAiApiKey(defaultAiApiKey) } },
     aiModule,
     medicineDataModule,
     medicinePresentationModule,

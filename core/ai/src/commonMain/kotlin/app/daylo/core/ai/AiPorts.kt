@@ -2,6 +2,9 @@ package app.daylo.core.ai
 
 import kotlinx.coroutines.flow.Flow
 
+/** Optional build-time default Gemini API key injected on app startup. */
+data class DefaultAiApiKey(val value: String? = null)
+
 interface AiClient {
     suspend fun generate(request: AiRequest): AiResult<AiResponse>
     suspend fun testConnection(): AiResult<Unit>

@@ -15,10 +15,10 @@ class AndroidAppServices(
 )
 
 /** Starts the global Koin container once for Android and exposes process-level services. */
-fun initAndroidKoin(context: Context): AndroidAppServices {
+fun initAndroidKoin(context: Context, defaultAiApiKey: String? = null): AndroidAppServices {
     val koin = GlobalContext.getOrNull() ?: startKoin {
         androidContext(context.applicationContext)
-        modules(appModules())
+        modules(appModules(defaultAiApiKey = defaultAiApiKey))
     }.koin
     return AndroidAppServices(
         reminderEngine = koin.get(),

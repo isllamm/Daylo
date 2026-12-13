@@ -57,4 +57,38 @@ class DataStoreAiConfigRepositoryTest {
         assertFalse(cleared.hasApiKey)
         assertNull(cleared.keyHint)
     }
+
+    @Test
+    fun seedsDefaultKeyOnFreshInstallAndRespectsUserRemoval() = runTest {
+        val dir = Files.createTempDirectory("daylo-ai-default").toFile().apply { deleteOnExit() }
+        val dataStore = PreferenceDataStoreFactory.createWithPath(
+            produceFile = { dir.resolve("ai_default.preferences_pb").absolutePath.toPath() },
+        )
+        val keys = FakeKeyStorage()
+        val repo1 = DataStoreAiConfigRepository(dataStore, keys, DefaultAiApiKey("AIzaDefaultTestKey1234"))
+
+        val seeded = repo1.config.first()
+        assertTrue(seeded.enabled)
+        assertTrue(seeded.hasApiKey)
+        assertEquals("AIza…1234", seeded.keyHint)
+        assertEquals(AiModel.Lite, seeded.model)
+        assertEquals("AIzaDefaultTestKey1234", keys.value)
+
+        val rawPrefKeys = dataStore.data.first().asMap().keys.map { it.name }
+        assertTrue(rawPrefKeys.all { it.startsWith("device_") })
+
+        repo1.setEnabled(false)
+        val repo2 = DataStoreAiConfigRepository(dataStore, keys, DefaultAiApiKey("AIzaDefaultTestKey1234"))
+        val afterDisable = repo2.config.first()
+        assertFalse(afterDisable.enabled)
+        assertTrue(afterDisable.hasApiKey)
+
+        repo2.clearApiKey()
+        val repo3 = DataStoreAiConfigRepository(dataStore, keys, DefaultAiApiKey("AIzaDefaultTestKey1234"))
+        val afterClear = repo3.config.first()
+        assertFalse(afterClear.enabled)
+        assertFalse(afterClear.hasApiKey)
+        assertNull(afterClear.keyHint)
+        assertNull(keys.value)
+    }
 }

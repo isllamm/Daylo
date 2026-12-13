@@ -15,7 +15,12 @@ import kotlinx.coroutines.SupervisorJob
 
 class DayloApplication : Application(), ReminderHost, WidgetHost {
     /** The app's dependency container for the whole process. */
-    private val services: AndroidAppServices by lazy { initAndroidKoin(this) }
+    private val services: AndroidAppServices by lazy {
+        initAndroidKoin(
+            context = this,
+            defaultAiApiKey = BuildConfig.DEFAULT_GEMINI_API_KEY.ifBlank { null },
+        )
+    }
 
     /** Lives as long as the app process; the reminder engine watches the data in it. */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)

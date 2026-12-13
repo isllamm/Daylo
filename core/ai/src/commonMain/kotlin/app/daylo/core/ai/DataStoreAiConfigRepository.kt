@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -24,10 +25,13 @@ import okio.IOException
 class DataStoreAiConfigRepository(
     private val dataStore: DataStore<Preferences>,
     private val keyStorage: AiKeyStorage,
+    defaultApiKey: DefaultAiApiKey = DefaultAiApiKey(),
 ) : AiConfigRepository {
     private val mutex = Mutex()
     private val keyHint = MutableStateFlow<String?>(null)
     private var keyHydrated = false
+    private val defaultKeyNormalized: String? =
+        defaultApiKey.value?.filterNot { it.isWhitespace() }?.takeIf { it.isNotEmpty() }
 
     override val config: Flow<AiConfig> = combine(
         dataStore.data.catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error },
@@ -35,8 +39,9 @@ class DataStoreAiConfigRepository(
     ) { prefs, hint ->
         val disabledNames = prefs[DISABLED_SCOPES].orEmpty()
         val allowed = AiScope.entries.filterTo(linkedSetOf()) { it.name !in disabledNames }
+        val enabled = prefs[ENABLED] ?: (hint != null && prefs[DEFAULT_KEY_CLEARED] != true && defaultKeyNormalized != null)
         AiConfig(
-            enabled = prefs[ENABLED] ?: false,
+            enabled = enabled,
             hasApiKey = hint != null,
             keyHint = hint,
             model = AiModel.entries.firstOrNull { it.name == prefs[MODEL] } ?: AiModel.Lite,
@@ -47,7 +52,20 @@ class DataStoreAiConfigRepository(
     private suspend fun hydrateKeyHint() {
         mutex.withLock {
             if (!keyHydrated) {
-                keyHint.value = keyStorage.readKey()?.filterNot { it.isWhitespace() }?.takeIf { it.isNotEmpty() }?.let(::maskApiKey)
+                var stored = keyStorage.readKey()?.filterNot { it.isWhitespace() }?.takeIf { it.isNotEmpty() }
+                if (stored == null && defaultKeyNormalized != null) {
+                    val prefs = dataStore.data
+                        .catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error }
+                        .first()
+                    if (prefs[DEFAULT_KEY_CLEARED] != true) {
+                        keyStorage.writeKey(defaultKeyNormalized)
+                        if (prefs[ENABLED] == null) {
+                            dataStore.edit { it[ENABLED] = true }
+                        }
+                        stored = defaultKeyNormalized
+                    }
+                }
+                keyHint.value = stored?.let(::maskApiKey)
                 keyHydrated = true
             }
         }
@@ -65,6 +83,7 @@ class DataStoreAiConfigRepository(
             keyHint.value = maskApiKey(cleaned)
             keyHydrated = true
         }
+        dataStore.edit { it[DEFAULT_KEY_CLEARED] = false }
     }
 
     override suspend fun clearApiKey() {
@@ -73,7 +92,10 @@ class DataStoreAiConfigRepository(
             keyHint.value = null
             keyHydrated = true
         }
-        dataStore.edit { it[ENABLED] = false }
+        dataStore.edit {
+            it[ENABLED] = false
+            it[DEFAULT_KEY_CLEARED] = true
+        }
     }
 
     override suspend fun setModel(model: AiModel) {
@@ -92,5 +114,6 @@ class DataStoreAiConfigRepository(
         val ENABLED = booleanPreferencesKey("device_ai_enabled")
         val MODEL = stringPreferencesKey("device_ai_model")
         val DISABLED_SCOPES = stringSetPreferencesKey("device_ai_disabled_scopes")
+        val DEFAULT_KEY_CLEARED = booleanPreferencesKey("device_ai_default_key_cleared")
     }
 }
