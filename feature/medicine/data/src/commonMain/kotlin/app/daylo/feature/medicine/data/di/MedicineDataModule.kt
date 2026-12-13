@@ -1,6 +1,8 @@
 package app.daylo.feature.medicine.data.di
 
+import app.daylo.feature.medicine.api.MedicineAssistantApi
 import app.daylo.feature.medicine.api.MedicineToday
+import app.daylo.feature.medicine.data.api.MedicineAssistantApiImpl
 import app.daylo.feature.medicine.data.api.MedicineTodayProvider
 import app.daylo.feature.medicine.data.repository.MedicineNotificationGatewayImpl
 import app.daylo.feature.medicine.data.repository.RoomMedicineRepository
@@ -21,6 +23,7 @@ val medicineDataModule = module {
     single<MedicineRepository> { RoomMedicineRepository(get(), get(), get()) }
     single<MedicineNotificationGateway> { MedicineNotificationGatewayImpl(get()) }
     factory<MedicineToday> { MedicineTodayProvider(get(), get()) }
+    factory<MedicineAssistantApi> { MedicineAssistantApiImpl(get(), get(), get(), get()) }
 
     factory { ObserveMedicinesUseCase(get()) }
     factory { ObserveDoseRecordsUseCase(get()) }

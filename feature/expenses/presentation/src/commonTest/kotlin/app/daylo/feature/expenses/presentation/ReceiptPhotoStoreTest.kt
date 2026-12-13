@@ -1,8 +1,13 @@
 package app.daylo.feature.expenses.presentation
 
+import app.cash.turbine.test
 import app.daylo.core.common.Money
 import app.daylo.core.testing.TestAppClock
 import app.daylo.core.testing.runStoreTest
+import app.daylo.feature.assistant.api.ReceiptScanCategory
+import app.daylo.feature.assistant.api.ReceiptScanData
+import app.daylo.feature.assistant.api.ReceiptScanResult
+import app.daylo.feature.assistant.api.ReceiptScanner
 import app.daylo.feature.expenses.domain.model.Category
 import app.daylo.feature.expenses.domain.model.Expense
 import app.daylo.feature.expenses.domain.repository.ExpenseRepository
@@ -14,8 +19,10 @@ import app.daylo.feature.expenses.domain.usecase.GetExpenseUseCase
 import app.daylo.feature.expenses.domain.usecase.GetLastExpenseCategoryUseCase
 import app.daylo.feature.expenses.domain.usecase.LoadReceiptPhotoUseCase
 import app.daylo.feature.expenses.domain.usecase.ObserveCategoriesUseCase
+import app.daylo.feature.expenses.domain.usecase.ObserveReceiptScanReadyUseCase
 import app.daylo.feature.expenses.domain.usecase.SaveExpenseUseCase
 import app.daylo.feature.expenses.domain.usecase.SaveReceiptPhotoUseCase
+import app.daylo.feature.expenses.domain.usecase.ScanReceiptUseCase
 import app.daylo.feature.expenses.domain.usecase.TakeReceiptPhotoUseCase
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -24,6 +31,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.LocalDate
@@ -34,6 +42,7 @@ class ReceiptPhotoStoreTest {
     private val clock = TestAppClock(LocalDateTime(2026, 12, 10, 9, 0))
     private val photos = MemoryPhotos()
     private val repository = MemoryExpenses()
+    private val scanner = FakeScanner()
 
     private fun createStore(id: Long?, scope: CoroutineScope) = ExpenseEditStore(
         expenseId = id,
@@ -47,6 +56,8 @@ class ReceiptPhotoStoreTest {
         savePhoto = SaveReceiptPhotoUseCase(photos),
         loadPhoto = LoadReceiptPhotoUseCase(photos),
         deletePhoto = DeleteReceiptPhotoUseCase(photos),
+        observeReceiptScanReady = ObserveReceiptScanReadyUseCase(scanner),
+        scanReceipt = ScanReceiptUseCase(scanner),
         clock = clock,
     ).apply { attach(scope) }
 
@@ -92,6 +103,62 @@ class ReceiptPhotoStoreTest {
         assertTrue(store.state.value.photoMissing)
         store.onIntent(ExpenseEditIntent.Save)
         assertEquals("elsewhere.jpg", repository.rows.getValue(3).receipt)
+    }
+
+    @Test
+    fun scanningAReceiptFillsAmountNoteCategoryAndDate() = runStoreTest {
+        scanner.ready.value = true
+        scanner.nextResult = ReceiptScanResult.Success(
+            ReceiptScanData(
+                amount = Money(14_550),
+                date = LocalDate(2026, 12, 8),
+                note = "Grocery Store",
+                suggestedCategoryId = 1L,
+                merchant = "Carrefour",
+            ),
+        )
+        val store = createStore(null, backgroundScope)
+        assertTrue(store.state.value.aiReady)
+        photos.next = byteArrayOf(5, 6, 7)
+        store.onIntent(ExpenseEditIntent.AddPhoto(fromCamera = false))
+
+        store.effects.test {
+            store.onIntent(ExpenseEditIntent.ScanReceipt("en"))
+            assertEquals(ExpenseEditEffect.ReceiptScanned, awaitItem())
+        }
+        assertEquals(Money(14_550), store.state.value.amount)
+        assertEquals(LocalDate(2026, 12, 8), store.state.value.date)
+        assertEquals("Grocery Store", store.state.value.note)
+        assertEquals(1L, store.state.value.categoryId)
+        assertTrue(store.state.value.formVersion > 0)
+    }
+
+    @Test
+    fun scanningRateLimitedSendsRateLimitedEffect() = runStoreTest {
+        scanner.ready.value = true
+        scanner.nextResult = ReceiptScanResult.RateLimited(30)
+        val store = createStore(null, backgroundScope)
+        photos.next = byteArrayOf(5, 6, 7)
+        store.onIntent(ExpenseEditIntent.AddPhoto(fromCamera = true))
+
+        store.effects.test {
+            store.onIntent(ExpenseEditIntent.ScanReceipt("en"))
+            assertEquals(ExpenseEditEffect.ScanRateLimited, awaitItem())
+        }
+    }
+
+    private class FakeScanner : ReceiptScanner {
+        val ready = MutableStateFlow(false)
+        var nextResult: ReceiptScanResult = ReceiptScanResult.Failed
+
+        override fun observeReady(): Flow<Boolean> = ready
+
+        override suspend fun scan(
+            jpegBytes: ByteArray,
+            categories: List<ReceiptScanCategory>,
+            today: LocalDate,
+            languageTag: String,
+        ): ReceiptScanResult = nextResult
     }
 
     private class MemoryPhotos : ReceiptPhotos {

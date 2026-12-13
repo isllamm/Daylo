@@ -99,6 +99,12 @@ import app.daylo.feature.expenses.presentation.resources.expenses_receipt_missin
 import app.daylo.feature.expenses.presentation.resources.expenses_receipt_photo
 import app.daylo.feature.expenses.presentation.resources.expenses_receipt_remove
 import app.daylo.feature.expenses.presentation.resources.expenses_receipt_retake
+import app.daylo.feature.expenses.presentation.resources.expenses_receipt_scan
+import app.daylo.feature.expenses.presentation.resources.expenses_receipt_scan_failed
+import app.daylo.feature.expenses.presentation.resources.expenses_receipt_scan_offline
+import app.daylo.feature.expenses.presentation.resources.expenses_receipt_scan_rate_limited
+import app.daylo.feature.expenses.presentation.resources.expenses_receipt_scanned
+import app.daylo.feature.expenses.presentation.resources.expenses_receipt_scanning
 import app.daylo.feature.expenses.presentation.resources.expenses_receipt_smaller
 import app.daylo.feature.expenses.presentation.resources.expenses_save
 import app.daylo.feature.expenses.presentation.resources.expenses_saved
@@ -132,6 +138,10 @@ fun ExpenseEditRoute(
             }
             ExpenseEditEffect.Back -> onDone()
             ExpenseEditEffect.PhotoFailed -> toast.show(getString(Res.string.expenses_photo_failed))
+            ExpenseEditEffect.ReceiptScanned -> toast.show(getString(Res.string.expenses_receipt_scanned))
+            ExpenseEditEffect.ScanRateLimited -> toast.show(getString(Res.string.expenses_receipt_scan_rate_limited))
+            ExpenseEditEffect.ScanOffline -> toast.show(getString(Res.string.expenses_receipt_scan_offline))
+            ExpenseEditEffect.ScanFailed -> toast.show(getString(Res.string.expenses_receipt_scan_failed))
         }
     }
     ExpenseEditScreen(state, viewModel::onIntent)
@@ -358,7 +368,18 @@ private fun ReceiptCard(state: ExpenseEditState, onIntent: (ExpenseEditIntent) -
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PhotoButtons(state: ExpenseEditState, onIntent: (ExpenseEditIntent) -> Unit, hasPhoto: Boolean) {
+    val locale = LocalAppLocale.current
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (hasPhoto && state.photo != null && state.aiReady) {
+            DayloPillButton(
+                text = stringResource(if (state.scanningReceipt) Res.string.expenses_receipt_scanning else Res.string.expenses_receipt_scan),
+                onClick = { onIntent(ExpenseEditIntent.ScanReceipt(locale)) },
+                icon = DayloIcons.Sparkle,
+                enabled = !state.photoBusy && !state.scanningReceipt,
+                color = DayloPalette.Aqua,
+                compact = true,
+            )
+        }
         DayloPillButton(
             text = stringResource(if (hasPhoto) Res.string.expenses_receipt_retake else Res.string.expenses_receipt_camera),
             onClick = { onIntent(ExpenseEditIntent.AddPhoto(fromCamera = true)) },

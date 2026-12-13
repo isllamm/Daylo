@@ -52,4 +52,10 @@
     <string name="expenses_receipt_camera">التقط صورة</string>
     <string name="expenses_receipt_choose">اختر صورة</string>
     <string name="expenses_receipt_remove">إزالة</string>
+    <string name="expenses_receipt_scan">مسح بالذكاء الاصطناعي</string>
+    <string name="expenses_receipt_scanning">جارٍ المسح…</string>
+    <string name="expenses_receipt_scanned">تمت تعبئة الحقول — راجعها قبل الحفظ</string>
+    <string name="expenses_receipt_scan_rate_limited">تم بلوغ حد الباقة المجانية؛ جرّب بعد قليل</string>
+    <string name="expenses_receipt_scan_offline">تعذّر الوصول إلى Gemini؛ تحقق من الإنترنت</string>
+    <string name="expenses_receipt_scan_failed">تعذّر قراءة الإيصال؛ حاول مرة أخرى</string>
 </resources>

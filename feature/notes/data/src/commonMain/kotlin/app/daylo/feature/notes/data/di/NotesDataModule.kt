@@ -1,5 +1,7 @@
 package app.daylo.feature.notes.data.di
 
+import app.daylo.feature.notes.api.NotesAssistantApi
+import app.daylo.feature.notes.data.api.NotesAssistantApiImpl
 import app.daylo.feature.notes.data.repository.RoomNoteRepository
 import app.daylo.feature.notes.domain.repository.NoteRepository
 import app.daylo.feature.notes.domain.usecase.DeleteNoteUseCase
@@ -13,6 +15,7 @@ import org.koin.dsl.module
 
 val notesDataModule = module {
     single<NoteRepository> { RoomNoteRepository(get(), get(), get()) }
+    factory<NotesAssistantApi> { NotesAssistantApiImpl(get()) }
 
     factory { ObserveNotesUseCase(get()) }
     factory { ObserveNoteTagsUseCase(get()) }

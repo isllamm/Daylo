@@ -54,6 +54,7 @@ import app.daylo.feature.today.presentation.resources.Res
 import app.daylo.feature.today.presentation.resources.today_add_medicine
 import app.daylo.feature.today.presentation.resources.today_add_water
 import app.daylo.feature.today.presentation.resources.today_add_water_label
+import app.daylo.feature.today.presentation.resources.today_assistant
 import app.daylo.feature.today.presentation.resources.today_bill_due_in_days
 import app.daylo.feature.today.presentation.resources.today_bill_due_today
 import app.daylo.feature.today.presentation.resources.today_bill_due_tomorrow
@@ -105,6 +106,7 @@ private const val QUICK_WATER_ML = 250
 /** Connects the ViewModel to the screen. Navigation is passed in, so this feature knows no other feature. */
 @Composable
 fun TodayRoute(
+    onOpenAssistant: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenMedicine: () -> Unit,
     onAddMedicine: () -> Unit,
@@ -120,6 +122,7 @@ fun TodayRoute(
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onIntent(TodayIntent.Refresh) }
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
+            TodayEffect.OpenAssistant -> onOpenAssistant()
             TodayEffect.OpenSettings -> onOpenSettings()
             TodayEffect.OpenMedicine -> onOpenMedicine()
             TodayEffect.AddMedicine -> onAddMedicine()
@@ -153,11 +156,18 @@ fun TodayScreen(
                 title = stringResource(state.greeting.text()),
                 overline = state.date?.let { DayloFormat.longDate(it, language) },
                 trailing = {
-                    DayloIconButton(
-                        icon = DayloIcons.Settings,
-                        contentDescription = stringResource(Res.string.today_settings),
-                        onClick = { onIntent(TodayIntent.OpenSettings) },
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        DayloIconButton(
+                            icon = DayloIcons.Sparkle,
+                            contentDescription = stringResource(Res.string.today_assistant),
+                            onClick = { onIntent(TodayIntent.OpenAssistant) },
+                        )
+                        DayloIconButton(
+                            icon = DayloIcons.Settings,
+                            contentDescription = stringResource(Res.string.today_settings),
+                            onClick = { onIntent(TodayIntent.OpenSettings) },
+                        )
+                    }
                 },
             )
         }

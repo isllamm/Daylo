@@ -14,6 +14,8 @@ import app.daylo.core.reminders.ReminderSystemTexts
 import app.daylo.core.reminders.di.platformRemindersModule
 import app.daylo.core.reminders.di.remindersModule
 import app.daylo.core.ui.di.uiModule
+import app.daylo.feature.assistant.data.di.assistantDataModule
+import app.daylo.feature.assistant.presentation.di.assistantPresentationModule
 import app.daylo.feature.bills.data.di.billsDataModule
 import app.daylo.feature.bills.presentation.di.billsPresentationModule
 import app.daylo.feature.expenses.data.di.expensesDataModule
@@ -78,5 +80,7 @@ fun appModules(): List<Module> = listOf(
     todayPresentationModule,
     settingsDataModule,
     settingsPresentationModule,
+    assistantDataModule,
+    assistantPresentationModule,
     sharedModule,
 )

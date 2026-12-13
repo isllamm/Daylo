@@ -24,6 +24,10 @@ sealed interface AppKey {
     data object WaterSettings : AppKey { override val id = "water-settings" }
     data object Backup : AppKey { override val id = "backup" }
 
+    data class Assistant(val origin: AssistantOrigin = AssistantOrigin.Today) : AppKey {
+        override val id get() = "$ASSISTANT${origin.name.lowercase()}"
+    }
+
     data class MedicineDetail(val medicineId: Long) : AppKey {
         override val id get() = "$MEDICINE$medicineId"
     }
@@ -89,6 +93,7 @@ sealed interface AppKey {
         private const val WORKOUT_LOG = "workout-log/"
         private const val WORKOUT = "workout/"
         private const val EXERCISE_EDIT = "exercise-edit/"
+        private const val ASSISTANT = "assistant/"
         private const val NEW = "new"
         private const val NEW_LINK = "new-link"
         private val fixed by lazy { listOf(TodayRoot, HealthRoot, MoneyRoot, LibraryRoot, Settings, AiSettings, Gallery, WaterSettings, Backup) }
@@ -106,6 +111,9 @@ sealed interface AppKey {
             id.startsWith(WORKOUT_LOG) -> id.removePrefix(WORKOUT_LOG).toLongOrNull()?.let(::WorkoutLog)
             id.startsWith(WORKOUT) -> id.removePrefix(WORKOUT).toLongOrNull()?.let(::WorkoutDetail)
             id.startsWith(EXERCISE_EDIT) -> optionalId(id.removePrefix(EXERCISE_EDIT), ::ExerciseEdit)
+            id.startsWith(ASSISTANT) -> AssistantOrigin.entries.firstOrNull {
+                it.name.equals(id.removePrefix(ASSISTANT), ignoreCase = true)
+            }?.let(::Assistant)
             else -> null
         }
 
@@ -113,6 +121,19 @@ sealed interface AppKey {
         private fun optionalId(rest: String, make: (Long?) -> AppKey): AppKey? =
             if (rest == NEW) make(null) else rest.toLongOrNull()?.let(make)
     }
+}
+
+/** The tab/segment context from which the Assistant was opened. */
+enum class AssistantOrigin {
+    Today,
+    Medicine,
+    Water,
+    Workout,
+    Expenses,
+    Bills,
+    Savings,
+    Reading,
+    Notes,
 }
 
 /** The three parts of the Health tab. */

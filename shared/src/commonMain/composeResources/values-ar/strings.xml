@@ -4,6 +4,7 @@
     <string name="tab_health">الصحة</string>
     <string name="tab_money">المال</string>
     <string name="tab_library">المكتبة</string>
+    <string name="assistant_open">المساعد الذكي</string>
     <string name="money_expenses">المصروفات</string>
     <string name="money_bills">الفواتير</string>
     <string name="money_savings">الادخار</string>

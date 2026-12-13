@@ -4,6 +4,8 @@ import app.daylo.core.common.AppClock
 import app.daylo.core.common.today
 import app.daylo.core.common.udf.BaseUdfStore
 import app.daylo.core.ui.UdfViewModel
+import app.daylo.feature.assistant.api.ReceiptScanCategory
+import app.daylo.feature.assistant.api.ReceiptScanResult
 import app.daylo.feature.expenses.domain.model.ExpenseDraft
 import app.daylo.feature.expenses.domain.usecase.AddCategoryUseCase
 import app.daylo.feature.expenses.domain.usecase.DeleteExpenseUseCase
@@ -12,8 +14,10 @@ import app.daylo.feature.expenses.domain.usecase.GetExpenseUseCase
 import app.daylo.feature.expenses.domain.usecase.GetLastExpenseCategoryUseCase
 import app.daylo.feature.expenses.domain.usecase.LoadReceiptPhotoUseCase
 import app.daylo.feature.expenses.domain.usecase.ObserveCategoriesUseCase
+import app.daylo.feature.expenses.domain.usecase.ObserveReceiptScanReadyUseCase
 import app.daylo.feature.expenses.domain.usecase.SaveExpenseUseCase
 import app.daylo.feature.expenses.domain.usecase.SaveReceiptPhotoUseCase
+import app.daylo.feature.expenses.domain.usecase.ScanReceiptUseCase
 import app.daylo.feature.expenses.domain.usecase.TakeReceiptPhotoUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -34,13 +38,18 @@ class ExpenseEditStore(
     private val savePhoto: SaveReceiptPhotoUseCase,
     private val loadPhoto: LoadReceiptPhotoUseCase,
     private val deletePhoto: DeleteReceiptPhotoUseCase,
-    clock: AppClock,
+    private val observeReceiptScanReady: ObserveReceiptScanReadyUseCase,
+    private val scanReceipt: ScanReceiptUseCase,
+    private val clock: AppClock,
 ) : BaseUdfStore<ExpenseEditState, ExpenseEditIntent, ExpenseEditEffect>(
     clock.today().let { ExpenseEditState(isNew = expenseId == null, date = it, today = it) },
 ) {
     override fun onStart(scope: CoroutineScope) {
         observeCategories()
             .onEach { categories -> reduce { copy(categories = categories) } }
+            .launchIn(scope)
+        observeReceiptScanReady()
+            .onEach { ready -> reduce { copy(aiReady = ready) } }
             .launchIn(scope)
         scope.launch { load() }
     }
@@ -107,6 +116,7 @@ class ExpenseEditStore(
                 copy(photo = null, photoChanged = true, photoMissing = false, photoOpen = false)
             }
             ExpenseEditIntent.TogglePhoto -> reduce { copy(photoOpen = !photoOpen) }
+            is ExpenseEditIntent.ScanReceipt -> runScan(intent.languageTag)
             ExpenseEditIntent.Back -> send(ExpenseEditEffect.Back)
         }
     }
@@ -125,6 +135,54 @@ class ExpenseEditStore(
             reduce { copy(photoBusy = false) }
         }
         if (photo != null) reduce { copy(photo = photo, photoChanged = true, photoMissing = false) }
+    }
+
+    private suspend fun runScan(languageTag: String) {
+        val current = state.value
+        val photo = current.photo ?: return
+        if (current.scanningReceipt) return
+        val scanCategories = current.categories.map { category ->
+            ReceiptScanCategory(id = category.id, name = category.name.ifBlank { category.key.orEmpty() })
+        }
+        reduce { copy(scanningReceipt = true) }
+        val result = try {
+            scanReceipt(
+                jpegBytes = photo,
+                categories = scanCategories,
+                today = clock.today(),
+                languageTag = languageTag,
+            )
+        } catch (cancel: CancellationException) {
+            throw cancel
+        } catch (_: Exception) {
+            ReceiptScanResult.Failed
+        } finally {
+            reduce { copy(scanningReceipt = false) }
+        }
+        when (result) {
+            is ReceiptScanResult.Success -> {
+                val scanned = result.data
+                reduce {
+                    val nextDate = scanned.date?.let { minOf(it, today) } ?: date
+                    val nextNote = scanned.note.ifBlank { scanned.merchant }.ifBlank { note }.take(80)
+                    copy(
+                        formVersion = formVersion + 1,
+                        amount = scanned.amount ?: amount,
+                        date = nextDate,
+                        note = nextNote,
+                        categoryId = scanned.suggestedCategoryId ?: categoryId,
+                        errors = emptySet(),
+                    )
+                }
+                send(ExpenseEditEffect.ReceiptScanned)
+            }
+            is ReceiptScanResult.RateLimited -> send(ExpenseEditEffect.ScanRateLimited)
+            ReceiptScanResult.Offline -> send(ExpenseEditEffect.ScanOffline)
+            ReceiptScanResult.AiDisabled,
+            ReceiptScanResult.MissingApiKey,
+            ReceiptScanResult.Failed,
+            -> send(ExpenseEditEffect.ScanFailed)
+        }
     }
 
     /** A change that may fix a problem: once Save was tapped, the problems list follows the form. */

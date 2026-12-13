@@ -69,6 +69,8 @@ data class ExpenseEditState(
     val photoBusy: Boolean = false,
     /** The photo is shown whole instead of as a strip. */
     val photoOpen: Boolean = false,
+    val aiReady: Boolean = false,
+    val scanningReceipt: Boolean = false,
 )
 
 sealed interface ExpenseEditIntent {
@@ -90,6 +92,7 @@ sealed interface ExpenseEditIntent {
     data class AddPhoto(val fromCamera: Boolean) : ExpenseEditIntent
     data object RemovePhoto : ExpenseEditIntent
     data object TogglePhoto : ExpenseEditIntent
+    data class ScanReceipt(val languageTag: String) : ExpenseEditIntent
     data object Back : ExpenseEditIntent
 }
 
@@ -100,4 +103,8 @@ sealed interface ExpenseEditEffect {
 
     /** The camera or photo couldn't be opened; the screen stays. */
     data object PhotoFailed : ExpenseEditEffect
+    data object ReceiptScanned : ExpenseEditEffect
+    data object ScanRateLimited : ExpenseEditEffect
+    data object ScanOffline : ExpenseEditEffect
+    data object ScanFailed : ExpenseEditEffect
 }

@@ -5,6 +5,7 @@
     <string name="today_greeting_evening">مساء الخير</string>
     <string name="today_greeting_night">تصبح على خير</string>
     <string name="today_settings">الإعدادات</string>
+    <string name="today_assistant">المساعد الذكي</string>
     <string name="today_empty_title">يومك يبدأ هنا</string>
     <string name="today_empty_body">الأدوية والماء والمال والقراءة ستظهر هنا عندما تضيفها.</string>
     <string name="today_medicine">الأدوية</string>

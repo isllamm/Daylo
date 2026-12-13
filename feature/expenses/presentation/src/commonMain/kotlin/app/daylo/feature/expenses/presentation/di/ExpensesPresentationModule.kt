@@ -25,6 +25,8 @@ val expensesPresentationModule = module {
                 savePhoto = get(),
                 loadPhoto = get(),
                 deletePhoto = get(),
+                observeReceiptScanReady = get(),
+                scanReceipt = get(),
                 clock = get(),
             ),
         )

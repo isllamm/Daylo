@@ -2,7 +2,9 @@ package app.daylo.feature.expenses.data.di
 
 import app.daylo.core.database.seed.DatabaseSeeder
 import app.daylo.feature.expenses.api.ExpenseRecorder
+import app.daylo.feature.expenses.api.ExpensesAssistantApi
 import app.daylo.feature.expenses.api.ExpensesToday
+import app.daylo.feature.expenses.data.api.ExpensesAssistantApiImpl
 import app.daylo.feature.expenses.data.api.ExpensesTodayProvider
 import app.daylo.feature.expenses.data.api.RepositoryExpenseRecorder
 import app.daylo.feature.expenses.data.repository.BuiltInCategorySeeder
@@ -18,8 +20,10 @@ import app.daylo.feature.expenses.domain.usecase.GetLastExpenseCategoryUseCase
 import app.daylo.feature.expenses.domain.usecase.LoadReceiptPhotoUseCase
 import app.daylo.feature.expenses.domain.usecase.ObserveCategoriesUseCase
 import app.daylo.feature.expenses.domain.usecase.ObserveMonthExpensesUseCase
+import app.daylo.feature.expenses.domain.usecase.ObserveReceiptScanReadyUseCase
 import app.daylo.feature.expenses.domain.usecase.SaveExpenseUseCase
 import app.daylo.feature.expenses.domain.usecase.SaveReceiptPhotoUseCase
+import app.daylo.feature.expenses.domain.usecase.ScanReceiptUseCase
 import app.daylo.feature.expenses.domain.usecase.TakeReceiptPhotoUseCase
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -30,6 +34,7 @@ val expensesDataModule = module {
     single<ExpenseRepository> { RoomExpenseRepository(get(), get(), get(), get(), get()) }
     factory<ExpensesToday> { ExpensesTodayProvider(get()) }
     factory<ExpenseRecorder> { RepositoryExpenseRecorder(get()) }
+    factory<ExpensesAssistantApi> { ExpensesAssistantApiImpl(get()) }
 
     factory { ObserveCategoriesUseCase(get()) }
     factory { ObserveMonthExpensesUseCase(get()) }
@@ -42,4 +47,6 @@ val expensesDataModule = module {
     factory { SaveReceiptPhotoUseCase(get()) }
     factory { LoadReceiptPhotoUseCase(get()) }
     factory { DeleteReceiptPhotoUseCase(get()) }
+    factory { ObserveReceiptScanReadyUseCase(get()) }
+    factory { ScanReceiptUseCase(get()) }
 }

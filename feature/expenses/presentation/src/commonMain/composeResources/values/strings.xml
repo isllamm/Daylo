@@ -52,4 +52,10 @@
     <string name="expenses_receipt_camera">Take photo</string>
     <string name="expenses_receipt_choose">Choose photo</string>
     <string name="expenses_receipt_remove">Remove</string>
+    <string name="expenses_receipt_scan">Scan with AI</string>
+    <string name="expenses_receipt_scanning">Scanning…</string>
+    <string name="expenses_receipt_scanned">Receipt fields filled — review before saving</string>
+    <string name="expenses_receipt_scan_rate_limited">Free-tier rate limit reached; try again shortly</string>
+    <string name="expenses_receipt_scan_offline">Couldn’t reach Gemini; check your connection</string>
+    <string name="expenses_receipt_scan_failed">Couldn’t read this receipt; try again</string>
 </resources>

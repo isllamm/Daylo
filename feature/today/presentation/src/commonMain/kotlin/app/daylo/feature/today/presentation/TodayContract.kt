@@ -38,6 +38,7 @@ data class TodayState(
 sealed interface TodayIntent {
     /** Read the clock again (on start and when the screen comes back). */
     data object Refresh : TodayIntent
+    data object OpenAssistant : TodayIntent
     data object OpenSettings : TodayIntent
     data object OpenMedicine : TodayIntent
     data object AddMedicine : TodayIntent
@@ -53,6 +54,7 @@ sealed interface TodayIntent {
 }
 
 sealed interface TodayEffect {
+    data object OpenAssistant : TodayEffect
     data object OpenSettings : TodayEffect
     data object OpenMedicine : TodayEffect
     data object AddMedicine : TodayEffect

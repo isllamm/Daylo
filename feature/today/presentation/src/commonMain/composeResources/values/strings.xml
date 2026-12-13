@@ -5,6 +5,7 @@
     <string name="today_greeting_evening">Good evening</string>
     <string name="today_greeting_night">Good night</string>
     <string name="today_settings">Settings</string>
+    <string name="today_assistant">AI Assistant</string>
     <string name="today_empty_title">Your day starts here</string>
     <string name="today_empty_body">Medicine, water, money and reading will show up here as you add them.</string>
     <string name="today_medicine">Medicine</string>

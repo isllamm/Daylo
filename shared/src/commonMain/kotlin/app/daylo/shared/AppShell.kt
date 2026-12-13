@@ -35,6 +35,8 @@ import app.daylo.core.designsystem.gallery.DayloGalleryScreen
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloSection
 import app.daylo.core.ui.CollectEffects
+import app.daylo.feature.assistant.domain.model.AssistantContext
+import app.daylo.feature.assistant.presentation.AssistantRoute
 import app.daylo.feature.bills.presentation.BillEditRoute
 import app.daylo.feature.expenses.presentation.ExpenseEditRoute
 import app.daylo.feature.medicine.presentation.MedicineDetailRoute
@@ -60,6 +62,7 @@ import app.daylo.shared.library.LibraryHub
 import app.daylo.shared.money.MoneyHub
 import app.daylo.shared.navigation.AppKey
 import app.daylo.shared.navigation.AppNavigator
+import app.daylo.shared.navigation.AssistantOrigin
 import app.daylo.shared.navigation.HealthSegment
 import app.daylo.shared.navigation.LibrarySegment
 import app.daylo.shared.navigation.MoneySegment
@@ -122,6 +125,7 @@ internal fun AppShell(
                 entryProvider = entryProvider {
                     entry<AppKey.TodayRoot>(metadata = tabRootMetadata) {
                         TodayRoute(
+                            onOpenAssistant = { navigator.navigate(AppKey.Assistant(AssistantOrigin.Today)) },
                             onOpenSettings = { navigator.navigate(AppKey.Settings) },
                             onOpenMedicine = {
                                 navigator.healthSegment = HealthSegment.Medicine
@@ -214,6 +218,21 @@ internal fun AppShell(
                         )
                     }
                     entry<AppKey.AiSettings> { AiSettingsRoute(onBack = { navigator.goBack() }) }
+                    entry<AppKey.Assistant> { key ->
+                        AssistantRoute(
+                            context = key.origin.toContext(),
+                            onBack = { navigator.goBack() },
+                            onOpenAiSettings = { navigator.navigate(AppKey.AiSettings) },
+                            onEditMedicine = {
+                                navigator.healthSegment = HealthSegment.Medicine
+                                navigator.openInTab(Tab.Health, AppKey.MedicineEdit(null))
+                            },
+                            onEditExpense = {
+                                navigator.moneySegment = MoneySegment.Expenses
+                                navigator.openInTab(Tab.Money, AppKey.ExpenseEdit(null))
+                            },
+                        )
+                    }
                     entry<AppKey.Gallery> { DayloGalleryScreen(onBack = { navigator.goBack() }) }
                     entry<AppKey.Backup> { BackupRoute(onBack = { navigator.goBack() }) }
                 },
@@ -295,4 +314,16 @@ private fun Tab.item(): GlassTabItem = when (this) {
     Tab.Health -> GlassTabItem(stringResource(Res.string.tab_health), DayloIcons.Health, DayloSection.Medicine.color)
     Tab.Money -> GlassTabItem(stringResource(Res.string.tab_money), DayloIcons.Money, DayloSection.Expenses.color)
     Tab.Library -> GlassTabItem(stringResource(Res.string.tab_library), DayloIcons.Library, DayloSection.Reading.color)
+}
+
+private fun AssistantOrigin.toContext(): AssistantContext = when (this) {
+    AssistantOrigin.Today -> AssistantContext.Today
+    AssistantOrigin.Medicine -> AssistantContext.Medicine
+    AssistantOrigin.Water -> AssistantContext.Water
+    AssistantOrigin.Workout -> AssistantContext.Workout
+    AssistantOrigin.Expenses -> AssistantContext.Expenses
+    AssistantOrigin.Bills -> AssistantContext.Bills
+    AssistantOrigin.Savings -> AssistantContext.Savings
+    AssistantOrigin.Reading -> AssistantContext.Reading
+    AssistantOrigin.Notes -> AssistantContext.Notes
 }

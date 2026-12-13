@@ -28,16 +28,25 @@ import app.daylo.core.reminders.ReminderSource
 import app.daylo.core.testing.FakeNotificationAccess
 import app.daylo.core.testing.runViewModelTest
 import app.daylo.core.ui.AppText
+import app.daylo.feature.assistant.api.MedicineExtractor
+import app.daylo.feature.assistant.api.ReceiptScanner
+import app.daylo.feature.assistant.domain.model.AssistantContext
+import app.daylo.feature.assistant.presentation.AssistantViewModel
+import app.daylo.feature.bills.api.BillsAssistantApi
 import app.daylo.feature.bills.presentation.BillEditViewModel
 import app.daylo.feature.bills.presentation.BillsViewModel
+import app.daylo.feature.expenses.api.ExpensesAssistantApi
 import app.daylo.feature.expenses.presentation.ExpenseEditViewModel
 import app.daylo.feature.expenses.presentation.ExpensesViewModel
+import app.daylo.feature.medicine.api.MedicineAssistantApi
 import app.daylo.feature.medicine.presentation.MedicineDetailViewModel
 import app.daylo.feature.medicine.presentation.MedicineEditViewModel
 import app.daylo.feature.medicine.presentation.MedicineViewModel
+import app.daylo.feature.notes.api.NotesAssistantApi
 import app.daylo.feature.notes.presentation.NoteEditViewModel
 import app.daylo.feature.notes.presentation.NotesViewModel
 import app.daylo.feature.notes.presentation.ShareViewModel
+import app.daylo.feature.reading.api.ReadingAssistantApi
 import app.daylo.feature.reading.presentation.BookEditViewModel
 import app.daylo.feature.reading.presentation.ReadingViewModel
 import app.daylo.feature.savings.presentation.SavingsGoalEditViewModel
@@ -128,6 +137,13 @@ class KoinGraphTest {
             assertNotNull(koin.get<AppText>())
             assertNotNull(koin.get<AiClient>())
             assertNotNull(koin.get<AiConfigRepository>())
+            assertNotNull(koin.get<ReceiptScanner>())
+            assertNotNull(koin.get<MedicineExtractor>())
+            assertNotNull(koin.get<MedicineAssistantApi>())
+            assertNotNull(koin.get<ExpensesAssistantApi>())
+            assertNotNull(koin.get<BillsAssistantApi>())
+            assertNotNull(koin.get<ReadingAssistantApi>())
+            assertNotNull(koin.get<NotesAssistantApi>())
 
             assertEquals(
                 setOf("medicine", "water", "bill", "backup"),
@@ -170,6 +186,7 @@ class KoinGraphTest {
             resolveVm(WorkoutDetailViewModel::class) { koin.get { parametersOf(1L) } }
             resolveVm(ExerciseEditViewModel::class) { koin.get { parametersOf(null) } }
             resolveVm(ExerciseEditViewModel::class) { koin.get { parametersOf(1L) } }
+            resolveVm(AssistantViewModel::class) { koin.get { parametersOf(AssistantContext.Today) } }
         } finally {
             vmStore.clear()
             koin.get<AppDatabase>().close()

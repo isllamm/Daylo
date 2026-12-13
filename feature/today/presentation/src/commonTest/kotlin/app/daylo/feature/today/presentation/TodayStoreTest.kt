@@ -153,6 +153,8 @@ class TodayStoreTest {
         store.effects.test {
             store.onIntent(TodayIntent.OpenSettings)
             assertEquals(TodayEffect.OpenSettings, awaitItem())
+            store.onIntent(TodayIntent.OpenAssistant)
+            assertEquals(TodayEffect.OpenAssistant, awaitItem())
         }
     }
 

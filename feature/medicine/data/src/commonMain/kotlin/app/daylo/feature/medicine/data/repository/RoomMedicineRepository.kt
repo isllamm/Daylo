@@ -65,7 +65,7 @@ class RoomMedicineRepository(
                         stockCount = draft.stock,
                         refillAt = draft.refillAt,
                         startDate = today.toEpochDays(),
-                        endDate = null,
+                        endDate = draft.endDate?.toEpochDays(),
                         active = true,
                         createdAt = now.toEpochMilliseconds(),
                         strongAlert = draft.strongAlert,
@@ -79,6 +79,7 @@ class RoomMedicineRepository(
                         perDose = draft.perDose,
                         stockCount = draft.stock,
                         refillAt = draft.refillAt,
+                        endDate = draft.endDate?.toEpochDays() ?: existing.endDate,
                         strongAlert = draft.strongAlert,
                     ),
                 )

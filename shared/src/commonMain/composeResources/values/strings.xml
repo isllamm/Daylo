@@ -4,6 +4,7 @@
     <string name="tab_health">Health</string>
     <string name="tab_money">Money</string>
     <string name="tab_library">Library</string>
+    <string name="assistant_open">AI Assistant</string>
     <string name="money_expenses">Expenses</string>
     <string name="money_bills">Bills</string>
     <string name="money_savings">Savings</string>

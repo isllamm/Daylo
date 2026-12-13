@@ -48,6 +48,7 @@ data class MedicineDraft(
     val stock: Int?,
     val refillAt: Int,
     val strongAlert: Boolean = false,
+    val endDate: LocalDate? = null,
 )
 
 data class StockChange(val before: Int?, val after: Int?)

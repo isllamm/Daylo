@@ -70,6 +70,7 @@ class TodayStore(
                 val allowed = checkNotifications()
                 reduce { copy(notificationsOff = !allowed) }
             }
+            TodayIntent.OpenAssistant -> send(TodayEffect.OpenAssistant)
             TodayIntent.OpenSettings -> send(TodayEffect.OpenSettings)
             TodayIntent.OpenMedicine -> send(TodayEffect.OpenMedicine)
             TodayIntent.AddMedicine -> send(TodayEffect.AddMedicine)

@@ -1,5 +1,8 @@
 package app.daylo.feature.expenses.domain.usecase
 
+import app.daylo.feature.assistant.api.ReceiptScanCategory
+import app.daylo.feature.assistant.api.ReceiptScanResult
+import app.daylo.feature.assistant.api.ReceiptScanner
 import app.daylo.feature.expenses.domain.model.Category
 import app.daylo.feature.expenses.domain.model.Expense
 import app.daylo.feature.expenses.domain.model.ExpenseDraft
@@ -7,6 +10,7 @@ import app.daylo.feature.expenses.domain.model.ExpenseError
 import app.daylo.feature.expenses.domain.repository.ExpenseRepository
 import app.daylo.feature.expenses.domain.repository.ReceiptPhotos
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 
 class ObserveCategoriesUseCase(private val repository: ExpenseRepository) {
@@ -69,4 +73,17 @@ class LoadReceiptPhotoUseCase(private val photos: ReceiptPhotos) {
 
 class DeleteReceiptPhotoUseCase(private val photos: ReceiptPhotos) {
     suspend operator fun invoke(name: String) = photos.delete(name)
+}
+
+class ObserveReceiptScanReadyUseCase(private val scanner: ReceiptScanner) {
+    operator fun invoke(): Flow<Boolean> = scanner.observeReady()
+}
+
+class ScanReceiptUseCase(private val scanner: ReceiptScanner) {
+    suspend operator fun invoke(
+        jpegBytes: ByteArray,
+        categories: List<ReceiptScanCategory>,
+        today: LocalDate,
+        languageTag: String,
+    ): ReceiptScanResult = scanner.scan(jpegBytes, categories, today, languageTag)
 }
