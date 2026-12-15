@@ -71,3 +71,18 @@ interface BatteryOptimization {
 
     fun openSettings()
 }
+
+/** Snapshot of device alarm stream & notification permissions for prayer alarm diagnostics. */
+data class AlarmAudioStatus(
+    val alarmVolumePercent: Int,
+    val isRingerSilent: Boolean,
+    val notificationsAllowed: Boolean,
+    val canScheduleExactAlarms: Boolean,
+)
+
+/** Lets the app inspect/adjust alarm stream volume and silence any ringing prayer alarm. */
+interface AlarmAudioControl {
+    fun status(): AlarmAudioStatus
+    fun showAlarmVolumeUi()
+    fun stopActiveAlarm()
+}

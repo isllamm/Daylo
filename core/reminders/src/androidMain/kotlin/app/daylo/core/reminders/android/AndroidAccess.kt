@@ -2,9 +2,11 @@ package app.daylo.core.reminders.android
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.AlarmManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
@@ -12,6 +14,8 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
+import app.daylo.core.reminders.AlarmAudioControl
+import app.daylo.core.reminders.AlarmAudioStatus
 import app.daylo.core.reminders.BatteryOptimization
 import app.daylo.core.reminders.NotificationAccess
 import java.lang.ref.WeakReference
@@ -102,5 +106,37 @@ class AndroidBatteryOptimization(private val context: Context) : BatteryOptimiza
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val list = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         runCatching { context.startActivity(direct) }.onFailure { runCatching { context.startActivity(list) } }
+    }
+}
+
+class AndroidAlarmAudioControl(private val context: Context) : AlarmAudioControl {
+    override fun status(): AlarmAudioStatus {
+        val audio = context.getSystemService(AudioManager::class.java)
+        val alarmMax = audio?.getStreamMaxVolume(AudioManager.STREAM_ALARM)?.coerceAtLeast(1) ?: 1
+        val alarmCurrent = audio?.getStreamVolume(AudioManager.STREAM_ALARM) ?: alarmMax
+        val volumePercent = ((alarmCurrent * 100f) / alarmMax).toInt().coerceIn(0, 100)
+        val isSilent = audio != null && audio.ringerMode != AudioManager.RINGER_MODE_NORMAL
+        val alarms = context.getSystemService(AlarmManager::class.java)
+        val canExact = Build.VERSION.SDK_INT < 31 || (alarms?.canScheduleExactAlarms() == true)
+        return AlarmAudioStatus(
+            alarmVolumePercent = volumePercent,
+            isRingerSilent = isSilent,
+            notificationsAllowed = AndroidNotifications.canPost(context),
+            canScheduleExactAlarms = canExact,
+        )
+    }
+
+    override fun showAlarmVolumeUi() {
+        runCatching {
+            context.getSystemService(AudioManager::class.java)?.adjustStreamVolume(
+                AudioManager.STREAM_ALARM,
+                AudioManager.ADJUST_SAME,
+                AudioManager.FLAG_SHOW_UI,
+            )
+        }
+    }
+
+    override fun stopActiveAlarm() {
+        PrayerAlarmService.stop(context)
     }
 }

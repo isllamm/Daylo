@@ -94,7 +94,7 @@ class MedicineReminderSource(
         val answer = when (action) {
             ReminderAction.Taken -> DoseAnswer.Taken
             ReminderAction.Skip -> DoseAnswer.Skipped
-            ReminderAction.Snooze -> return
+            ReminderAction.Snooze, ReminderAction.Stop -> return
         }
         answerDose(medicineId, id.occurrence.date, id.occurrence.time, answer)
     }

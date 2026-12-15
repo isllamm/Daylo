@@ -57,6 +57,17 @@ class ReminderEngineTest {
     }
 
     @Test
+    fun stopActionDismissesWithoutCallingSourceAndClearsSnooze() = runTest {
+        val id = ReminderId("medicine:1", dose, Attempt.First)
+        snoozes.put(ReminderSnoozeEntity(id.occurrenceKey, id.ruleKey, dose.toString(), 99))
+        engine.onAction(id, ReminderAction.Stop)
+
+        assertTrue(source.actions.isEmpty())
+        assertTrue(snoozes.all().isEmpty())
+        assertEquals(listOf(id), scheduler.dismissed)
+    }
+
+    @Test
     fun aDoneDoseIsNotShown() = runTest {
         val id = ReminderId("medicine:1", dose, Attempt.FollowUp)
         assertTrue(engine.shouldShow(id))

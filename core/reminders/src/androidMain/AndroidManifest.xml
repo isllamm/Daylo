@@ -5,7 +5,10 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- Exact alarms so battery saving can't delay a dose. Fine here: Daylo is not on the Play Store. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Exact alarms so battery saving can't delay a dose or prayer alarm. Fine here: Daylo is not on the Play Store. -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission
         android:name="android.permission.SCHEDULE_EXACT_ALARM"
@@ -21,29 +24,17 @@
             android:showOnLockScreen="true"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:turnScreenOn="true" />
+        <service
+            android:name="app.daylo.core.reminders.android.PrayerAlarmService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
         <receiver
             android:name="app.daylo.core.reminders.android.ReminderAlarmReceiver"
             android:exported="false" />
-        <activity
-            android:name="app.daylo.core.reminders.android.MedicineAlertActivity"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:launchMode="singleTop"
-            android:showOnLockScreen="true"
-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
-            android:turnScreenOn="true" />
         <receiver
             android:name="app.daylo.core.reminders.android.ReminderActionReceiver"
             android:exported="false" />
         <!-- Plan again after a restart, an app update or a clock / time zone change. -->
-        <activity
-            android:name="app.daylo.core.reminders.android.MedicineAlertActivity"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:launchMode="singleTop"
-            android:showOnLockScreen="true"
-            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
-            android:turnScreenOn="true" />
         <receiver
             android:name="app.daylo.core.reminders.android.ReminderSystemReceiver"
             android:exported="true">

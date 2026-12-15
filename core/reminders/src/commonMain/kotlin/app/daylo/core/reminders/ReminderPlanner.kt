@@ -52,7 +52,10 @@ object ReminderPlanner {
         val slots = if (keepAlive != null) max - 1 else max
         val medicineFirst = now + MEDICINE_FIRST_DAYS.days
         val guaranteed = oneOffs.count {
-            (it.channel == ReminderChannel.Medicine || it.channel == ReminderChannel.MedicineAlert) && it.at < medicineFirst
+            (it.channel == ReminderChannel.Medicine ||
+                it.channel == ReminderChannel.MedicineAlert ||
+                it.channel == ReminderChannel.PrayerAlert) &&
+                it.at < medicineFirst
         }
         val keptRepeating = if (repeating.size + guaranteed <= slots) repeating else emptyList()
         val keptOneOffs = oneOffs.take((slots - keptRepeating.size).coerceAtLeast(0))
@@ -134,6 +137,7 @@ object ReminderPlanner {
         local = at.toLocalDateTime(zone),
         text = text,
         buttons = rule.buttons,
+        sound = rule.sound,
     )
 
     private fun ReminderRule.timesOn(date: LocalDate): List<LocalTime> = when (val schedule = schedule) {
@@ -142,6 +146,11 @@ object ReminderPlanner {
             if (inRange && date.dayOfWeek in schedule.days) schedule.times.distinct().sorted() else emptyList()
         }
         is ReminderSchedule.Interval -> schedule.times()
+        is ReminderSchedule.ExactDates -> schedule.occurrences
+            .filter { it.date == date }
+            .map { it.time }
+            .distinct()
+            .sorted()
     }
 
     /** True when the rule still has reminders after the planned window, so the plan will run out. */
@@ -150,6 +159,7 @@ object ReminderPlanner {
             is ReminderSchedule.Daily -> schedule.days.isNotEmpty() && schedule.times.isNotEmpty() &&
                 (schedule.endDate == null || schedule.endDate >= end.toLocalDateTime(zone).date)
             is ReminderSchedule.Interval -> !capacity.repeatingTriggers && schedule.times().isNotEmpty()
+            is ReminderSchedule.ExactDates -> schedule.occurrences.any { it.toInstant(zone) > end }
         }
 }
 

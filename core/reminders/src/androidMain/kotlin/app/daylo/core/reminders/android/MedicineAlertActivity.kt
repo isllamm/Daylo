@@ -163,7 +163,7 @@ class MedicineAlertActivity : Activity() {
             val (bg, fg) = when (button.action) {
                 ReminderAction.Taken -> ColorGreen to ColorInk
                 ReminderAction.Snooze -> ColorYellow to ColorInk
-                ReminderAction.Skip -> ColorSurfaceAlt to ColorText
+                ReminderAction.Skip, ReminderAction.Stop -> ColorSurfaceAlt to ColorText
             }
             val buttonView = TextView(this).apply {
                 text = button.title

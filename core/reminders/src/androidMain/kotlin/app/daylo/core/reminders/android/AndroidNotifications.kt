@@ -18,6 +18,7 @@ import app.daylo.core.reminders.ReminderAction
 import app.daylo.core.reminders.ReminderButton
 import app.daylo.core.reminders.ReminderChannel
 import app.daylo.core.reminders.ReminderId
+import app.daylo.core.reminders.ReminderSound
 import app.daylo.core.reminders.ReminderText
 
 /** Builds and shows Daylo's notifications. The texts arrive ready, in the app's language. */
@@ -32,25 +33,41 @@ internal object AndroidNotifications {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         names.forEach { (channel, name) ->
             val importance = when (channel) {
-                ReminderChannel.Medicine, ReminderChannel.MedicineAlert -> NotificationManager.IMPORTANCE_HIGH
+                ReminderChannel.Medicine,
+                ReminderChannel.MedicineAlert,
+                ReminderChannel.PrayerAlert,
+                ReminderChannel.Prayer,
+                -> NotificationManager.IMPORTANCE_HIGH
                 ReminderChannel.Water -> NotificationManager.IMPORTANCE_LOW
                 ReminderChannel.Bills -> NotificationManager.IMPORTANCE_DEFAULT
                 ReminderChannel.General -> NotificationManager.IMPORTANCE_DEFAULT
             }
             val notificationChannel = NotificationChannel(channelId(channel), name, importance)
-            if (channel == ReminderChannel.MedicineAlert) {
-                val alarmSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-                    ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-                notificationChannel.setSound(
-                    alarmSound,
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                        .build(),
-                )
-                notificationChannel.enableVibration(true)
-                notificationChannel.vibrationPattern = longArrayOf(0L, 500L, 300L, 500L, 300L, 500L)
-                notificationChannel.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            when (channel) {
+                ReminderChannel.MedicineAlert -> {
+                    val alarmSound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                        ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                    notificationChannel.setSound(
+                        alarmSound,
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_ALARM)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                            .build(),
+                    )
+                    notificationChannel.enableVibration(true)
+                    notificationChannel.vibrationPattern = longArrayOf(0L, 500L, 300L, 500L, 300L, 500L)
+                    notificationChannel.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                }
+                ReminderChannel.PrayerAlert -> {
+                    // PrayerAlarmService plays Takbeer on STREAM_ALARM directly so it bypasses silent mode without double audio.
+                    notificationChannel.setSound(null, null)
+                    notificationChannel.enableVibration(true)
+                    notificationChannel.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                }
+                ReminderChannel.Prayer -> {
+                    notificationChannel.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                }
+                else -> Unit
             }
             manager.createNotificationChannel(notificationChannel)
         }
@@ -63,16 +80,40 @@ internal object AndroidNotifications {
         return permission && manager.areNotificationsEnabled()
     }
 
-    fun show(context: Context, id: ReminderId, channel: ReminderChannel, text: ReminderText, buttons: List<ReminderButton>) {
+    fun show(
+        context: Context,
+        id: ReminderId,
+        channel: ReminderChannel,
+        text: ReminderText,
+        buttons: List<ReminderButton>,
+        sound: ReminderSound = ReminderSound.Default,
+    ) {
+        if (!canPost(context)) return
+        if (channel == ReminderChannel.PrayerAlert) {
+            PrayerAlarmService.start(context, id, channel, sound, text, buttons)
+            return
+        }
+        showDirect(context, id, channel, text, buttons)
+    }
+
+    internal fun showDirect(
+        context: Context,
+        id: ReminderId,
+        channel: ReminderChannel,
+        text: ReminderText,
+        buttons: List<ReminderButton>,
+    ) {
         if (!canPost(context)) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        val isAlarm = channel == ReminderChannel.MedicineAlert || channel == ReminderChannel.PrayerAlert
+        val isPublic = isAlarm || channel == ReminderChannel.Prayer
         val builder = Notification.Builder(context, channelId(channel))
             .setSmallIcon(R.drawable.ic_stat_daylo)
             .setColor(ACCENT)
             .setContentTitle(text.title)
             .setContentText(text.body)
-            .setCategory(if (channel == ReminderChannel.MedicineAlert) Notification.CATEGORY_ALARM else Notification.CATEGORY_REMINDER)
-            .setVisibility(if (channel == ReminderChannel.MedicineAlert) Notification.VISIBILITY_PUBLIC else Notification.VISIBILITY_PRIVATE)
+            .setCategory(if (isAlarm) Notification.CATEGORY_ALARM else Notification.CATEGORY_REMINDER)
+            .setVisibility(if (isPublic) Notification.VISIBILITY_PUBLIC else Notification.VISIBILITY_PRIVATE)
             .setAutoCancel(true)
             .setShowWhen(true)
             .setWhen(System.currentTimeMillis())
@@ -93,6 +134,7 @@ internal object AndroidNotifications {
 
     fun dismiss(context: Context, id: ReminderId) {
         ActiveMedicineAlerts.finish(id.occurrenceKey)
+        PrayerAlarmService.stop(context, id.occurrenceKey)
         context.getSystemService(NotificationManager::class.java)?.cancel(id.occurrenceKey, NOTIFICATION_ID)
     }
 

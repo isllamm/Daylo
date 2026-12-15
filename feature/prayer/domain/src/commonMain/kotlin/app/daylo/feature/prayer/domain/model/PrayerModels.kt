@@ -85,3 +85,11 @@ data class CalculatedDayPrayers(
     val date: LocalDate,
     val times: Map<PrayerName, LocalTime>,
 )
+
+/** Snapshot of phone alarm audio & permission state for silent-bypass verification. */
+data class PrayerAlarmDeviceStatus(
+    val alarmVolumePercent: Int,
+    val isRingerSilent: Boolean,
+    val notificationsAllowed: Boolean,
+    val canScheduleExactAlarms: Boolean,
+)

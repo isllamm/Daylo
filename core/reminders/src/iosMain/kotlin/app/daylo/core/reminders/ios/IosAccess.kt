@@ -1,5 +1,7 @@
 package app.daylo.core.reminders.ios
 
+import app.daylo.core.reminders.AlarmAudioControl
+import app.daylo.core.reminders.AlarmAudioStatus
 import app.daylo.core.reminders.BatteryOptimization
 import app.daylo.core.reminders.NotificationAccess
 import kotlin.coroutines.resume
@@ -61,4 +63,24 @@ class IosBatteryOptimization : BatteryOptimization {
     override val isSupported: Boolean = false
     override fun isIgnored(): Boolean = true
     override fun openSettings() = Unit
+}
+
+/** On iOS, standard apps cannot override the physical silent switch without Apple's Critical Alerts entitlement. */
+class IosAlarmAudioControl(
+    private val notifications: NotificationAccess,
+) : AlarmAudioControl {
+    override fun status(): AlarmAudioStatus = AlarmAudioStatus(
+        alarmVolumePercent = 100,
+        isRingerSilent = false,
+        notificationsAllowed = true,
+        canScheduleExactAlarms = true,
+    )
+
+    override fun showAlarmVolumeUi() {
+        notifications.openSettings()
+    }
+
+    override fun stopActiveAlarm() {
+        UNUserNotificationCenter.currentNotificationCenter().removeAllDeliveredNotifications()
+    }
 }

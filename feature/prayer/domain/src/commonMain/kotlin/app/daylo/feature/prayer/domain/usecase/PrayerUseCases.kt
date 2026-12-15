@@ -6,9 +6,11 @@ import app.daylo.feature.prayer.api.PrayerName
 import app.daylo.feature.prayer.domain.model.AsrMethod
 import app.daylo.feature.prayer.domain.model.CalculationMethod
 import app.daylo.feature.prayer.domain.model.CityPreset
+import app.daylo.feature.prayer.domain.model.PrayerAlarmDeviceStatus
 import app.daylo.feature.prayer.domain.model.PrayerAlertMode
 import app.daylo.feature.prayer.domain.model.PrayerSettings
 import app.daylo.feature.prayer.domain.model.PrayerSoundChoice
+import app.daylo.feature.prayer.domain.repository.PrayerAlarmGateway
 import app.daylo.feature.prayer.domain.repository.PrayerLogRepository
 import app.daylo.feature.prayer.domain.repository.PrayerSettingsRepository
 import app.daylo.feature.prayer.domain.rules.EgyptAndArabCities
@@ -117,4 +119,25 @@ class TogglePrayerPrayedUseCase(private val logRepo: PrayerLogRepository) {
         if (!prayer.isObligatory) return
         logRepo.setPrayed(date, prayer, prayed)
     }
+}
+
+class GetPrayerAlarmStatusUseCase(private val gateway: PrayerAlarmGateway) {
+    operator fun invoke(): PrayerAlarmDeviceStatus = gateway.status()
+}
+
+class ShowAlarmVolumeSliderUseCase(private val gateway: PrayerAlarmGateway) {
+    operator fun invoke() = gateway.showAlarmVolumeUi()
+}
+
+class TestPrayerAlertUseCase(private val gateway: PrayerAlarmGateway) {
+    suspend operator fun invoke(
+        title: String,
+        body: String,
+        stopLabel: String,
+        sound: PrayerSoundChoice,
+    ) = gateway.testTakbeerAlert(title = title, body = body, stopLabel = stopLabel, sound = sound)
+}
+
+class StopPrayerAlarmUseCase(private val gateway: PrayerAlarmGateway) {
+    operator fun invoke() = gateway.stopActiveAlarm()
 }

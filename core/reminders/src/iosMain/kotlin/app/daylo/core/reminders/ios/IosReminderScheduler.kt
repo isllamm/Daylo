@@ -5,6 +5,7 @@ import app.daylo.core.reminders.ReminderCapacity
 import app.daylo.core.reminders.ReminderChannel
 import app.daylo.core.reminders.ReminderId
 import app.daylo.core.reminders.ReminderScheduler
+import app.daylo.core.reminders.ReminderSound
 import kotlin.time.Duration.Companion.days
 import kotlinx.datetime.number
 import platform.Foundation.NSDateComponents
@@ -53,8 +54,14 @@ class IosReminderScheduler : ReminderScheduler {
         content.setThreadIdentifier(reminder.id.ruleKey)
         if (reminder.buttons.isNotEmpty()) content.setCategoryIdentifier(categoryId(reminder))
         // Water is quiet, like its Android channel.
-        if (reminder.channel != ReminderChannel.Water) content.setSound(UNNotificationSound.defaultSound)
-        if (reminder.channel == ReminderChannel.MedicineAlert) {
+        when {
+            reminder.channel == ReminderChannel.Water -> Unit
+            reminder.channel == ReminderChannel.PrayerAlert && reminder.sound == ReminderSound.Takbeer -> {
+                content.setSound(UNNotificationSound.soundNamed("prayer_takbeer.caf"))
+            }
+            else -> content.setSound(UNNotificationSound.defaultSound)
+        }
+        if (reminder.channel == ReminderChannel.MedicineAlert || reminder.channel == ReminderChannel.PrayerAlert) {
             content.setInterruptionLevel(UNNotificationInterruptionLevel.UNNotificationInterruptionLevelTimeSensitive)
         }
 

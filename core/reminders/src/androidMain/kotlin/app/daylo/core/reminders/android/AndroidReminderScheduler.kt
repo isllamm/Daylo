@@ -12,6 +12,7 @@ import app.daylo.core.reminders.ReminderCapacity
 import app.daylo.core.reminders.ReminderChannel
 import app.daylo.core.reminders.ReminderId
 import app.daylo.core.reminders.ReminderScheduler
+import app.daylo.core.reminders.ReminderSound
 import app.daylo.core.reminders.ReminderText
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -42,7 +43,7 @@ class AndroidReminderScheduler(private val context: Context) : ReminderScheduler
 
     override suspend fun showNow(reminder: PlannedReminder, channelName: String) = withContext(Dispatchers.Default) {
         AndroidNotifications.ensureChannels(context, mapOf(reminder.channel to channelName))
-        AndroidNotifications.show(context, reminder.id, reminder.channel, reminder.text, reminder.buttons)
+        AndroidNotifications.show(context, reminder.id, reminder.channel, reminder.text, reminder.buttons, reminder.sound)
     }
 
     override suspend fun dismiss(id: ReminderId) {
@@ -55,7 +56,7 @@ class AndroidReminderScheduler(private val context: Context) : ReminderScheduler
         val canExact = Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()
         when {
             !canExact -> alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, operation)
-            reminder.channel == ReminderChannel.MedicineAlert -> {
+            reminder.channel == ReminderChannel.MedicineAlert || reminder.channel == ReminderChannel.PrayerAlert -> {
                 val info = AlarmManager.AlarmClockInfo(at, showClockIntent())
                 alarms.setAlarmClock(info, operation)
             }
@@ -92,6 +93,7 @@ class AndroidReminderScheduler(private val context: Context) : ReminderScheduler
         if (reminder != null) {
             intent.putExtra(ReminderAlarmReceiver.EXTRA_ID, id.encode())
                 .putExtra(ReminderAlarmReceiver.EXTRA_CHANNEL, reminder.channel.name)
+                .putExtra(ReminderAlarmReceiver.EXTRA_SOUND, reminder.sound.name)
                 .putExtra(ReminderAlarmReceiver.EXTRA_TITLE, reminder.text.title)
                 .putExtra(ReminderAlarmReceiver.EXTRA_BODY, reminder.text.body)
                 .putExtra(ReminderAlarmReceiver.EXTRA_BUTTON_ACTIONS, reminder.buttons.map { it.action.name }.toTypedArray())
@@ -108,6 +110,8 @@ class AndroidReminderScheduler(private val context: Context) : ReminderScheduler
             val id = ReminderId.decode(intent.getStringExtra(ReminderAlarmReceiver.EXTRA_ID)) ?: return null
             val channel = ReminderChannel.entries.firstOrNull { it.name == intent.getStringExtra(ReminderAlarmReceiver.EXTRA_CHANNEL) }
                 ?: ReminderChannel.General
+            val sound = ReminderSound.entries.firstOrNull { it.name == intent.getStringExtra(ReminderAlarmReceiver.EXTRA_SOUND) }
+                ?: ReminderSound.Default
             val actions = intent.getStringArrayExtra(ReminderAlarmReceiver.EXTRA_BUTTON_ACTIONS).orEmpty()
             val titles = intent.getStringArrayExtra(ReminderAlarmReceiver.EXTRA_BUTTON_TITLES).orEmpty()
             val buttons = actions.zip(titles).mapNotNull { (action, title) ->
@@ -117,9 +121,15 @@ class AndroidReminderScheduler(private val context: Context) : ReminderScheduler
                 title = intent.getStringExtra(ReminderAlarmReceiver.EXTRA_TITLE).orEmpty(),
                 body = intent.getStringExtra(ReminderAlarmReceiver.EXTRA_BODY).orEmpty(),
             )
-            return Payload(id, channel, text, buttons)
+            return Payload(id, channel, sound, text, buttons)
         }
     }
 
-    internal data class Payload(val id: ReminderId, val channel: ReminderChannel, val text: ReminderText, val buttons: List<ReminderButton>)
+    internal data class Payload(
+        val id: ReminderId,
+        val channel: ReminderChannel,
+        val sound: ReminderSound,
+        val text: ReminderText,
+        val buttons: List<ReminderButton>,
+    )
 }

@@ -148,6 +148,44 @@ class ReminderPlannerTest {
     }
 
     @Test
+    fun exactDatesPlanShiftingDailyTimesCarrySoundAndKeepIosPriority() {
+        val fajrOccurrences = listOf(
+            LocalDateTime(2026, 12, 10, 5, 10),
+            LocalDateTime(2026, 12, 11, 5, 11),
+            LocalDateTime(2026, 12, 12, 5, 12),
+            LocalDateTime(2026, 12, 15, 5, 15),
+        )
+        val prayerAlert = ReminderRule(
+            key = "prayer:Fajr",
+            channel = ReminderChannel.PrayerAlert,
+            schedule = ReminderSchedule.ExactDates(fajrOccurrences),
+            text = ReminderText("Fajr", "Takbeer"),
+            sound = ReminderSound.Takbeer,
+        )
+        val androidPlan = ReminderPlanner.plan(listOf(prayerAlert), emptyList(), now, zone, android, null)
+        assertEquals(
+            listOf(LocalDateTime(2026, 12, 11, 5, 11), LocalDateTime(2026, 12, 12, 5, 12)),
+            androidPlan.map { it.local },
+        )
+        assertTrue(androidPlan.all { it.sound == ReminderSound.Takbeer && it.channel == ReminderChannel.PrayerAlert })
+
+        // On iOS, PrayerAlert slots within 3 days reserve space ahead of repeating water reminders.
+        val manyPrayerSlots = (0..11).flatMap { hour ->
+            listOf(
+                LocalDateTime(2026, 12, 10, 8 + hour % 12, 0),
+                LocalDateTime(2026, 12, 11, 8 + hour % 12, 1),
+                LocalDateTime(2026, 12, 12, 8 + hour % 12, 2),
+            )
+        }.distinct() + (0..29).map { dayOffset ->
+            LocalDateTime(2026, 12, 10, 23, 59 - dayOffset)
+        }
+        val busyPrayer = prayerAlert.copy(schedule = ReminderSchedule.ExactDates(manyPrayerSlots))
+        val crowded = ReminderPlanner.plan(listOf(busyPrayer, water), emptyList(), now, zone, ios, keepAlive)
+        assertTrue(crowded.any { it.channel == ReminderChannel.PrayerAlert })
+        assertTrue(crowded.size <= 64)
+    }
+
+    @Test
     fun nothingToRemindMeansNoKeepAliveNotice() {
         val plan = ReminderPlanner.plan(emptyList(), emptyList(), now, zone, ios, keepAlive)
         assertTrue(plan.isEmpty())

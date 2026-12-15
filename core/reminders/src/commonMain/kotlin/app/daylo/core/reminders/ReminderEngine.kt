@@ -87,6 +87,7 @@ class ReminderEngine(
                 sources.firstOrNull { it.owner == id.owner }?.onAction(id, action)
                 snoozes.delete(id.occurrenceKey)
             }
+            ReminderAction.Stop -> snoozes.delete(id.occurrenceKey)
         }
         scheduler.dismiss(id)
         refresh()

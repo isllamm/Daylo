@@ -45,7 +45,14 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
             ACTION_FIRE -> work(context) { engine ->
                 val payload = AndroidReminderScheduler.readPayload(intent)
                 if (payload != null && engine.shouldShow(payload.id)) {
-                    AndroidNotifications.show(context, payload.id, payload.channel, payload.text, payload.buttons)
+                    AndroidNotifications.show(
+                        context = context,
+                        id = payload.id,
+                        channel = payload.channel,
+                        text = payload.text,
+                        buttons = payload.buttons,
+                        sound = payload.sound,
+                    )
                 }
                 engine.refresh()
             }
@@ -58,6 +65,7 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
         const val ACTION_REPLAN = "app.daylo.reminders.REPLAN"
         const val EXTRA_ID = "id"
         const val EXTRA_CHANNEL = "channel"
+        const val EXTRA_SOUND = "sound"
         const val EXTRA_TITLE = "title"
         const val EXTRA_BODY = "body"
         const val EXTRA_BUTTON_ACTIONS = "button_actions"

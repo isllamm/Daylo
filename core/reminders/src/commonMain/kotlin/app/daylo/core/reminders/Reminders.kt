@@ -15,6 +15,12 @@ enum class ReminderChannel {
     /** Alarm-style strong alert for critical doses. */
     MedicineAlert,
 
+    /** Silent-bypass loud prayer alarm (plays on alarm stream even when phone is silent). */
+    PrayerAlert,
+
+    /** Standard prayer notification respecting phone ringer mode. */
+    Prayer,
+
     /** Quiet. */
     Water,
 
@@ -26,7 +32,10 @@ enum class ReminderChannel {
 }
 
 /** The buttons on a notification. */
-enum class ReminderAction { Taken, Snooze, Skip }
+enum class ReminderAction { Taken, Snooze, Skip, Stop }
+
+/** Sound style played for a notification or alarm. */
+enum class ReminderSound { Default, Takbeer, SystemAlarm }
 
 data class ReminderText(val title: String, val body: String)
 
@@ -48,6 +57,9 @@ sealed interface ReminderSchedule {
         val from: LocalTime,
         val until: LocalTime,
     ) : ReminderSchedule
+
+    /** Explicit local date-times (used for daily shifting prayer times over the planning horizon). */
+    data class ExactDates(val occurrences: List<LocalDateTime>) : ReminderSchedule
 }
 
 /** A second reminder [after] the first one when nothing was done about it. */
@@ -66,6 +78,7 @@ data class ReminderRule(
     val buttons: List<ReminderButton> = emptyList(),
     val followUp: FollowUp? = null,
     val done: Set<LocalDateTime> = emptySet(),
+    val sound: ReminderSound = ReminderSound.Default,
 ) {
     val owner: String get() = key.substringBefore(':')
 }
@@ -117,6 +130,7 @@ data class PlannedReminder(
     val text: ReminderText,
     val buttons: List<ReminderButton> = emptyList(),
     val repeatsDaily: Boolean = false,
+    val sound: ReminderSound = ReminderSound.Default,
 )
 
 /**
