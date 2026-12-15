@@ -78,6 +78,7 @@ class RoomBackupService(
                 exercises = dao.exercises(),
                 workouts = dao.workouts(),
                 workoutSets = dao.workoutSets(),
+                prayerLogs = dao.prayerLogs(),
             )
         }
         return tables.copy(settings = readSettings())
@@ -117,6 +118,7 @@ class RoomBackupService(
                 dao.clearWorkoutSets()
                 dao.clearWorkouts()
                 dao.clearExercises()
+                dao.clearPrayerLogs()
                 // Parents before children.
                 dao.insertCategories(snapshot.categories)
                 dao.insertMedicines(snapshot.medicines)
@@ -134,6 +136,7 @@ class RoomBackupService(
                 dao.insertExercises(snapshot.exercises)
                 dao.insertWorkouts(snapshot.workouts)
                 dao.insertWorkoutSets(snapshot.workoutSets)
+                dao.insertPrayerLogs(snapshot.prayerLogs)
                 // Rows the app needs (built-in categories) come back if the file had none.
                 seeders.forEach { it.seed() }
             }

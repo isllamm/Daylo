@@ -25,6 +25,8 @@ import app.daylo.core.database.note.NoteEntity
 import app.daylo.core.database.note.NoteFtsEntity
 import app.daylo.core.database.note.NoteTagEntity
 import app.daylo.core.database.note.TagEntity
+import app.daylo.core.database.prayer.PrayerLogDao
+import app.daylo.core.database.prayer.PrayerLogEntity
 import app.daylo.core.database.reminder.ReminderSnoozeDao
 import app.daylo.core.database.reminder.ReminderSnoozeEntity
 import app.daylo.core.database.savings.SavingsDao
@@ -64,6 +66,7 @@ import kotlin.coroutines.CoroutineContext
         ExerciseEntity::class,
         WorkoutEntity::class,
         WorkoutSetEntity::class,
+        PrayerLogEntity::class,
     ],
     version = DATABASE_VERSION,
     exportSchema = true,
@@ -80,6 +83,8 @@ import kotlin.coroutines.CoroutineContext
         AutoMigration(from = 5, to = 6),
         // Version 7 adds the strong-alert flag for alarm-style medicine reminders.
         AutoMigration(from = 6, to = 7),
+        // Version 8 adds prayer_log for daily prayer tracking.
+        AutoMigration(from = 7, to = 8),
     ],
 )
 @ConstructedBy(AppDatabaseConstructor::class)
@@ -95,6 +100,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun bookDao(): BookDao
     abstract fun noteDao(): NoteDao
     abstract fun workoutDao(): WorkoutDao
+    abstract fun prayerLogDao(): PrayerLogDao
     abstract fun backupDao(): BackupDao
 }
 
@@ -107,7 +113,7 @@ expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {
 const val DATABASE_NAME = "daylo.db"
 
 /** Raise it with every schema change. Backup files remember it, so a newer backup is never loaded into older tables. */
-const val DATABASE_VERSION = 7
+const val DATABASE_VERSION = 8
 
 /** Same driver and threads on every platform: the bundled SQLite, queries off the main thread. */
 fun RoomDatabase.Builder<AppDatabase>.buildDayloDatabase(queryContext: CoroutineContext): AppDatabase =

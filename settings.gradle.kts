@@ -86,5 +86,8 @@ include(":feature:assistant:api")
 include(":feature:assistant:domain")
 include(":feature:assistant:data")
 include(":feature:assistant:presentation")
+include(":feature:prayer:api")
+include(":feature:prayer:domain")
+include(":feature:prayer:data")
 
 include(":konsist")

@@ -25,6 +25,7 @@ import app.daylo.core.database.medicine.MedicineScheduleEntity
 import app.daylo.core.database.note.NoteEntity
 import app.daylo.core.database.note.NoteTagEntity
 import app.daylo.core.database.note.TagEntity
+import app.daylo.core.database.prayer.PrayerLogEntity
 import app.daylo.core.database.reminder.ReminderSnoozeEntity
 import app.daylo.core.database.savings.SavingsEntryEntity
 import app.daylo.core.database.savings.SavingsGoalEntity
@@ -81,7 +82,7 @@ class RoomBackupServiceTest {
         suspend fun tables() = listOf(
             dao.categories(), dao.medicines(), dao.medicineSchedules(), dao.doseLogs(), dao.waterEntries(),
             dao.bills(), dao.expenses(), dao.savingsGoals(), dao.savingsEntries(),
-            dao.books(), dao.notes(), dao.exercises(), dao.workouts(),
+            dao.books(), dao.notes(), dao.exercises(), dao.workouts(), dao.prayerLogs(),
             // Not counted as items: tags, their links and single sets.
             dao.tags(), dao.noteTags(), dao.workoutSets(),
         )
@@ -311,6 +312,7 @@ class RoomBackupServiceTest {
                 WorkoutSetEntity(workoutId = 2, exerciseId = 1, reps = 8, weightGrams = 65_000, seconds = null, doneAt = day + 86_500_000),
             ),
         )
+        dao.insertPrayerLogs(listOf(PrayerLogEntity(id = 1, date = 20_430, prayer = "Fajr", prayedAt = 17)))
         settings.edit {
             it[stringPreferencesKey("language")] = "Arabic"
             it[intPreferencesKey("water_goal_ml")] = 3_000

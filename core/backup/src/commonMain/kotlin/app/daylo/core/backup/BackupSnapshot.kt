@@ -10,6 +10,7 @@ import app.daylo.core.database.medicine.MedicineScheduleEntity
 import app.daylo.core.database.note.NoteEntity
 import app.daylo.core.database.note.NoteTagEntity
 import app.daylo.core.database.note.TagEntity
+import app.daylo.core.database.prayer.PrayerLogEntity
 import app.daylo.core.database.savings.SavingsEntryEntity
 import app.daylo.core.database.savings.SavingsGoalEntity
 import app.daylo.core.database.water.WaterEntryEntity
@@ -44,13 +45,14 @@ internal data class BackupSnapshot(
     val exercises: List<ExerciseEntity> = emptyList(),
     val workouts: List<WorkoutEntity> = emptyList(),
     val workoutSets: List<WorkoutSetEntity> = emptyList(),
+    val prayerLogs: List<PrayerLogEntity> = emptyList(),
     val settings: List<StoredSetting> = emptyList(),
 ) {
     /** How many things the file holds, shown after a restore. Settings are not counted. */
     val itemCount: Int
         get() = categories.size + medicines.size + medicineSchedules.size + doseLogs.size + waterEntries.size +
             bills.size + expenses.size + savingsGoals.size + savingsEntries.size + books.size + notes.size +
-            exercises.size + workouts.size
+            exercises.size + workouts.size + prayerLogs.size
 
     companion object {
         val json = Json {

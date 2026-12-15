@@ -13,6 +13,7 @@ import app.daylo.core.database.medicine.MedicineScheduleEntity
 import app.daylo.core.database.note.NoteEntity
 import app.daylo.core.database.note.NoteTagEntity
 import app.daylo.core.database.note.TagEntity
+import app.daylo.core.database.prayer.PrayerLogEntity
 import app.daylo.core.database.savings.SavingsEntryEntity
 import app.daylo.core.database.savings.SavingsGoalEntity
 import app.daylo.core.database.water.WaterEntryEntity
@@ -42,6 +43,7 @@ interface BackupDao {
     @Query("SELECT * FROM exercise ORDER BY id") suspend fun exercises(): List<ExerciseEntity>
     @Query("SELECT * FROM workout ORDER BY id") suspend fun workouts(): List<WorkoutEntity>
     @Query("SELECT * FROM workout_set ORDER BY id") suspend fun workoutSets(): List<WorkoutSetEntity>
+    @Query("SELECT * FROM prayer_log ORDER BY id") suspend fun prayerLogs(): List<PrayerLogEntity>
 
     @Query("DELETE FROM dose_log") suspend fun clearDoseLogs()
     @Query("DELETE FROM medicine_schedule") suspend fun clearMedicineSchedules()
@@ -60,6 +62,7 @@ interface BackupDao {
     @Query("DELETE FROM workout_set") suspend fun clearWorkoutSets()
     @Query("DELETE FROM workout") suspend fun clearWorkouts()
     @Query("DELETE FROM exercise") suspend fun clearExercises()
+    @Query("DELETE FROM prayer_log") suspend fun clearPrayerLogs()
 
     @Insert suspend fun insertCategories(rows: List<CategoryEntity>)
     @Insert suspend fun insertMedicines(rows: List<MedicineEntity>)
@@ -77,4 +80,5 @@ interface BackupDao {
     @Insert suspend fun insertExercises(rows: List<ExerciseEntity>)
     @Insert suspend fun insertWorkouts(rows: List<WorkoutEntity>)
     @Insert suspend fun insertWorkoutSets(rows: List<WorkoutSetEntity>)
+    @Insert suspend fun insertPrayerLogs(rows: List<PrayerLogEntity>)
 }
