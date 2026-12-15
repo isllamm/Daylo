@@ -53,4 +53,13 @@
     <string name="today_reading_page">Page %1$s</string>
     <string name="today_reading_more">+%1$s pages</string>
     <string name="today_reading_more_label">Add %1$s pages to %2$s</string>
+    <string name="today_prayer">Prayer</string>
+    <string name="today_prayer_next">Next: %1$s at %2$s</string>
+    <string name="today_prayer_progress">%1$s of %2$s prayed today</string>
+    <string name="today_prayer_fajr">Fajr</string>
+    <string name="today_prayer_sunrise">Sunrise</string>
+    <string name="today_prayer_dhuhr">Dhuhr</string>
+    <string name="today_prayer_asr">Asr</string>
+    <string name="today_prayer_maghrib">Maghrib</string>
+    <string name="today_prayer_isha">Isha</string>
 </resources>

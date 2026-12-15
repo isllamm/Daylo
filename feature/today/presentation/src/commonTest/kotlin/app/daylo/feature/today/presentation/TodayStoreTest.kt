@@ -12,6 +12,10 @@ import app.daylo.feature.medicine.api.DoseStatus
 import app.daylo.feature.medicine.api.MedicineDay
 import app.daylo.feature.medicine.api.MedicineToday
 import app.daylo.feature.medicine.api.PlannedDose
+import app.daylo.feature.prayer.api.NextPrayerInfo
+import app.daylo.feature.prayer.api.PrayerDaySummary
+import app.daylo.feature.prayer.api.PrayerName
+import app.daylo.feature.prayer.api.PrayerToday
 import app.daylo.feature.reading.api.BookNow
 import app.daylo.feature.reading.api.ReadingDefaults
 import app.daylo.feature.reading.api.ReadingToday
@@ -47,6 +51,7 @@ class TodayStoreTest {
     private val expenses = FakeExpensesToday()
     private val reading = FakeReadingToday()
     private val bills = FakeBillsToday()
+    private val prayer = FakePrayerToday()
 
     private fun createStore(
         notifications: FakeNotificationAccess = FakeNotificationAccess(),
@@ -58,7 +63,7 @@ class TodayStoreTest {
         }
         return TodayStore(
             clock = clock,
-            observeDashboard = ObserveTodayDashboardUseCase(medicine, water, expenses, bills),
+            observeDashboard = ObserveTodayDashboardUseCase(medicine, water, expenses, bills, prayer),
             observeReadingNow = ObserveReadingNowUseCase(reading),
             takeDose = TakeDoseFromTodayUseCase(medicine),
             addWater = AddWaterFromTodayUseCase(water),
@@ -153,9 +158,12 @@ class TodayStoreTest {
         store.effects.test {
             store.onIntent(TodayIntent.OpenSettings)
             assertEquals(TodayEffect.OpenSettings, awaitItem())
+            store.onIntent(TodayIntent.OpenPrayer)
+            assertEquals(TodayEffect.OpenPrayer, awaitItem())
             store.onIntent(TodayIntent.OpenAssistant)
             assertEquals(TodayEffect.OpenAssistant, awaitItem())
         }
+        assertEquals(PrayerName.Dhuhr, store.state.value.prayer?.next?.prayer)
     }
 
     @Test
@@ -210,4 +218,21 @@ private class FakeBillsToday : BillsToday {
         paid += billId
         bills.update { all -> all.filterNot { it.billId == billId } }
     }
+}
+
+private class FakePrayerToday : PrayerToday {
+    override fun observeDay(date: LocalDate): Flow<PrayerDaySummary> = MutableStateFlow(
+        PrayerDaySummary(
+            date = date,
+            cityId = "cairo",
+            cityNameEn = "Cairo",
+            cityNameAr = "القاهرة",
+            slots = emptyList(),
+            next = NextPrayerInfo(PrayerName.Dhuhr, date, LocalTime(11, 52)),
+            prayedCount = 1,
+            obligatoryCount = 5,
+        ),
+    )
+
+    override suspend fun setPrayed(date: LocalDate, prayer: PrayerName, prayed: Boolean) = Unit
 }

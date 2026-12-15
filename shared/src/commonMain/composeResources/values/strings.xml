@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tab_today">Today</string>
+    <string name="tab_prayer">Prayer</string>
     <string name="tab_health">Health</string>
     <string name="tab_money">Money</string>
     <string name="tab_library">Library</string>
@@ -34,6 +35,13 @@
     <string name="widget_no_bills">No bills due this week</string>
     <string name="widget_am">AM</string>
     <string name="widget_pm">PM</string>
+    <string name="widget_next_prayer">Next prayer: %1$s</string>
+    <string name="widget_prayer_fajr">Fajr</string>
+    <string name="widget_prayer_sunrise">Sunrise</string>
+    <string name="widget_prayer_dhuhr">Dhuhr</string>
+    <string name="widget_prayer_asr">Asr</string>
+    <string name="widget_prayer_maghrib">Maghrib</string>
+    <string name="widget_prayer_isha">Isha</string>
     <plurals name="widget_bills_due">
         <item quantity="one">%1$s bill due soon</item>
         <item quantity="other">%1$s bills due soon</item>

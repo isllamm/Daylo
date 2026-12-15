@@ -48,6 +48,8 @@ import app.daylo.core.ui.moneyTextShort
 import app.daylo.feature.bills.api.BillDue
 import app.daylo.feature.medicine.api.DoseStatus
 import app.daylo.feature.medicine.api.MedicineDay
+import app.daylo.feature.prayer.api.PrayerDaySummary
+import app.daylo.feature.prayer.api.PrayerName
 import app.daylo.feature.reading.api.BookNow
 import app.daylo.feature.reading.api.ReadingDefaults
 import app.daylo.feature.today.presentation.resources.Res
@@ -79,6 +81,15 @@ import app.daylo.feature.today.presentation.resources.today_money
 import app.daylo.feature.today.presentation.resources.today_no_bills_soon
 import app.daylo.feature.today.presentation.resources.today_notifications_off_body
 import app.daylo.feature.today.presentation.resources.today_notifications_off_title
+import app.daylo.feature.today.presentation.resources.today_prayer
+import app.daylo.feature.today.presentation.resources.today_prayer_asr
+import app.daylo.feature.today.presentation.resources.today_prayer_dhuhr
+import app.daylo.feature.today.presentation.resources.today_prayer_fajr
+import app.daylo.feature.today.presentation.resources.today_prayer_isha
+import app.daylo.feature.today.presentation.resources.today_prayer_maghrib
+import app.daylo.feature.today.presentation.resources.today_prayer_next
+import app.daylo.feature.today.presentation.resources.today_prayer_progress
+import app.daylo.feature.today.presentation.resources.today_prayer_sunrise
 import app.daylo.feature.today.presentation.resources.today_reading
 import app.daylo.feature.today.presentation.resources.today_reading_more
 import app.daylo.feature.today.presentation.resources.today_reading_more_label
@@ -108,6 +119,7 @@ private const val QUICK_WATER_ML = 250
 fun TodayRoute(
     onOpenAssistant: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenPrayer: () -> Unit,
     onOpenMedicine: () -> Unit,
     onAddMedicine: () -> Unit,
     onOpenWater: () -> Unit,
@@ -124,6 +136,7 @@ fun TodayRoute(
         when (effect) {
             TodayEffect.OpenAssistant -> onOpenAssistant()
             TodayEffect.OpenSettings -> onOpenSettings()
+            TodayEffect.OpenPrayer -> onOpenPrayer()
             TodayEffect.OpenMedicine -> onOpenMedicine()
             TodayEffect.AddMedicine -> onAddMedicine()
             TodayEffect.OpenWater -> onOpenWater()
@@ -174,6 +187,7 @@ fun TodayScreen(
         if (state.notificationsOff && state.medicine?.hasMedicines == true) {
             item { NotificationsOffCard(onTurnOn = { onIntent(TodayIntent.TurnOnNotifications) }) }
         }
+        state.prayer?.let { prayer -> item { PrayerTile(prayer, onOpen = { onIntent(TodayIntent.OpenPrayer) }) } }
         state.medicine?.let { medicine -> item { MedicineTile(medicine, onIntent) } }
         state.water?.let { water ->
             item {
@@ -192,6 +206,43 @@ fun TodayScreen(
         }
         state.readingNow?.let { book -> item { ReadingTile(book, state.readingBusy, onIntent) } }
     }
+}
+
+@Composable
+private fun PrayerTile(prayer: PrayerDaySummary, onOpen: () -> Unit) {
+    val numbers = LocalDayloNumbers.current
+    val language = LocalAppLocale.current
+    val isArabic = language.lowercase().startsWith("ar")
+    val city = if (isArabic) prayer.cityNameAr else prayer.cityNameEn
+    DayloTile(color = DayloSection.Prayer.color, onClick = onOpen) {
+        TileTitle(DayloIcons.Prayer, stringResource(Res.string.today_prayer) + " · " + city)
+        val next = prayer.next
+        if (next != null) {
+            val nextName = stringResource(next.prayer.todayLabelRes())
+            DayloText(
+                text = stringResource(Res.string.today_prayer_next, nextName, dayloTimeText(next.time.hour, next.time.minute)),
+                style = Daylo.type.title,
+                maxLines = 1,
+            )
+        }
+        DayloText(
+            text = stringResource(
+                Res.string.today_prayer_progress,
+                numbers(prayer.prayedCount.toLong()),
+                numbers(prayer.obligatoryCount.toLong()),
+            ),
+            style = Daylo.type.caption,
+        )
+    }
+}
+
+private fun PrayerName.todayLabelRes() = when (this) {
+    PrayerName.Fajr -> Res.string.today_prayer_fajr
+    PrayerName.Sunrise -> Res.string.today_prayer_sunrise
+    PrayerName.Dhuhr -> Res.string.today_prayer_dhuhr
+    PrayerName.Asr -> Res.string.today_prayer_asr
+    PrayerName.Maghrib -> Res.string.today_prayer_maghrib
+    PrayerName.Isha -> Res.string.today_prayer_isha
 }
 
 @Composable

@@ -10,6 +10,7 @@ kotlin {
             api(projects.feature.expenses.api)
             api(projects.feature.bills.api)
             api(projects.feature.reading.api)
+            api(projects.feature.prayer.api)
         }
     }
 }

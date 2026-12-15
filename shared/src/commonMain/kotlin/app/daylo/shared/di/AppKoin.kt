@@ -25,6 +25,8 @@ import app.daylo.feature.medicine.data.di.medicineDataModule
 import app.daylo.feature.medicine.presentation.di.medicinePresentationModule
 import app.daylo.feature.notes.data.di.notesDataModule
 import app.daylo.feature.notes.presentation.di.notesPresentationModule
+import app.daylo.feature.prayer.data.di.prayerDataModule
+import app.daylo.feature.prayer.presentation.di.prayerPresentationModule
 import app.daylo.feature.reading.data.di.readingDataModule
 import app.daylo.feature.reading.presentation.di.readingPresentationModule
 import app.daylo.feature.savings.data.di.savingsDataModule
@@ -44,7 +46,7 @@ import org.koin.dsl.module
 
 val sharedModule = module {
     single<ReminderSystemTexts> { AppReminderTexts(get()) }
-    single { TodaySummarySource(get(), get(), get(), get(), get()) }
+    single { TodaySummarySource(get(), get(), get(), get(), get(), get()) }
 }
 
 fun appModules(defaultAiApiKey: String? = null): List<Module> = listOf(
@@ -78,6 +80,8 @@ fun appModules(defaultAiApiKey: String? = null): List<Module> = listOf(
     readingPresentationModule,
     notesDataModule,
     notesPresentationModule,
+    prayerDataModule,
+    prayerPresentationModule,
     todayDataModule,
     todayPresentationModule,
     settingsDataModule,

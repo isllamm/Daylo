@@ -3,6 +3,7 @@ package app.daylo.feature.today.presentation
 import app.daylo.core.common.Money
 import app.daylo.feature.bills.api.BillDue
 import app.daylo.feature.medicine.api.MedicineDay
+import app.daylo.feature.prayer.api.PrayerDaySummary
 import app.daylo.feature.reading.api.BookNow
 import app.daylo.feature.today.domain.rules.Greeting
 import app.daylo.feature.water.api.WaterDay
@@ -14,6 +15,7 @@ data class TodayState(
     val date: LocalDate? = null,
     val medicine: MedicineDay? = null,
     val water: WaterDay? = null,
+    val prayer: PrayerDaySummary? = null,
     val notificationsOff: Boolean = false,
     /** Everything spent this month. Null until it loads. */
     val monthSpend: Money? = null,
@@ -40,6 +42,7 @@ sealed interface TodayIntent {
     data object Refresh : TodayIntent
     data object OpenAssistant : TodayIntent
     data object OpenSettings : TodayIntent
+    data object OpenPrayer : TodayIntent
     data object OpenMedicine : TodayIntent
     data object AddMedicine : TodayIntent
     data class TakeDose(val medicineId: Long, val time: LocalTime) : TodayIntent
@@ -56,6 +59,7 @@ sealed interface TodayIntent {
 sealed interface TodayEffect {
     data object OpenAssistant : TodayEffect
     data object OpenSettings : TodayEffect
+    data object OpenPrayer : TodayEffect
     data object OpenMedicine : TodayEffect
     data object AddMedicine : TodayEffect
     data object OpenWater : TodayEffect

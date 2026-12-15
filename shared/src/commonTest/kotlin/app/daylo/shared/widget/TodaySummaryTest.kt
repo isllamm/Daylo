@@ -5,6 +5,9 @@ import app.daylo.feature.bills.api.BillDue
 import app.daylo.feature.medicine.api.DoseStatus
 import app.daylo.feature.medicine.api.MedicineDay
 import app.daylo.feature.medicine.api.PlannedDose
+import app.daylo.feature.prayer.api.NextPrayerInfo
+import app.daylo.feature.prayer.api.PrayerDaySummary
+import app.daylo.feature.prayer.api.PrayerName
 import app.daylo.feature.water.api.WaterDay
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -26,9 +29,20 @@ class TodaySummaryTest {
             doses = listOf(dose("Omega-3", 21, DoseStatus.Open), dose("Vitamin D", 8, DoseStatus.Taken), dose("Iron", 14, DoseStatus.Open)),
             refills = emptyList(),
         )
-        val summary = TodaySummary.of(today, locked = false, medicine, water, bills = emptyList())
+        val prayerSummary = PrayerDaySummary(
+            date = today,
+            cityId = "cairo",
+            cityNameEn = "Cairo",
+            cityNameAr = "القاهرة",
+            slots = emptyList(),
+            next = NextPrayerInfo(PrayerName.Asr, today, LocalTime(14, 38)),
+            prayedCount = 2,
+            obligatoryCount = 5,
+        )
+        val summary = TodaySummary.of(today, locked = false, medicine, water, bills = emptyList(), prayer = prayerSummary)
         assertEquals(NextDose("Iron", LocalTime(14, 0)), summary.nextDose)
         assertEquals(1_250, summary.waterMl)
+        assertEquals(PrayerName.Asr, summary.nextPrayer?.prayer)
     }
 
     @Test

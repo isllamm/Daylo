@@ -15,7 +15,7 @@ import org.koin.dsl.module
 val todayDataModule = module {
     single<TodayNotificationGateway> { TodayNotificationGatewayImpl(get()) }
 
-    factory { ObserveTodayDashboardUseCase(get(), get(), get(), get()) }
+    factory { ObserveTodayDashboardUseCase(get(), get(), get(), get(), get()) }
     factory { ObserveReadingNowUseCase(get()) }
     factory { TakeDoseFromTodayUseCase(get()) }
     factory { AddWaterFromTodayUseCase(get()) }

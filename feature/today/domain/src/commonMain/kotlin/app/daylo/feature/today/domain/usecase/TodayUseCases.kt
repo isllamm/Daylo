@@ -3,6 +3,7 @@ package app.daylo.feature.today.domain.usecase
 import app.daylo.feature.bills.api.BillsToday
 import app.daylo.feature.expenses.api.ExpensesToday
 import app.daylo.feature.medicine.api.MedicineToday
+import app.daylo.feature.prayer.api.PrayerToday
 import app.daylo.feature.reading.api.BookNow
 import app.daylo.feature.reading.api.ReadingToday
 import app.daylo.feature.today.domain.model.TodayDashboard
@@ -21,14 +22,16 @@ class ObserveTodayDashboardUseCase(
     private val water: WaterToday,
     private val expenses: ExpensesToday,
     private val bills: BillsToday,
+    private val prayer: PrayerToday,
 ) {
     operator fun invoke(date: LocalDate, billsAheadDays: Int): Flow<TodayDashboard> = combine(
         medicine.observeDay(date),
         water.observeDay(date),
         expenses.observeMonthTotal(date.yearMonth),
         bills.observeDue(until = date.plus(billsAheadDays, DateTimeUnit.DAY)),
-    ) { medicineDay, waterDay, spent, due ->
-        TodayDashboard(medicineDay, waterDay, spent, due)
+        prayer.observeDay(date),
+    ) { medicineDay, waterDay, spent, due, prayerDay ->
+        TodayDashboard(medicineDay, waterDay, spent, due, prayerDay)
     }
 }
 

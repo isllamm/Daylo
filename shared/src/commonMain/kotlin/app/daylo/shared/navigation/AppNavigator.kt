@@ -15,6 +15,8 @@ sealed interface AppKey {
     val id: String
 
     data object TodayRoot : AppKey { override val id = "today" }
+    data object PrayerRoot : AppKey { override val id = "prayer" }
+    data object PrayerSettings : AppKey { override val id = "prayer-settings" }
     data object HealthRoot : AppKey { override val id = "health" }
     data object MoneyRoot : AppKey { override val id = "money" }
     data object LibraryRoot : AppKey { override val id = "library" }
@@ -96,7 +98,7 @@ sealed interface AppKey {
         private const val ASSISTANT = "assistant/"
         private const val NEW = "new"
         private const val NEW_LINK = "new-link"
-        private val fixed by lazy { listOf(TodayRoot, HealthRoot, MoneyRoot, LibraryRoot, Settings, AiSettings, Gallery, WaterSettings, Backup) }
+        private val fixed by lazy { listOf(TodayRoot, PrayerRoot, PrayerSettings, HealthRoot, MoneyRoot, LibraryRoot, Settings, AiSettings, Gallery, WaterSettings, Backup) }
 
         fun fromId(id: String): AppKey? = fixed.firstOrNull { it.id == id } ?: when {
             id.startsWith(MEDICINE) -> id.removePrefix(MEDICINE).toLongOrNull()?.let(::MedicineDetail)
@@ -147,6 +149,7 @@ enum class LibrarySegment { Reading, Notes }
 
 enum class Tab(val root: AppKey) {
     Today(AppKey.TodayRoot),
+    Prayer(AppKey.PrayerRoot),
     Health(AppKey.HealthRoot),
     Money(AppKey.MoneyRoot),
     Library(AppKey.LibraryRoot),

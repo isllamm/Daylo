@@ -47,6 +47,9 @@ import app.daylo.feature.notes.api.NotesAssistantApi
 import app.daylo.feature.notes.presentation.NoteEditViewModel
 import app.daylo.feature.notes.presentation.NotesViewModel
 import app.daylo.feature.notes.presentation.ShareViewModel
+import app.daylo.feature.prayer.api.PrayerToday
+import app.daylo.feature.prayer.presentation.PrayerViewModel
+import app.daylo.feature.prayer.presentation.settings.PrayerSettingsViewModel
 import app.daylo.feature.reading.api.ReadingAssistantApi
 import app.daylo.feature.reading.presentation.BookEditViewModel
 import app.daylo.feature.reading.presentation.ReadingViewModel
@@ -152,15 +155,18 @@ class KoinGraphTest {
             assertNotNull(koin.get<NotesAssistantApi>())
             assertNotNull(koin.get<SavingsAssistantApi>())
             assertNotNull(koin.get<WorkoutAssistantApi>())
+            assertNotNull(koin.get<PrayerToday>())
 
             assertEquals(
-                setOf("medicine", "water", "bill", "backup"),
+                setOf("medicine", "water", "bill", "backup", "prayer"),
                 koin.getAll<ReminderSource>().map { it.owner }.toSet(),
             )
             assertEquals(1, koin.getAll<DatabaseSeeder>().size)
 
-            // Parameterless ViewModels (13)
+            // Parameterless ViewModels (16)
             resolveVm(TodayViewModel::class) { koin.get() }
+            resolveVm(PrayerViewModel::class) { koin.get() }
+            resolveVm(PrayerSettingsViewModel::class) { koin.get() }
             resolveVm(SettingsViewModel::class) { koin.get() }
             resolveVm(AiSettingsViewModel::class) { koin.get() }
             resolveVm(BackupViewModel::class) { koin.get() }

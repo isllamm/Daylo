@@ -10,6 +10,10 @@ import app.daylo.feature.bills.api.BillsToday
 import app.daylo.feature.medicine.api.DoseStatus
 import app.daylo.feature.medicine.api.MedicineDay
 import app.daylo.feature.medicine.api.MedicineToday
+import app.daylo.feature.prayer.api.NextPrayerInfo
+import app.daylo.feature.prayer.api.PrayerDaySummary
+import app.daylo.feature.prayer.api.PrayerName
+import app.daylo.feature.prayer.api.PrayerToday
 import app.daylo.feature.water.api.WaterDay
 import app.daylo.feature.water.api.WaterToday
 import app.daylo.shared.resources.Res
@@ -18,9 +22,16 @@ import app.daylo.shared.resources.widget_bills_due
 import app.daylo.shared.resources.widget_doses_done
 import app.daylo.shared.resources.widget_locked
 import app.daylo.shared.resources.widget_next_dose
+import app.daylo.shared.resources.widget_next_prayer
 import app.daylo.shared.resources.widget_no_bills
 import app.daylo.shared.resources.widget_no_medicine
 import app.daylo.shared.resources.widget_pm
+import app.daylo.shared.resources.widget_prayer_asr
+import app.daylo.shared.resources.widget_prayer_dhuhr
+import app.daylo.shared.resources.widget_prayer_fajr
+import app.daylo.shared.resources.widget_prayer_isha
+import app.daylo.shared.resources.widget_prayer_maghrib
+import app.daylo.shared.resources.widget_prayer_sunrise
 import app.daylo.shared.resources.widget_title
 import app.daylo.shared.resources.widget_water
 import kotlin.time.Duration.Companion.minutes
@@ -51,12 +62,20 @@ data class TodaySummary(
     val goalMl: Int,
     /** Unpaid bills due within [BILLS_AHEAD_DAYS] days, overdue ones included. */
     val billsDue: Int,
+    val nextPrayer: NextPrayerInfo? = null,
 ) {
     companion object {
         /** The same window as the Today screen. */
         const val BILLS_AHEAD_DAYS = 7
 
-        fun of(date: LocalDate, locked: Boolean, medicine: MedicineDay, water: WaterDay, bills: List<BillDue>): TodaySummary {
+        fun of(
+            date: LocalDate,
+            locked: Boolean,
+            medicine: MedicineDay,
+            water: WaterDay,
+            bills: List<BillDue>,
+            prayer: PrayerDaySummary? = null,
+        ): TodaySummary {
             val next = medicine.doses.filter { it.status == DoseStatus.Open }.minByOrNull { it.time }
             return TodaySummary(
                 date = date,
@@ -66,6 +85,7 @@ data class TodaySummary(
                 waterMl = water.totalMl,
                 goalMl = water.goalMl,
                 billsDue = bills.count { it.dueDate <= date.plus(BILLS_AHEAD_DAYS, DateTimeUnit.DAY) },
+                nextPrayer = prayer?.next,
             )
         }
     }
@@ -76,6 +96,7 @@ class TodaySummarySource(
     private val medicine: MedicineToday,
     private val water: WaterToday,
     private val bills: BillsToday,
+    private val prayer: PrayerToday,
     private val lock: AppLock,
     private val clock: AppClock,
 ) {
@@ -86,7 +107,8 @@ class TodaySummarySource(
             medicine.observeDay(date),
             water.observeDay(date),
             bills.observeDue(until = date.plus(TodaySummary.BILLS_AHEAD_DAYS, DateTimeUnit.DAY)),
-        ) { locked, medicineDay, waterDay, due -> TodaySummary.of(date, locked, medicineDay, waterDay, due) }
+            prayer.observeDay(date),
+        ) { locked, medicineDay, waterDay, due, prayerDay -> TodaySummary.of(date, locked, medicineDay, waterDay, due, prayerDay) }
     }.distinctUntilChanged()
 
     suspend fun current(): TodaySummary = observe().first()
@@ -110,6 +132,7 @@ data class TodayWidgetTexts(
     /** 0 to 1, for the water bar. */
     val waterProgress: Float,
     val bills: String,
+    val prayer: String = "",
 ) {
     companion object {
         suspend fun of(summary: TodaySummary, text: AppText): TodayWidgetTexts {
@@ -117,7 +140,7 @@ data class TodayWidgetTexts(
             val title = text.get(Res.string.widget_title)
             val date = DayloFormat.skeletonDate(summary.date, "EEEdMMM", language)
             if (summary.locked) {
-                return TodayWidgetTexts(title, date, locked = true, medicine = text.get(Res.string.widget_locked), water = "", waterProgress = 0f, bills = "")
+                return TodayWidgetTexts(title, date, locked = true, medicine = text.get(Res.string.widget_locked), water = "", waterProgress = 0f, bills = "", prayer = "")
             }
             val next = summary.nextDose
             val medicine = when {
@@ -131,9 +154,24 @@ data class TodayWidgetTexts(
             } else {
                 text.plural(Res.plurals.widget_bills_due, summary.billsDue, text.number(summary.billsDue.toLong()))
             }
+            val prayer = summary.nextPrayer?.let { nextPrayer ->
+                text.get(Res.string.widget_next_prayer, prayerName(nextPrayer.prayer, text)) +
+                    " · " + timeText(nextPrayer.time, text)
+            }.orEmpty()
             val progress = if (summary.goalMl <= 0) 0f else (summary.waterMl.toFloat() / summary.goalMl).coerceIn(0f, 1f)
-            return TodayWidgetTexts(title, date, locked = false, medicine = medicine, water = water, waterProgress = progress, bills = bills)
+            return TodayWidgetTexts(title, date, locked = false, medicine = medicine, water = water, waterProgress = progress, bills = bills, prayer = prayer)
         }
+
+        private suspend fun prayerName(prayer: PrayerName, text: AppText): String = text.get(
+            when (prayer) {
+                PrayerName.Fajr -> Res.string.widget_prayer_fajr
+                PrayerName.Sunrise -> Res.string.widget_prayer_sunrise
+                PrayerName.Dhuhr -> Res.string.widget_prayer_dhuhr
+                PrayerName.Asr -> Res.string.widget_prayer_asr
+                PrayerName.Maghrib -> Res.string.widget_prayer_maghrib
+                PrayerName.Isha -> Res.string.widget_prayer_isha
+            },
+        )
 
         /** "9:05 PM" or "٩:٠٥ م". */
         private suspend fun timeText(time: LocalTime, text: AppText): String {

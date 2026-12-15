@@ -53,6 +53,7 @@ class TodayStore(
                     copy(
                         medicine = dashboard.medicine,
                         water = dashboard.water,
+                        prayer = dashboard.prayer,
                         monthSpend = dashboard.monthSpend,
                         billsDue = dashboard.billsDue,
                     )
@@ -72,6 +73,7 @@ class TodayStore(
             }
             TodayIntent.OpenAssistant -> send(TodayEffect.OpenAssistant)
             TodayIntent.OpenSettings -> send(TodayEffect.OpenSettings)
+            TodayIntent.OpenPrayer -> send(TodayEffect.OpenPrayer)
             TodayIntent.OpenMedicine -> send(TodayEffect.OpenMedicine)
             TodayIntent.AddMedicine -> send(TodayEffect.AddMedicine)
             TodayIntent.OpenWater -> send(TodayEffect.OpenWater)

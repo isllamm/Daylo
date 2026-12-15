@@ -102,6 +102,10 @@ private fun TodayContent(texts: TodayWidgetTexts, modifier: GlanceModifier) {
             Text(texts.medicine, style = TextStyle(color = Muted, fontSize = 14.sp))
             return@Column
         }
+        if (texts.prayer.isNotBlank()) {
+            Line(DayloSection.Prayer.color, texts.prayer)
+            Spacer(GlanceModifier.height(8.dp))
+        }
         Line(DayloSection.Medicine.color, texts.medicine)
         Spacer(GlanceModifier.height(8.dp))
         Line(DayloSection.Water.color, texts.water)

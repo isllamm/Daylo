@@ -45,6 +45,8 @@ import app.daylo.feature.notes.presentation.NoteEditRoute
 import app.daylo.feature.notes.presentation.ShareEffect
 import app.daylo.feature.notes.presentation.ShareIntent
 import app.daylo.feature.notes.presentation.ShareViewModel
+import app.daylo.feature.prayer.presentation.PrayerRoute
+import app.daylo.feature.prayer.presentation.settings.PrayerSettingsRoute
 import app.daylo.feature.reading.presentation.BookEditRoute
 import app.daylo.feature.savings.presentation.SavingsGoalEditRoute
 import app.daylo.feature.savings.presentation.SavingsGoalRoute
@@ -74,6 +76,7 @@ import app.daylo.shared.resources.share_saved
 import app.daylo.shared.resources.tab_health
 import app.daylo.shared.resources.tab_library
 import app.daylo.shared.resources.tab_money
+import app.daylo.shared.resources.tab_prayer
 import app.daylo.shared.resources.tab_today
 import app.daylo.shared.share.SharedText
 import kotlinx.coroutines.flow.StateFlow
@@ -102,6 +105,7 @@ internal fun AppShell(
     val tabBarInset = GlassTabBarDefaults.Height + GlassTabBarDefaults.Margin + navigationBar
     val isRootTab = navigator.backStack.lastOrNull() in setOf(
         AppKey.TodayRoot,
+        AppKey.PrayerRoot,
         AppKey.HealthRoot,
         AppKey.MoneyRoot,
         AppKey.LibraryRoot,
@@ -127,6 +131,7 @@ internal fun AppShell(
                         TodayRoute(
                             onOpenAssistant = { navigator.navigate(AppKey.Assistant(AssistantOrigin.Today)) },
                             onOpenSettings = { navigator.navigate(AppKey.Settings) },
+                            onOpenPrayer = { navigator.openInTab(Tab.Prayer) },
                             onOpenMedicine = {
                                 navigator.healthSegment = HealthSegment.Medicine
                                 navigator.openInTab(Tab.Health)
@@ -152,6 +157,12 @@ internal fun AppShell(
                                 navigator.openInTab(Tab.Library)
                             },
                         )
+                    }
+                    entry<AppKey.PrayerRoot>(metadata = tabRootMetadata) {
+                        PrayerRoute(onOpenSettings = { navigator.navigate(AppKey.PrayerSettings) })
+                    }
+                    entry<AppKey.PrayerSettings> {
+                        PrayerSettingsRoute(onBack = { navigator.goBack() })
                     }
                     entry<AppKey.HealthRoot>(metadata = tabRootMetadata) { HealthHub(navigator) }
                     entry<AppKey.MedicineDetail> { key ->
@@ -311,6 +322,7 @@ private fun ReceiveShares(
 @Composable
 private fun Tab.item(): GlassTabItem = when (this) {
     Tab.Today -> GlassTabItem(stringResource(Res.string.tab_today), DayloIcons.Today, color = null)
+    Tab.Prayer -> GlassTabItem(stringResource(Res.string.tab_prayer), DayloIcons.Prayer, DayloSection.Prayer.color)
     Tab.Health -> GlassTabItem(stringResource(Res.string.tab_health), DayloIcons.Health, DayloSection.Medicine.color)
     Tab.Money -> GlassTabItem(stringResource(Res.string.tab_money), DayloIcons.Money, DayloSection.Expenses.color)
     Tab.Library -> GlassTabItem(stringResource(Res.string.tab_library), DayloIcons.Library, DayloSection.Reading.color)

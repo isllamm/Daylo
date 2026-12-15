@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 object DayloPalette {
     val Lime = Color(0xFFC5F05A)
     val Green = Color(0xFF2ED47A)
+    val Teal = Color(0xFF20D4B4)
     val Aqua = Color(0xFF3CC8FF)
     val Blue = Color(0xFF6E86FF)
     val Violet = Color(0xFFB98CFF)
@@ -28,6 +29,7 @@ enum class DayloSection(val color: Color) {
     Bills(DayloPalette.Yellow),
     Expenses(DayloPalette.Orange),
     Notes(DayloPalette.Violet),
+    Prayer(DayloPalette.Teal),
 }
 
 @Immutable

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tab_today">اليوم</string>
+    <string name="tab_prayer">الصلاة</string>
     <string name="tab_health">الصحة</string>
     <string name="tab_money">المال</string>
     <string name="tab_library">المكتبة</string>
@@ -34,6 +35,13 @@
     <string name="widget_no_bills">لا فواتير مستحقة هذا الأسبوع</string>
     <string name="widget_am">ص</string>
     <string name="widget_pm">م</string>
+    <string name="widget_next_prayer">الصلاة القادمة: %1$s</string>
+    <string name="widget_prayer_fajr">الفجر</string>
+    <string name="widget_prayer_sunrise">الشروق</string>
+    <string name="widget_prayer_dhuhr">الظهر</string>
+    <string name="widget_prayer_asr">العصر</string>
+    <string name="widget_prayer_maghrib">المغرب</string>
+    <string name="widget_prayer_isha">العشاء</string>
     <plurals name="widget_bills_due">
         <item quantity="zero">لا فواتير مستحقة قريبًا</item>
         <item quantity="one">فاتورة واحدة مستحقة قريبًا</item>
