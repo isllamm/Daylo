@@ -9,7 +9,7 @@
 # Daylo
 
 **Your private, offline-first personal assistant for daily life.**  
-*Medicine · Water · Workouts · Expenses · Bills · Savings · Reading · Notes & Links*
+*Prayer Times · Medicine · Water · Workouts · Expenses · Bills · Savings · Reading · Notes & Links*
 
 Built for **Android & iOS** from one **Kotlin Multiplatform** & **Compose Multiplatform** codebase — in **English** and **Arabic (RTL)**.
 
@@ -50,7 +50,8 @@ Built for **Android & iOS** from one **Kotlin Multiplatform** & **Compose Multip
 
 ## Features
 
-- **Today & Android Widget:** Unified daily dashboard aggregating today’s doses, hydration progress, bills due (overdue first), month spend, and current reading — plus a resizable **Glance** home-screen widget that masks details when App Lock is enabled.
+- **Today & Android Widget:** Unified daily dashboard aggregating next prayer, today’s doses, hydration progress, bills due (overdue first), month spend, and current reading — plus a resizable **Glance** home-screen widget that masks details when App Lock is enabled.
+- **Prayer Times & Silent-Bypass Takbeer Alarms (`Prayer` tab):** Offline 5-prayer + Sunrise calculation (Egyptian Survey default & major Arab/global methods, governorate/city presets, day stepper), prayed tracking, and exact-time loud Arabic Takbeer alarms (`AudioAttributes.USAGE_ALARM` foreground service on Android so it rings aloud even when the phone is on Silent/Vibrate; Time-Sensitive custom-sound notifications on iOS).
 - **Health (`Medicine` · `Water` · `Workout`):**
   - **Medicine:** Flexible schedules, refill/stock tracking, loud reminder notifications (Taken / Snooze 10m / Skip), and opt-in **Strong Alerts** (full-screen lockscreen alarm on Android, Time-Sensitive alert on iOS, plus an offline due-dose banner).
   - **Water:** One-tap glass/bottle logging (default 2.5 L goal) with customizable interval reminders.
@@ -96,14 +97,14 @@ flowchart TB
 ```
 
 <details>
-<summary>Module layout (55 Gradle modules + build-logic)</summary>
+<summary>Module layout (59 Gradle modules + build-logic)</summary>
 
 | Module(s) | Responsibility |
 |---|---|
 | `androidApp` | Android application entry point, `MainActivity`, manifest, R8 config |
 | `iosApp` | SwiftUI iOS host (`iOSApp.swift`, `ContentView.swift`, Xcode project) |
 | `shared` | Root `DayloApp`, `AppShell` navigation, `TodayWidget` (Glance), Koin module assembly |
-| `feature/*:api` | Thin cross-feature ports (`medicine`, `water`, `expenses`, `bills`, `savings`, `reading`, `notes`, `workout`, `assistant`) |
+| `feature/*:api` | Thin cross-feature ports (`prayer`, `medicine`, `water`, `expenses`, `bills`, `savings`, `reading`, `notes`, `workout`, `assistant`) |
 | `feature/*:domain` | Pure Kotlin models, domain rules, repository interfaces, and explicit Use Cases |
 | `feature/*:data` | Room repository implementations, platform gateways, database seeders, DI bindings |
 | `feature/*:presentation` | `FooContract` (`State`, `Intent`, `Effect`), `FooStore`, 1-line `FooViewModel`, Compose screens, reminders, EN/AR strings |

@@ -5,7 +5,8 @@ Paths are short: `feature/medicine/impl` means `feature/medicine/impl/src/common
 
 | Tab | Parts |
 |---|---|
-| Today | Today's doses, water, bills due, month spending, the book you are reading. Settings opens from here |
+| Today | Today's doses, next prayer, water, bills due, month spending, the book you are reading. Settings opens from here |
+| Prayer | Offline prayer times, countdown, prayed log, and silent-bypass Takbeer alarms |
 | Health | Medicine, Water, Workout |
 | Money | Expenses, Bills, Savings |
 | Library | Reading, Notes and links |
@@ -16,6 +17,7 @@ Paths are short: `feature/medicine/impl` means `feature/medicine/impl/src/common
 
 One screen with tiles for the day. It only reads other features through their `api` modules.
 
+- **Prayer:** next prayer countdown and quick mark-prayed toggle; opens the Prayer tab.
 - **Medicine:** today's doses with their state; tap to mark taken. Refill warnings.
 - **Water:** today's total against the goal; quick add.
 - **Bills:** unpaid bills due in the next few days (overdue first), with Mark paid.
@@ -27,9 +29,17 @@ Files: `TodayContract.kt`, `TodayViewModel.kt`, `TodayScreen.kt`. Tests: `TodayV
 
 ---
 
+## Prayer Times (`feature/prayer`)
+
+- Dedicated 5th tab (`Tab.Prayer`) with offline 2-pass astronomical calculation (`Fajr`, `Sunrise`, `Dhuhr`, `Asr`, `Maghrib`, `Isha`) supporting Egyptian Survey (default) and standard calculation methods, Shafi/Hanafi Asr madhhab, Egypt governorates and Arab/world city presets, and per-prayer minute offsets.
+- Live hero countdown to the next prayer, day stepper, prayed status toggles persisted in Room (`prayer_log`), and per-prayer alert mode cycling (`Off`, `Notification`, `Takbeer Alarm`).
+- **Silent-bypass Takbeer alarm:** On Android, `PrayerAlarmService` plays bundled `prayer_takbeer.ogg` over `AudioAttributes.USAGE_ALARM` (`STREAM_ALARM`) so it rings aloud even when the phone ringer is Silent or Vibrate (with an in-app alarm-volume warning and one-tap **Test Takbeer** button). On iOS, `IosReminderScheduler` delivers `TimeSensitive` notifications with bundled `prayer_takbeer.caf` (system limitation: standard apps cannot bypass the hardware mute switch without Apple's Critical Alerts entitlement).
+
+---
+
 ## Home-screen widget (Android, `shared/.../widget`)
 
-- **Daylo today** (about 4 × 2 cells, resizable): the next open dose with its time, water today against the goal
+- **Daylo today** (about 4 × 2 cells, resizable): the next open dose with its time, next prayer time, water today against the goal
   with a bar, and how many bills are due this week (overdue included). Tap it to open Daylo.
 - Built with Glance. It follows the phone's light or dark mode and is written in the app's language.
 - It updates when doses, water or bills change (while the app process runs), at midnight, and every 30 minutes.

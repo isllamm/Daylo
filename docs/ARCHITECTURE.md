@@ -74,7 +74,7 @@ a backup restore or a change on another screen, every open screen updates.
 
 ## Navigation
 
-- Four tabs: **Today, Health, Money, Library** (`Tab` in `AppNavigator.kt`). Settings opens from Today.
+- Five tabs: **Today, Prayer, Health, Money, Library** (`Tab` in `AppNavigator.kt`). Settings opens from Today (and Prayer settings opens from Prayer).
 - Health, Money and Library are hubs with segments: Health = Medicine / Water / Workout,
   Money = Expenses / Bills / Savings, Library = Reading / Notes (`shared/health`, `shared/money`, `shared/library`).
 - Every screen is an `AppKey`. `AppNavigator` keeps one back stack per tab; `NavDisplay` (Navigation 3) shows
@@ -102,10 +102,10 @@ a backup restore or a change on another screen, every open screen updates.
 
 ## Database (`core/database`)
 
-- One Room database, `AppDatabase`, version 7. Entities and DAOs live in one folder per area
-  (`medicine/`, `water/`, `expense/`, `bill/`, `savings/`, `book/`, `note/`, `workout/`, `reminder/`, `category/`).
+- One Room database, `AppDatabase`, version 8. Entities and DAOs live in one folder per area
+  (`medicine/`, `prayer/`, `water/`, `expense/`, `bill/`, `savings/`, `book/`, `note/`, `workout/`, `reminder/`, `category/`).
 - Each version change has an `AutoMigration` and a schema file in `core/database/schemas`. Tests:
-  `Migration4To5Test`, `Migration5To6Test`, `Migration6To7Test` build an old database from the schema file and open it with the new code.
+  `Migration4To5Test`, `Migration5To6Test`, `Migration6To7Test`, `Migration7To8Test` build an old database from the schema file and open it with the new code.
 - `DatabaseSeeder`s add built-in rows (expense categories) and run again after a restore.
 - Notes have a full-text search index (FTS) kept in sync by triggers.
 
@@ -118,12 +118,16 @@ feature ReminderSources ──rules──▶ ReminderPlanner (pure) ──planne
                               notification button, phone restart, time change
 ```
 
-- Each feature describes what it wants as `ReminderRule`s (daily times, or every N minutes between two times),
-  with an optional follow-up and buttons (Taken, Snooze, Skip).
+- Each feature describes what it wants as `ReminderRule`s (daily times, exact calendar dates via `ReminderSchedule.ExactDates`, or every N minutes between two times),
+  with an optional follow-up and buttons (Taken, Prayed, Snooze, Skip, Stop).
 - `MedicineReminderSource` routes medicines with `strongAlert` to `ReminderChannel.MedicineAlert`:
   `AlarmManager.setAlarmClock` + `MedicineAlertActivity` full-screen lockscreen alarm on Android (with 60 s auto-silence),
   and `UNNotificationInterruptionLevelTimeSensitive` on iOS. `DueDoseBannerHost` (`shared/alerts/`) surfaces an
   offline-local due-dose banner above `GlassTabBar`.
+- `PrayerReminderSource` computes exact 14-day prayer schedules (`ExactDates`) and routes Takbeer alerts to
+  `ReminderChannel.PrayerAlert` (`PrayerAlarmService` foreground service on Android playing bundled `prayer_takbeer.ogg`
+  over `AudioAttributes.USAGE_ALARM` so it rings aloud even when the ringer is in Silent/Vibrate mode, and
+  `UNNotificationInterruptionLevelTimeSensitive` with bundled `prayer_takbeer.caf` on iOS).
 - `ReminderPlanner` turns rules into exact times. It is pure and fully unit tested.
 - Android: one exact alarm per reminder (`AlarmManager`), planned 3 days ahead; receivers re-plan after a restart.
 - iOS: `UNUserNotificationCenter`, at most 64 waiting notifications, so the planner fills a budget
@@ -166,7 +170,7 @@ feature ReminderSources ──rules──▶ ReminderPlanner (pure) ──planne
 
 ## Home-screen widget (Android)
 
-- `TodaySummarySource` (common code) combines `MedicineToday`, `WaterToday`, `BillsToday` and `AppLock.isOn` for
+- `TodaySummarySource` (common code) combines `MedicineToday`, `PrayerToday`, `WaterToday`, `BillsToday` and `AppLock.isOn` for
   today's date (checked every minute) into a plain `TodaySummary`; `TodayWidgetTexts` turns it into text in the app language.
 - `TodayWidget` (Glance, `shared/src/androidMain`) draws it. `DayloApplication` implements `WidgetHost` so the widget
   reaches `todaySummary` and `appText`, and calls `TodayWidget.keepUpdated(...)` so data changes redraw it. Android also redraws it every 30 minutes.
