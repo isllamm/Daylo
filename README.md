@@ -208,3 +208,4 @@ daylo.keyPassword=YOUR_KEY_PASSWORD
 ## Licenses
 
 - **Readex Pro font:** SIL Open Font License 1.1 ([`core/designsystem/OFL-ReadexPro.txt`](core/designsystem/OFL-ReadexPro.txt)).
+- **Prayer Takbeer audio:** Trimmed opening Takbeer from [Makkah Azan](https://archive.org/details/MakkahAzan_201711) on Internet Archive — [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/).
