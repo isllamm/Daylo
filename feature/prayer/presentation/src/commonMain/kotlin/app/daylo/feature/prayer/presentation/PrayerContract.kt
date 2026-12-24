@@ -2,6 +2,9 @@ package app.daylo.feature.prayer.presentation
 
 import app.daylo.feature.prayer.api.PrayerDaySummary
 import app.daylo.feature.prayer.api.PrayerName
+import app.daylo.feature.prayer.domain.model.AdhkarCatalog
+import app.daylo.feature.prayer.domain.model.AdhkarCollection
+import app.daylo.feature.prayer.domain.model.DhikrItem
 import app.daylo.feature.prayer.domain.model.PrayerAlarmDeviceStatus
 import app.daylo.feature.prayer.domain.model.PrayerAlertMode
 import app.daylo.feature.prayer.domain.model.PrayerSettings
@@ -18,7 +21,14 @@ data class PrayerState(
     val countdownMinutes: Int = 0,
     val countdownSeconds: Int = 0,
     val testingAlert: Boolean = false,
-)
+    val adhkarCollection: AdhkarCollection = AdhkarCollection.Morning,
+    val adhkarIndex: Int = 0,
+    val adhkarCount: Int = 0,
+    val adhkarPopToggle: Boolean = false,
+) {
+    val adhkarItems: List<DhikrItem> get() = AdhkarCatalog.itemsFor(adhkarCollection)
+    val currentDhikr: DhikrItem get() = adhkarItems[adhkarIndex.coerceIn(0, (adhkarItems.size - 1).coerceAtLeast(0))]
+}
 
 sealed interface PrayerIntent {
     data object Refresh : PrayerIntent
@@ -31,6 +41,11 @@ sealed interface PrayerIntent {
     data object OpenAlarmVolume : PrayerIntent
     data class TestTakbeer(val title: String, val body: String, val stopLabel: String) : PrayerIntent
     data object StopAlert : PrayerIntent
+    data class SelectAdhkarCollection(val collection: AdhkarCollection) : PrayerIntent
+    data object TapDhikr : PrayerIntent
+    data object NextDhikr : PrayerIntent
+    data object PrevDhikr : PrayerIntent
+    data object ResetDhikr : PrayerIntent
 }
 
 sealed interface PrayerEffect {

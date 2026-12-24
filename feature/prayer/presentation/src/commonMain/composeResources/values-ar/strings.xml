@@ -38,7 +38,7 @@
     <string name="prayer_notifications_off_body">فعّل الإشعارات لتصلك منبهات الصلاة في موعدها.</string>
     <string name="prayer_settings_audio_section">صوت المنبه في الوضع الصامت</string>
     <string name="prayer_settings_sound_section">صوت التنبيه</string>
-    <string name="prayer_sound_takbeer">تكبير عربي</string>
+    <string name="prayer_sound_takbeer">تكبيرات الحرم المكي (علي ملا)</string>
     <string name="prayer_sound_system">نغمة المنبه</string>
     <string name="prayer_settings_pre_section">تذكير قبل الصلاة</string>
     <string name="prayer_pre_off">متوقف</string>
@@ -73,4 +73,19 @@
     <string name="prayer_action_snooze">غفوة</string>
     <string name="prayer_test_title">اختبار منبه التكبير</string>
     <string name="prayer_test_body">يعمل بصوت عالٍ على قناة المنبه حتى لو الهاتف صامت.</string>
+    <string name="prayer_qibla_title">اتجاه القبلة</string>
+    <string name="prayer_qibla_bearing">%1$s° من الشمال</string>
+    <string name="prayer_qibla_distance">%1$s كم إلى مكة</string>
+    <string name="prayer_qibla_live">بوصلة مباشرة</string>
+    <string name="prayer_qibla_static">زاوية الشمال الحقيقي</string>
+    <string name="prayer_adhkar_title">أذكار المسلم</string>
+    <string name="prayer_adhkar_morning">الصباح</string>
+    <string name="prayer_adhkar_evening">المساء</string>
+    <string name="prayer_adhkar_post_prayer">بعد الصلاة</string>
+    <string name="prayer_adhkar_sleep">النوم</string>
+    <string name="prayer_adhkar_count">%1$s من %2$s</string>
+    <string name="prayer_adhkar_tap">اضغط للتسبيح</string>
+    <string name="prayer_adhkar_reset">إعادة</string>
+    <string name="prayer_adhkar_prev">السابق</string>
+    <string name="prayer_adhkar_next">التالي</string>
 </resources>

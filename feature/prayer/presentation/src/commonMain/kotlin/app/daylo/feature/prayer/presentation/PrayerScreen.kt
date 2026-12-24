@@ -1,5 +1,8 @@
 package app.daylo.feature.prayer.presentation
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -10,19 +13,28 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.daylo.core.common.HijriDate
 import app.daylo.core.designsystem.component.DayloCard
 import app.daylo.core.designsystem.component.DayloChip
 import app.daylo.core.designsystem.component.DayloChoiceChip
@@ -30,27 +42,49 @@ import app.daylo.core.designsystem.component.DayloIconButton
 import app.daylo.core.designsystem.component.DayloIconSquare
 import app.daylo.core.designsystem.component.DayloIcons
 import app.daylo.core.designsystem.component.DayloPillButton
+import app.daylo.core.designsystem.component.DayloProgressBar
 import app.daylo.core.designsystem.component.DayloScreenHeader
+import app.daylo.core.designsystem.component.DayloSectionLabel
 import app.daylo.core.designsystem.component.DayloText
 import app.daylo.core.designsystem.component.DayloTile
 import app.daylo.core.designsystem.component.LocalDayloNumbers
 import app.daylo.core.designsystem.component.LocalDayloToast
 import app.daylo.core.designsystem.component.LocalTabBarInset
+import app.daylo.core.designsystem.component.dayloPop
 import app.daylo.core.designsystem.component.dayloTimeText
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
+import app.daylo.core.designsystem.theme.accent
+import app.daylo.core.designsystem.theme.rememberDayloHaptics
 import app.daylo.core.ui.CollectEffects
 import app.daylo.core.ui.DayloFormat
 import app.daylo.core.ui.LocalAppLocale
 import app.daylo.feature.prayer.api.PrayerDaySummary
 import app.daylo.feature.prayer.api.PrayerTimeSlot
+import app.daylo.feature.prayer.domain.model.AdhkarCollection
 import app.daylo.feature.prayer.domain.model.PrayerAlertMode
+import app.daylo.feature.prayer.domain.rules.QiblaCalculator
 import app.daylo.feature.prayer.presentation.resources.Res
+import app.daylo.feature.prayer.presentation.resources.prayer_action_stop
+import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_count
+import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_evening
+import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_morning
+import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_next
+import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_post_prayer
+import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_prev
+import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_reset
+import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_sleep
+import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_tap
+import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_title
 import app.daylo.feature.prayer.presentation.resources.prayer_alarm_volume_adjust
 import app.daylo.feature.prayer.presentation.resources.prayer_alarm_volume_muted_body
 import app.daylo.feature.prayer.presentation.resources.prayer_alarm_volume_muted_title
-import app.daylo.feature.prayer.presentation.resources.prayer_action_stop
+import app.daylo.feature.prayer.presentation.resources.prayer_qibla_bearing
+import app.daylo.feature.prayer.presentation.resources.prayer_qibla_distance
+import app.daylo.feature.prayer.presentation.resources.prayer_qibla_live
+import app.daylo.feature.prayer.presentation.resources.prayer_qibla_static
+import app.daylo.feature.prayer.presentation.resources.prayer_qibla_title
 import app.daylo.feature.prayer.presentation.resources.prayer_cycle_alert_cd
 import app.daylo.feature.prayer.presentation.resources.prayer_mark_prayed
 import app.daylo.feature.prayer.presentation.resources.prayer_next_day
@@ -197,8 +231,10 @@ fun PrayerScreen(
             }
 
             item {
+                val hijri = remember(summary.date) { HijriDate.fromGregorian(summary.date) }
                 DateBar(
                     dateText = DayloFormat.longDate(summary.date, language),
+                    hijriText = if (isArabic) hijri.formatAr(numbers) else hijri.formatEn(),
                     isToday = state.isToday,
                     onPrevious = { onIntent(PrayerIntent.PreviousDay) },
                     onNext = { onIntent(PrayerIntent.NextDay) },
@@ -218,6 +254,23 @@ fun PrayerScreen(
                     onCycleAlert = { onIntent(PrayerIntent.CycleAlertMode(slot.prayer)) },
                 )
             }
+
+            item { DayloSectionLabel(stringResource(Res.string.prayer_qibla_title)) }
+            item {
+                QiblaCompassCard(
+                    latitude = state.settings.latitude,
+                    longitude = state.settings.longitude,
+                )
+            }
+
+            item { DayloSectionLabel(stringResource(Res.string.prayer_adhkar_title)) }
+            item {
+                AdhkarDeckCard(
+                    state = state,
+                    isArabic = isArabic,
+                    onIntent = onIntent,
+                )
+            }
         }
     }
 }
@@ -233,16 +286,16 @@ private fun PrayerHeroTile(
 ) {
     val numbers = LocalDayloNumbers.current
     val next = summary.next
-    DayloTile(color = DayloSection.Prayer.color) {
+    DayloTile(color = DayloSection.Prayer.accent()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            DayloText(stringResource(Res.string.prayer_next_label), style = Daylo.type.label)
+            DayloText(stringResource(Res.string.prayer_next_label), style = Daylo.type.label, color = Daylo.colors.textMuted)
             DayloChip(
                 text = stringResource(
                     Res.string.prayer_prayed_progress,
                     numbers(summary.prayedCount.toLong()),
                     numbers(summary.obligatoryCount.toLong()),
                 ),
-                color = DayloPalette.White.copy(alpha = 0.72f),
+                color = DayloSection.Prayer.accent(),
             )
         }
         if (next != null) {
@@ -282,7 +335,7 @@ private fun PrayerHeroTile(
                 text = stringResource(if (testing) Res.string.prayer_stop_takbeer else Res.string.prayer_test_takbeer),
                 onClick = if (testing) onStop else onTest,
                 icon = DayloIcons.Alarm,
-                color = if (testing) DayloPalette.Coral else DayloPalette.White,
+                color = if (testing) Daylo.colors.rose else Daylo.colors.surfaceAlt,
                 compact = true,
             )
         }
@@ -292,6 +345,7 @@ private fun PrayerHeroTile(
 @Composable
 private fun DateBar(
     dateText: String,
+    hijriText: String,
     isToday: Boolean,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
@@ -312,9 +366,10 @@ private fun DateBar(
             Column(
                 Modifier.weight(1f),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 DayloText(dateText, style = Daylo.type.heading, maxLines = 1)
+                DayloText(hijriText, style = Daylo.type.caption, color = Daylo.colors.sage, maxLines = 1)
                 if (!isToday) {
                     DayloPillButton(
                         text = stringResource(Res.string.prayer_today),
@@ -330,6 +385,193 @@ private fun DateBar(
                 onClick = onNext,
                 color = Daylo.colors.surfaceAlt,
             )
+        }
+    }
+}
+
+@Composable
+private fun QiblaCompassCard(
+    latitude: Double,
+    longitude: Double,
+) {
+    val numbers = LocalDayloNumbers.current
+    val heading = rememberCompassHeading()
+    val info = remember(latitude, longitude) { QiblaCalculator.compute(latitude, longitude) }
+    val bearingInt = info.bearingDegrees.toInt()
+    val needleAngle = if (heading != null) {
+        ((info.bearingDegrees.toFloat() - heading) + 360f) % 360f
+    } else {
+        info.bearingDegrees.toFloat()
+    }
+    val ringColor = Daylo.colors.line
+    val northColor = Daylo.colors.textMuted
+    val needleColor = Daylo.colors.amber
+
+    DayloCard {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Canvas(Modifier.size(84.dp)) {
+                val radius = size.minDimension / 2f
+                val center = Offset(size.width / 2f, size.height / 2f)
+                drawCircle(color = ringColor, radius = radius - 4.dp.toPx(), style = Stroke(width = 2.dp.toPx()))
+                // Cardinal ticks (N/E/S/W)
+                listOf(0f, 90f, 180f, 270f).forEach { deg ->
+                    rotate(degrees = deg - (heading ?: 0f), pivot = center) {
+                        drawLine(
+                            color = if (deg == 0f) needleColor else northColor,
+                            start = Offset(center.x, center.y - radius + 6.dp.toPx()),
+                            end = Offset(center.x, center.y - radius + 14.dp.toPx()),
+                            strokeWidth = if (deg == 0f) 3.dp.toPx() else 1.5.dp.toPx(),
+                            cap = StrokeCap.Round,
+                        )
+                    }
+                }
+                // Qibla needle pointing toward Makkah
+                rotate(degrees = needleAngle, pivot = center) {
+                    drawLine(
+                        color = needleColor,
+                        start = Offset(center.x, center.y + 8.dp.toPx()),
+                        end = Offset(center.x, center.y - radius + 14.dp.toPx()),
+                        strokeWidth = 3.5.dp.toPx(),
+                        cap = StrokeCap.Round,
+                    )
+                    drawCircle(
+                        color = needleColor,
+                        radius = 5.dp.toPx(),
+                        center = Offset(center.x, center.y - radius + 14.dp.toPx()),
+                    )
+                }
+                drawCircle(color = needleColor, radius = 3.5.dp.toPx(), center = center)
+            }
+
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                DayloChip(
+                    text = stringResource(if (heading != null) Res.string.prayer_qibla_live else Res.string.prayer_qibla_static),
+                    color = if (heading != null) Daylo.colors.sage else Daylo.colors.amber,
+                )
+                DayloText(
+                    text = stringResource(Res.string.prayer_qibla_bearing, numbers(bearingInt.toLong())),
+                    style = Daylo.type.heading,
+                )
+                DayloText(
+                    text = stringResource(Res.string.prayer_qibla_distance, numbers(info.distanceKm.toLong())),
+                    style = Daylo.type.caption,
+                    color = Daylo.colors.textMuted,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AdhkarDeckCard(
+    state: PrayerState,
+    isArabic: Boolean,
+    onIntent: (PrayerIntent) -> Unit,
+) {
+    val numbers = LocalDayloNumbers.current
+    val haptics = rememberDayloHaptics()
+    val dhikr = state.currentDhikr
+    val accent = Daylo.colors.sage
+    val progress = state.adhkarCount.toFloat() / dhikr.targetCount.coerceAtLeast(1).toFloat()
+
+    DayloTile(color = accent) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                AdhkarCollection.entries.forEach { collection ->
+                    val label = stringResource(
+                        when (collection) {
+                            AdhkarCollection.Morning -> Res.string.prayer_adhkar_morning
+                            AdhkarCollection.Evening -> Res.string.prayer_adhkar_evening
+                            AdhkarCollection.PostPrayer -> Res.string.prayer_adhkar_post_prayer
+                            AdhkarCollection.Sleep -> Res.string.prayer_adhkar_sleep
+                        },
+                    )
+                    DayloChoiceChip(
+                        text = label,
+                        selected = state.adhkarCollection == collection,
+                        onClick = { onIntent(PrayerIntent.SelectAdhkarCollection(collection)) },
+                    )
+                }
+            }
+
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .dayloPop(state.adhkarPopToggle, listOf(accent, Daylo.colors.amber))
+                    .clickable {
+                        haptics.tick()
+                        onIntent(PrayerIntent.TapDhikr)
+                    }
+                    .padding(vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                DayloText(
+                    text = dhikr.arabic,
+                    style = Daylo.type.title,
+                    textAlign = TextAlign.Center,
+                )
+                if (!isArabic) {
+                    DayloText(
+                        text = dhikr.translationEn,
+                        style = Daylo.type.caption,
+                        color = Daylo.colors.textMuted,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                DayloText(
+                    text = stringResource(
+                        Res.string.prayer_adhkar_count,
+                        numbers(state.adhkarCount.toLong()),
+                        numbers(dhikr.targetCount.toLong()),
+                    ),
+                    style = Daylo.type.heading,
+                    color = accent,
+                )
+            }
+
+            DayloProgressBar(progress = progress, color = accent)
+
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                DayloIconButton(
+                    icon = DayloIcons.ChevronBack,
+                    contentDescription = stringResource(Res.string.prayer_adhkar_prev),
+                    onClick = { onIntent(PrayerIntent.PrevDhikr) },
+                    color = Daylo.colors.surfaceAlt,
+                )
+                DayloPillButton(
+                    text = stringResource(Res.string.prayer_adhkar_tap),
+                    onClick = {
+                        haptics.tick()
+                        onIntent(PrayerIntent.TapDhikr)
+                    },
+                    color = accent,
+                    modifier = Modifier.weight(1f),
+                )
+                DayloPillButton(
+                    text = stringResource(Res.string.prayer_adhkar_reset),
+                    onClick = { onIntent(PrayerIntent.ResetDhikr) },
+                    color = Daylo.colors.surfaceAlt,
+                    compact = true,
+                )
+                DayloIconButton(
+                    icon = DayloIcons.Chevron,
+                    contentDescription = stringResource(Res.string.prayer_adhkar_next),
+                    onClick = { onIntent(PrayerIntent.NextDhikr) },
+                    color = Daylo.colors.surfaceAlt,
+                )
+            }
         }
     }
 }

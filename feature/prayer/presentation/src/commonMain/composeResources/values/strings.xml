@@ -38,7 +38,7 @@
     <string name="prayer_notifications_off_body">Enable notifications in system settings so prayer alarms can reach you.</string>
     <string name="prayer_settings_audio_section">Silent-bypass alarm audio</string>
     <string name="prayer_settings_sound_section">Alarm sound</string>
-    <string name="prayer_sound_takbeer">Arabic Takbeer</string>
+    <string name="prayer_sound_takbeer">Makkah Takbeer (Ali Mulla)</string>
     <string name="prayer_sound_system">System alarm</string>
     <string name="prayer_settings_pre_section">Reminder before prayer</string>
     <string name="prayer_pre_off">Off</string>
@@ -73,4 +73,19 @@
     <string name="prayer_action_snooze">Snooze</string>
     <string name="prayer_test_title">Daylo Takbeer Alarm Test</string>
     <string name="prayer_test_body">Plays aloud on the Alarm stream even in silent mode.</string>
+    <string name="prayer_qibla_title">Qibla direction</string>
+    <string name="prayer_qibla_bearing">%1$s° from North</string>
+    <string name="prayer_qibla_distance">%1$s km to Makkah</string>
+    <string name="prayer_qibla_live">Live compass</string>
+    <string name="prayer_qibla_static">True North bearing</string>
+    <string name="prayer_adhkar_title">Adhkar deck</string>
+    <string name="prayer_adhkar_morning">Morning</string>
+    <string name="prayer_adhkar_evening">Evening</string>
+    <string name="prayer_adhkar_post_prayer">Post-prayer</string>
+    <string name="prayer_adhkar_sleep">Sleep</string>
+    <string name="prayer_adhkar_count">%1$s of %2$s</string>
+    <string name="prayer_adhkar_tap">Tap to count</string>
+    <string name="prayer_adhkar_reset">Reset</string>
+    <string name="prayer_adhkar_prev">Previous</string>
+    <string name="prayer_adhkar_next">Next</string>
 </resources>

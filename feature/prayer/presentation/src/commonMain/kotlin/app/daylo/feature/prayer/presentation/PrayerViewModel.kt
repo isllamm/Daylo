@@ -134,6 +134,37 @@ class PrayerStore(
                 stopPrayerAlarm()
                 reduce { copy(testingAlert = false) }
             }
+            is PrayerIntent.SelectAdhkarCollection -> reduce {
+                copy(adhkarCollection = intent.collection, adhkarIndex = 0, adhkarCount = 0)
+            }
+            PrayerIntent.TapDhikr -> {
+                val items = state.value.adhkarItems
+                val current = state.value.currentDhikr
+                val nextCount = state.value.adhkarCount + 1
+                if (nextCount >= current.targetCount) {
+                    val nextIdx = if (state.value.adhkarIndex + 1 < items.size) state.value.adhkarIndex + 1 else 0
+                    reduce {
+                        copy(
+                            adhkarIndex = nextIdx,
+                            adhkarCount = 0,
+                            adhkarPopToggle = !adhkarPopToggle,
+                        )
+                    }
+                } else {
+                    reduce { copy(adhkarCount = nextCount, adhkarPopToggle = !adhkarPopToggle) }
+                }
+            }
+            PrayerIntent.NextDhikr -> {
+                val items = state.value.adhkarItems
+                val nextIdx = if (state.value.adhkarIndex + 1 < items.size) state.value.adhkarIndex + 1 else 0
+                reduce { copy(adhkarIndex = nextIdx, adhkarCount = 0) }
+            }
+            PrayerIntent.PrevDhikr -> {
+                val items = state.value.adhkarItems
+                val prevIdx = if (state.value.adhkarIndex - 1 >= 0) state.value.adhkarIndex - 1 else (items.size - 1).coerceAtLeast(0)
+                reduce { copy(adhkarIndex = prevIdx, adhkarCount = 0) }
+            }
+            PrayerIntent.ResetDhikr -> reduce { copy(adhkarCount = 0) }
         }
     }
 

@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import app.daylo.core.testing.TestAppClock
 import app.daylo.core.testing.runStoreTest
 import app.daylo.feature.prayer.api.PrayerName
+import app.daylo.feature.prayer.domain.model.AdhkarCollection
 import app.daylo.feature.prayer.domain.model.PrayerAlarmDeviceStatus
 import app.daylo.feature.prayer.domain.model.PrayerAlertMode
 import app.daylo.feature.prayer.domain.model.PrayerSoundChoice
@@ -97,5 +98,23 @@ class PrayerStoreTest {
         store.onIntent(PrayerIntent.StopAlert)
         assertFalse(store.state.value.testingAlert)
         assertEquals(1, alarmGateway.stopCount)
+    }
+
+    @Test
+    fun adhkarDeckCountsAndAutoAdvances() = runStoreTest {
+        val store = createStore().apply { attach(backgroundScope) }
+        store.onIntent(PrayerIntent.SelectAdhkarCollection(AdhkarCollection.PostPrayer))
+        assertEquals(0, store.state.value.adhkarIndex)
+        assertEquals(0, store.state.value.adhkarCount)
+
+        // First post-prayer dhikr (Astaghfirullah) has targetCount = 3
+        store.onIntent(PrayerIntent.TapDhikr)
+        assertEquals(1, store.state.value.adhkarCount)
+        store.onIntent(PrayerIntent.TapDhikr)
+        assertEquals(2, store.state.value.adhkarCount)
+        store.onIntent(PrayerIntent.TapDhikr)
+        // Auto-advances to next dhikr and resets count
+        assertEquals(1, store.state.value.adhkarIndex)
+        assertEquals(0, store.state.value.adhkarCount)
     }
 }
