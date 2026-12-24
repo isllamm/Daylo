@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rituals_focus_title">تركيز عميق</string>
+    <string name="rituals_focus_today_week">اليوم %1$s د · الأسبوع %2$s د</string>
+    <string name="rituals_focus_label_hint">بتركّز على إيه دلوقتي؟</string>
+    <string name="rituals_focus_start">ابدأ</string>
+    <string name="rituals_focus_pause">إيقاف مؤقت</string>
+    <string name="rituals_focus_reset">إعادة</string>
+    <string name="rituals_focus_log_now">سجّل الجلسة</string>
+    <string name="rituals_focus_preset">%1$s د</string>
+    <string name="rituals_focus_done_toast">اتحفظت جلسة التركيز</string>
+    <string name="rituals_tasks_title">أهم ٣ أولويات</string>
+    <string name="rituals_tasks_progress">%1$s من %2$s خلصوا</string>
+    <string name="rituals_tasks_empty">اختار أهم ٣ أولويات هادية للنهارده.</string>
+    <string name="rituals_tasks_add_hint">أضف أولوية…</string>
+    <string name="rituals_tasks_add">إضافة</string>
+    <string name="rituals_tasks_overflow">مؤجل / لاحقًا</string>
+    <string name="rituals_tasks_carry_over">في %1$s مهام ما خلصتش من قبل كده</string>
+    <string name="rituals_tasks_carry_action">انقلهم للنهارده</string>
+    <string name="rituals_tasks_delete_cd">حذف المهمة</string>
+    <string name="rituals_habits_title">عادات مرنة</string>
+    <string name="rituals_habits_subtitle">أهداف أسبوعية تسمح بأيام راحة من غير ضغط.</string>
+    <string name="rituals_habits_empty">أضف عادة أسبوعية خفيفة تحافظ بها على إيقاعك.</string>
+    <string name="rituals_habits_add_hint">اسم العادة…</string>
+    <string name="rituals_habits_target">%1$s×/أسبوع</string>
+    <string name="rituals_habits_progress">%1$s/%2$s هذا الأسبوع</string>
+    <string name="rituals_habits_met">الهدف اكتمل</string>
+    <string name="rituals_habits_delete_cd">حذف العادة</string>
+</resources>

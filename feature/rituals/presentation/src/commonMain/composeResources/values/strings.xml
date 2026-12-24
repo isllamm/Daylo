@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rituals_focus_title">Deep focus</string>
+    <string name="rituals_focus_today_week">Today %1$s m · Week %2$s m</string>
+    <string name="rituals_focus_label_hint">What are you working on?</string>
+    <string name="rituals_focus_start">Start</string>
+    <string name="rituals_focus_pause">Pause</string>
+    <string name="rituals_focus_reset">Reset</string>
+    <string name="rituals_focus_log_now">Log session</string>
+    <string name="rituals_focus_preset">%1$s min</string>
+    <string name="rituals_focus_done_toast">Focus session saved</string>
+    <string name="rituals_tasks_title">Top 3 priorities</string>
+    <string name="rituals_tasks_progress">%1$s of %2$s done</string>
+    <string name="rituals_tasks_empty">Pick up to three calm priorities for today.</string>
+    <string name="rituals_tasks_add_hint">Add a priority…</string>
+    <string name="rituals_tasks_add">Add</string>
+    <string name="rituals_tasks_overflow">Later / backlog</string>
+    <string name="rituals_tasks_carry_over">Carry over %1$s unfinished from earlier</string>
+    <string name="rituals_tasks_carry_action">Move to today</string>
+    <string name="rituals_tasks_delete_cd">Delete task</string>
+    <string name="rituals_habits_title">Flexible habits</string>
+    <string name="rituals_habits_subtitle">Weekly targets allow rest days — no broken streaks.</string>
+    <string name="rituals_habits_empty">Add a gentle weekly habit to keep your rhythm.</string>
+    <string name="rituals_habits_add_hint">Habit name…</string>
+    <string name="rituals_habits_target">%1$s×/week</string>
+    <string name="rituals_habits_progress">%1$s/%2$s this week</string>
+    <string name="rituals_habits_met">Target met</string>
+    <string name="rituals_habits_delete_cd">Delete habit</string>
+</resources>
