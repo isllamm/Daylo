@@ -12,17 +12,22 @@ import kotlinx.datetime.yearMonth
 
 /** The categories every new install starts with, in this order. Names are shown from strings by [key]. */
 object BuiltInCategories {
+    const val FOOD = "food"
+    const val TRANSPORT = "transport"
+    const val HOME = "home"
+    const val FUN = "fun"
     const val BILLS = "bills"
+    const val HEALTH = "health"
 
     data class Seed(val key: String, val englishName: String, val colorArgb: Long)
 
     val all = listOf(
-        Seed("food", "Food", 0xFFFF8A1F),
-        Seed("transport", "Transport", 0xFF6E86FF),
-        Seed("home", "Home", 0xFFB98CFF),
-        Seed("fun", "Fun", 0xFFFF6B6B),
+        Seed(FOOD, "Food", 0xFFFF8A1F),
+        Seed(TRANSPORT, "Transport", 0xFF6E86FF),
+        Seed(HOME, "Home", 0xFFB98CFF),
+        Seed(FUN, "Fun", 0xFFFF6B6B),
         Seed(BILLS, "Bills", 0xFFFFD23F),
-        Seed("health", "Health", 0xFF2ED47A),
+        Seed(HEALTH, "Health", 0xFF2ED47A),
     )
 
     /** Colors offered for a new category: the app's section colors. */

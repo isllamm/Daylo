@@ -1,9 +1,12 @@
 package app.daylo.feature.expenses.presentation
 
 import app.daylo.core.common.Money
+import app.daylo.feature.expenses.domain.model.BudgetSettings
+import app.daylo.feature.expenses.domain.model.CapturedTransaction
 import app.daylo.feature.expenses.domain.model.Category
 import app.daylo.feature.expenses.domain.model.ExpenseError
 import app.daylo.feature.expenses.domain.model.MonthSummary
+import app.daylo.feature.expenses.domain.model.SafeToSpendSummary
 import app.daylo.feature.expenses.domain.rules.BuiltInCategories
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
@@ -15,6 +18,15 @@ data class ExpensesState(
     val month: YearMonth,
     val summary: MonthSummary? = null,
     val categories: Map<Long, Category> = emptyMap(),
+    val budgetSettings: BudgetSettings = BudgetSettings(),
+    val safeToSpend: SafeToSpendSummary? = null,
+    val pendingCaptures: List<CapturedTransaction> = emptyList(),
+    val budgetEditorOpen: Boolean = false,
+    val budgetFormVersion: Int = 0,
+    val budgetInput: Money? = null,
+    val cycleDayInput: Int = 1,
+    val captureSupported: Boolean = false,
+    val capturePermissionGranted: Boolean = false,
 ) {
     /** You can't look at months that haven't started yet. */
     val canGoForward: Boolean get() = month < today.yearMonth
@@ -26,14 +38,24 @@ sealed interface ExpensesIntent {
     data object NextMonth : ExpensesIntent
     data object Add : ExpensesIntent
     data class Open(val expenseId: Long) : ExpensesIntent
+    data object ToggleBudgetEditor : ExpensesIntent
+    data class BudgetAmountInput(val amount: Money?) : ExpensesIntent
+    data class CycleDayInput(val day: Int) : ExpensesIntent
+    data object SaveBudget : ExpensesIntent
+    data class ToggleAutoCapture(val enabled: Boolean) : ExpensesIntent
+    data object OpenCaptureAccessSettings : ExpensesIntent
+    data class ConfirmCapture(val id: Long) : ExpensesIntent
+    data class DismissCapture(val id: Long) : ExpensesIntent
 
-    /** The screen came back: the day may have changed. */
+    /** The screen came back: the day or notification-listener status may have changed. */
     data object Refresh : ExpensesIntent
 }
 
 sealed interface ExpensesEffect {
     data object Add : ExpensesEffect
     data class Open(val expenseId: Long) : ExpensesEffect
+    data object BudgetSaved : ExpensesEffect
+    data object CaptureConfirmed : ExpensesEffect
 }
 
 data class ExpenseEditState(

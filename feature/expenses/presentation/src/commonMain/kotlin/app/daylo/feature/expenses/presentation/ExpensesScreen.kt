@@ -16,8 +16,12 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,48 +32,80 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.daylo.core.common.Money
+import app.daylo.core.designsystem.component.DayloAmountField
 import app.daylo.core.designsystem.component.DayloBarChart
 import app.daylo.core.designsystem.component.DayloBarPart
 import app.daylo.core.designsystem.component.DayloCard
+import app.daylo.core.designsystem.component.DayloChip
 import app.daylo.core.designsystem.component.DayloEmptyState
 import app.daylo.core.designsystem.component.DayloIconButton
 import app.daylo.core.designsystem.component.DayloIconSquare
 import app.daylo.core.designsystem.component.DayloIcons
 import app.daylo.core.designsystem.component.DayloListRow
 import app.daylo.core.designsystem.component.DayloPillButton
+import app.daylo.core.designsystem.component.DayloRollingNumber
 import app.daylo.core.designsystem.component.DayloSectionLabel
 import app.daylo.core.designsystem.component.DayloStackedBar
+import app.daylo.core.designsystem.component.DayloStepper
+import app.daylo.core.designsystem.component.DayloSwitchRow
 import app.daylo.core.designsystem.component.DayloText
 import app.daylo.core.designsystem.component.DayloTile
+import app.daylo.core.designsystem.component.DayloVelocityChart
 import app.daylo.core.designsystem.component.LocalDayloNumbers
+import app.daylo.core.designsystem.component.LocalDayloToast
 import app.daylo.core.designsystem.component.LocalTabBarInset
 import app.daylo.core.designsystem.theme.Daylo
-import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
+import app.daylo.core.designsystem.theme.accent
 import app.daylo.core.ui.CollectEffects
 import app.daylo.core.ui.DayloFormat
 import app.daylo.core.ui.LocalAppLocale
+import app.daylo.core.ui.MoneyInput
+import app.daylo.core.ui.currencySymbol
 import app.daylo.core.ui.monthYear
 import app.daylo.core.ui.moneyText
 import app.daylo.core.ui.moneyTextShort
-import app.daylo.feature.expenses.domain.rules.MonthMath
+import app.daylo.feature.expenses.domain.model.CapturedTransaction
 import app.daylo.feature.expenses.domain.model.MonthSummary
+import app.daylo.feature.expenses.domain.model.SafeToSpendSummary
+import app.daylo.feature.expenses.domain.rules.MonthMath
+import app.daylo.feature.expenses.domain.rules.SafeToSpendCalculator
 import app.daylo.feature.expenses.presentation.resources.Res
 import app.daylo.feature.expenses.presentation.resources.expenses_add
+import app.daylo.feature.expenses.presentation.resources.expenses_auto_capture_body
+import app.daylo.feature.expenses.presentation.resources.expenses_auto_capture_confirm
+import app.daylo.feature.expenses.presentation.resources.expenses_auto_capture_confirmed
+import app.daylo.feature.expenses.presentation.resources.expenses_auto_capture_grant
+import app.daylo.feature.expenses.presentation.resources.expenses_auto_capture_ignore
+import app.daylo.feature.expenses.presentation.resources.expenses_auto_capture_inbox
+import app.daylo.feature.expenses.presentation.resources.expenses_auto_capture_title
+import app.daylo.feature.expenses.presentation.resources.expenses_budget_cycle_day
+import app.daylo.feature.expenses.presentation.resources.expenses_budget_edit
+import app.daylo.feature.expenses.presentation.resources.expenses_budget_monthly
+import app.daylo.feature.expenses.presentation.resources.expenses_budget_save
+import app.daylo.feature.expenses.presentation.resources.expenses_budget_saved
+import app.daylo.feature.expenses.presentation.resources.expenses_budget_set_cta
 import app.daylo.feature.expenses.presentation.resources.expenses_by_category
 import app.daylo.feature.expenses.presentation.resources.expenses_by_day
 import app.daylo.feature.expenses.presentation.resources.expenses_chart_description
+import app.daylo.feature.expenses.presentation.resources.expenses_cycle_day
 import app.daylo.feature.expenses.presentation.resources.expenses_empty_body
 import app.daylo.feature.expenses.presentation.resources.expenses_empty_title
 import app.daylo.feature.expenses.presentation.resources.expenses_from_bill
 import app.daylo.feature.expenses.presentation.resources.expenses_next_month
+import app.daylo.feature.expenses.presentation.resources.expenses_pace_ahead
+import app.daylo.feature.expenses.presentation.resources.expenses_pace_on_track
 import app.daylo.feature.expenses.presentation.resources.expenses_percent_sign
 import app.daylo.feature.expenses.presentation.resources.expenses_previous_month
+import app.daylo.feature.expenses.presentation.resources.expenses_safe_today
 import app.daylo.feature.expenses.presentation.resources.expenses_spent_in
-import org.koin.compose.viewmodel.koinViewModel
+import app.daylo.feature.expenses.presentation.resources.expenses_velocity_desc
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 
-/** The Expenses part of the Money tab. [header] is drawn at the top of the list. */
+/** The Expenses part of the Wealth (Money) tab. [header] is drawn at the top of the list. */
 @Composable
 fun ExpensesRoute(
     header: @Composable () -> Unit,
@@ -78,11 +114,14 @@ fun ExpensesRoute(
     viewModel: ExpensesViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val toast = LocalDayloToast.current
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onIntent(ExpensesIntent.Refresh) }
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             ExpensesEffect.Add -> onAddExpense()
             is ExpensesEffect.Open -> onOpenExpense(effect.expenseId)
+            ExpensesEffect.BudgetSaved -> toast.show(getString(Res.string.expenses_budget_saved))
+            ExpensesEffect.CaptureConfirmed -> toast.show(getString(Res.string.expenses_auto_capture_confirmed))
         }
     }
     ExpensesScreen(state, viewModel::onIntent, header)
@@ -106,13 +145,33 @@ fun ExpensesScreen(
         item { MonthSwitcher(state, onIntent) }
         if (state.loading || summary == null) return@LazyColumn
 
-        item { TotalTile(summary) }
+        item {
+            val safe = state.safeToSpend
+            if (state.isCurrentMonth && safe != null) {
+                SafeToSpendTile(safe, onEdit = { onIntent(ExpensesIntent.ToggleBudgetEditor) })
+            } else {
+                TotalTile(summary, showBudgetCta = state.isCurrentMonth && safe == null, onSetBudget = { onIntent(ExpensesIntent.ToggleBudgetEditor) })
+            }
+        }
+
+        if (state.budgetEditorOpen) {
+            item { BudgetEditorCard(state, onIntent) }
+        }
+
+        if (state.pendingCaptures.isNotEmpty()) {
+            item { PendingCapturesCard(state.pendingCaptures, onIntent) }
+        }
+
+        if (state.captureSupported) {
+            item { AutoCaptureCard(state, onIntent) }
+        }
+
         if (summary.days.isEmpty()) {
             item {
                 DayloCard {
                     DayloEmptyState(
                         icon = DayloIcons.Money,
-                        color = DayloSection.Expenses.color,
+                        color = DayloSection.Expenses.accent(),
                         title = stringResource(Res.string.expenses_empty_title),
                         body = stringResource(Res.string.expenses_empty_body),
                         actionText = stringResource(Res.string.expenses_add),
@@ -144,12 +203,173 @@ fun ExpensesScreen(
                             title = expense.note.ifBlank { category.label() },
                             subtitle = subtitle,
                             showDivider = index > 0,
-                            leading = { DayloIconSquare(if (expense.billId != null) DayloIcons.Bill else DayloIcons.Money, category.color(), size = 40.dp, iconSize = 20.dp) },
+                            leading = {
+                                DayloIconSquare(
+                                    if (expense.billId != null) DayloIcons.Bill else DayloIcons.Money,
+                                    category.color(),
+                                    size = 40.dp,
+                                    iconSize = 20.dp,
+                                )
+                            },
                             trailing = { DayloText(moneyTextShort(expense.amount), style = Daylo.type.heading, maxLines = 1) },
                             onClick = { onIntent(ExpensesIntent.Open(expense.id)) },
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SafeToSpendTile(safe: SafeToSpendSummary, onEdit: () -> Unit) {
+    val numbers = LocalDayloNumbers.current
+    val accent = if (safe.onTrack) Daylo.colors.amber else Daylo.colors.rose
+    val symbol = currencySymbol()
+    DayloTile(color = accent) {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            DayloText(stringResource(Res.string.expenses_safe_today), style = Daylo.type.label, color = Daylo.colors.textMuted)
+            DayloChip(
+                text = stringResource(if (safe.onTrack) Res.string.expenses_pace_on_track else Res.string.expenses_pace_ahead),
+                color = if (safe.onTrack) Daylo.colors.sage else Daylo.colors.rose,
+            )
+        }
+        DayloRollingNumber(
+            value = safe.safeToday.piasters / 100L,
+            style = Daylo.type.display,
+            color = accent,
+            format = { "${numbers(it)} $symbol" },
+        )
+        DayloText(
+            stringResource(
+                Res.string.expenses_cycle_day,
+                numbers(safe.dayOfCycle.toLong()),
+                numbers(safe.totalDaysInCycle.toLong()),
+                moneyText(safe.cycleSpent, showPiasters = false),
+            ),
+            style = Daylo.type.caption,
+            color = Daylo.colors.textMuted,
+        )
+        DayloVelocityChart(
+            dailyCumulative = safe.dailyCumulativePiasters,
+            budgetCapPiasters = safe.monthlyBudget.piasters,
+            totalDays = safe.totalDaysInCycle,
+            color = accent,
+            contentDescription = stringResource(Res.string.expenses_velocity_desc),
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        DayloPillButton(
+            text = stringResource(Res.string.expenses_budget_edit),
+            onClick = onEdit,
+            color = Daylo.colors.surfaceAlt,
+            compact = true,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+    }
+}
+
+@Composable
+private fun TotalTile(summary: MonthSummary, showBudgetCta: Boolean, onSetBudget: () -> Unit) {
+    val monthName = DayloFormat.monthYear(summary.month, LocalAppLocale.current)
+    DayloTile(color = DayloSection.Expenses.accent()) {
+        DayloText(stringResource(Res.string.expenses_spent_in, monthName), style = Daylo.type.label, color = Daylo.colors.textMuted)
+        DayloText(moneyText(summary.total, showPiasters = false), style = Daylo.type.display, maxLines = 1)
+        if (showBudgetCta) {
+            DayloPillButton(
+                text = stringResource(Res.string.expenses_budget_set_cta),
+                onClick = onSetBudget,
+                color = Daylo.colors.surfaceAlt,
+                compact = true,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun BudgetEditorCard(state: ExpensesState, onIntent: (ExpensesIntent) -> Unit) {
+    val numbers = LocalDayloNumbers.current
+    val initialText = state.budgetInput?.let { (it.piasters / 100L).toString() }.orEmpty()
+    val amountState = remember(state.budgetFormVersion) { TextFieldState(initialText) }
+    LaunchedEffect(amountState) {
+        snapshotFlow { amountState.text.toString() }.collect { raw ->
+            onIntent(ExpensesIntent.BudgetAmountInput(MoneyInput.parse(raw)))
+        }
+    }
+    DayloCard {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            DayloText(stringResource(Res.string.expenses_budget_monthly), style = Daylo.type.heading)
+            DayloAmountField(state = amountState, currency = currencySymbol())
+            DayloStepper(
+                value = state.cycleDayInput,
+                onValueChange = { onIntent(ExpensesIntent.CycleDayInput(it)) },
+                valueText = numbers(state.cycleDayInput.toLong()),
+                range = SafeToSpendCalculator.MIN_CYCLE_DAY..SafeToSpendCalculator.MAX_CYCLE_DAY,
+                label = stringResource(Res.string.expenses_budget_cycle_day),
+            )
+            DayloPillButton(
+                text = stringResource(Res.string.expenses_budget_save),
+                onClick = { onIntent(ExpensesIntent.SaveBudget) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
+@Composable
+private fun PendingCapturesCard(items: List<CapturedTransaction>, onIntent: (ExpensesIntent) -> Unit) {
+    DayloCard {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            DayloText(stringResource(Res.string.expenses_auto_capture_inbox), style = Daylo.type.label, color = Daylo.colors.amber)
+            items.forEachIndexed { index, tx ->
+                DayloListRow(
+                    title = tx.merchant,
+                    subtitle = "${tx.provider} · ${moneyTextShort(tx.amount)}",
+                    showDivider = index > 0,
+                    trailing = {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            DayloPillButton(
+                                text = stringResource(Res.string.expenses_auto_capture_ignore),
+                                onClick = { onIntent(ExpensesIntent.DismissCapture(tx.id)) },
+                                color = Daylo.colors.surfaceAlt,
+                                compact = true,
+                            )
+                            DayloPillButton(
+                                text = stringResource(Res.string.expenses_auto_capture_confirm),
+                                onClick = { onIntent(ExpensesIntent.ConfirmCapture(tx.id)) },
+                                color = Daylo.colors.amber,
+                                compact = true,
+                            )
+                        }
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AutoCaptureCard(state: ExpensesState, onIntent: (ExpensesIntent) -> Unit) {
+    DayloCard {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            DayloSwitchRow(
+                title = stringResource(Res.string.expenses_auto_capture_title),
+                subtitle = stringResource(Res.string.expenses_auto_capture_body),
+                checked = state.budgetSettings.autoCaptureEnabled,
+                onCheckedChange = { onIntent(ExpensesIntent.ToggleAutoCapture(it)) },
+                color = Daylo.colors.amber,
+            )
+            if (state.budgetSettings.autoCaptureEnabled && !state.capturePermissionGranted) {
+                DayloPillButton(
+                    text = stringResource(Res.string.expenses_auto_capture_grant),
+                    onClick = { onIntent(ExpensesIntent.OpenCaptureAccessSettings) },
+                    color = Daylo.colors.amber,
+                    compact = true,
+                )
             }
         }
     }
@@ -178,15 +398,6 @@ private fun MonthSwitcher(state: ExpensesState, onIntent: (ExpensesIntent) -> Un
         } else {
             Box(Modifier.size(44.dp))
         }
-    }
-}
-
-@Composable
-private fun TotalTile(summary: MonthSummary) {
-    val monthName = DayloFormat.monthYear(summary.month, LocalAppLocale.current)
-    DayloTile(color = DayloSection.Expenses.color) {
-        DayloText(stringResource(Res.string.expenses_spent_in, monthName), style = Daylo.type.label, color = DayloPalette.Ink)
-        DayloText(moneyText(summary.total, showPiasters = false), style = Daylo.type.display, color = DayloPalette.Ink, maxLines = 1)
     }
 }
 
@@ -238,7 +449,7 @@ private fun DayChartCard(summary: MonthSummary, state: ExpensesState) {
     DayloCard {
         DayloBarChart(
             values = summary.byDay.map { it.piasters },
-            color = DayloSection.Expenses.color,
+            color = DayloSection.Expenses.accent(),
             highlight = todayIndex,
             contentDescription = stringResource(Res.string.expenses_chart_description, highest?.let { moneyText(it, showPiasters = false) }.orEmpty()),
         )

@@ -58,4 +58,22 @@
     <string name="expenses_receipt_scan_rate_limited">Free-tier rate limit reached; try again shortly</string>
     <string name="expenses_receipt_scan_offline">Couldn’t reach Gemini; check your connection</string>
     <string name="expenses_receipt_scan_failed">Couldn’t read this receipt; try again</string>
+    <string name="expenses_safe_today">Safe to spend today</string>
+    <string name="expenses_cycle_day">Day %1$s of %2$s · Spent %3$s</string>
+    <string name="expenses_pace_on_track">On track</string>
+    <string name="expenses_pace_ahead">Above pace</string>
+    <string name="expenses_velocity_desc">Spending pace compared against ideal budget line</string>
+    <string name="expenses_budget_set_cta">Set monthly budget &amp; payday</string>
+    <string name="expenses_budget_edit">Edit budget &amp; payday</string>
+    <string name="expenses_budget_monthly">Monthly budget</string>
+    <string name="expenses_budget_cycle_day">Payday start day (1–28)</string>
+    <string name="expenses_budget_save">Save budget</string>
+    <string name="expenses_budget_saved">Budget updated</string>
+    <string name="expenses_auto_capture_title">Offline bank alert capture</string>
+    <string name="expenses_auto_capture_body">Reads Egyptian bank, wallet &amp; InstaPay alerts locally (no SMS permission, OTPs ignored, zero old history).</string>
+    <string name="expenses_auto_capture_grant">Allow notification access</string>
+    <string name="expenses_auto_capture_inbox">Auto-captured alerts</string>
+    <string name="expenses_auto_capture_confirm">Confirm</string>
+    <string name="expenses_auto_capture_ignore">Ignore</string>
+    <string name="expenses_auto_capture_confirmed">Expense added</string>
 </resources>

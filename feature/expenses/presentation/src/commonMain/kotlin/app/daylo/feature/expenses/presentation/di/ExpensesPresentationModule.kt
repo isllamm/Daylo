@@ -8,7 +8,22 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val expensesPresentationModule = module {
-    factory { ExpensesStore(get(), get(), get()) }
+    factory {
+        ExpensesStore(
+            observeMonthExpenses = get(),
+            observeCategories = get(),
+            observeBudgetSettings = get(),
+            saveBudgetSettings = get(),
+            setAutoCaptureEnabled = get(),
+            observeSafeToSpend = get(),
+            observePendingCaptures = get(),
+            confirmCaptured = get(),
+            dismissCaptured = get(),
+            checkCaptureAccess = get(),
+            openCaptureSettings = get(),
+            clock = get(),
+        )
+    }
     viewModel { ExpensesViewModel(get()) }
 
     viewModel { params ->

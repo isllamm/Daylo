@@ -58,4 +58,22 @@
     <string name="expenses_receipt_scan_rate_limited">تم بلوغ حد الباقة المجانية؛ جرّب بعد قليل</string>
     <string name="expenses_receipt_scan_offline">تعذّر الوصول إلى Gemini؛ تحقق من الإنترنت</string>
     <string name="expenses_receipt_scan_failed">تعذّر قراءة الإيصال؛ حاول مرة أخرى</string>
+    <string name="expenses_safe_today">المسموح صرفه اليوم</string>
+    <string name="expenses_cycle_day">يوم %1$s من %2$s · المصروف %3$s</string>
+    <string name="expenses_pace_on_track">في المعدل</string>
+    <string name="expenses_pace_ahead">أعلى من المعدل</string>
+    <string name="expenses_velocity_desc">معدل الصرف مقارنة بالميزانية المثالية</string>
+    <string name="expenses_budget_set_cta">حدد الميزانية ويوم الراتب</string>
+    <string name="expenses_budget_edit">تعديل الميزانية ويوم الراتب</string>
+    <string name="expenses_budget_monthly">الميزانية الشهرية</string>
+    <string name="expenses_budget_cycle_day">يوم بداية الراتب (١–٢٨)</string>
+    <string name="expenses_budget_save">حفظ الميزانية</string>
+    <string name="expenses_budget_saved">تم تحديث الميزانية</string>
+    <string name="expenses_auto_capture_title">التقاط إشعارات البنوك محليًا</string>
+    <string name="expenses_auto_capture_body">يقرأ تنبيهات البنوك المصرية والمحافظ وInstaPay على الجهاز فقط (بدون إذن SMS، تجاهل OTP، بدون قراءة القديم).</string>
+    <string name="expenses_auto_capture_grant">تفعيل قراءة الإشعارات</string>
+    <string name="expenses_auto_capture_inbox">تنبيهات مُلتقطة</string>
+    <string name="expenses_auto_capture_confirm">تأكيد</string>
+    <string name="expenses_auto_capture_ignore">تجاهل</string>
+    <string name="expenses_auto_capture_confirmed">تم إضافة المصروف</string>
 </resources>
