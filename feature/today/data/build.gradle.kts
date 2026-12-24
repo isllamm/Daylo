@@ -12,6 +12,7 @@ kotlin {
             implementation(projects.feature.bills.api)
             implementation(projects.feature.reading.api)
             implementation(projects.feature.prayer.api)
+            implementation(projects.feature.rituals.api)
             implementation(projects.core.reminders)
         }
     }

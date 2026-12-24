@@ -1,18 +1,26 @@
 package app.daylo.feature.today.presentation
 
 import app.daylo.core.common.AppClock
+import app.daylo.core.common.HijriDate
 import app.daylo.core.common.localNow
 import app.daylo.core.common.udf.BaseUdfStore
 import app.daylo.core.ui.UdfViewModel
 import app.daylo.feature.today.domain.rules.Greeting
 import app.daylo.feature.today.domain.usecase.AddWaterFromTodayUseCase
+import app.daylo.feature.today.domain.usecase.CarryOverTasksToTomorrowUseCase
 import app.daylo.feature.today.domain.usecase.CheckTodayNotificationsUseCase
+import app.daylo.feature.today.domain.usecase.ConfirmCaptureFromTodayUseCase
+import app.daylo.feature.today.domain.usecase.DismissCaptureFromTodayUseCase
+import app.daylo.feature.today.domain.usecase.ObserveHiddenModulesUseCase
 import app.daylo.feature.today.domain.usecase.ObserveReadingNowUseCase
 import app.daylo.feature.today.domain.usecase.ObserveTodayDashboardUseCase
 import app.daylo.feature.today.domain.usecase.PayBillFromTodayUseCase
 import app.daylo.feature.today.domain.usecase.ReadPagesFromTodayUseCase
 import app.daylo.feature.today.domain.usecase.RequestTodayNotificationsUseCase
 import app.daylo.feature.today.domain.usecase.TakeDoseFromTodayUseCase
+import app.daylo.feature.today.domain.usecase.ToggleHomeModuleUseCase
+import app.daylo.feature.today.domain.usecase.TogglePrayerFromTodayUseCase
+import app.daylo.feature.today.domain.usecase.ToggleTaskFromTodayUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,6 +33,13 @@ class TodayStore(
     private val clock: AppClock,
     private val observeDashboard: ObserveTodayDashboardUseCase,
     private val observeReadingNow: ObserveReadingNowUseCase,
+    private val observeHiddenModules: ObserveHiddenModulesUseCase,
+    private val toggleHomeModule: ToggleHomeModuleUseCase,
+    private val togglePrayer: TogglePrayerFromTodayUseCase,
+    private val toggleTask: ToggleTaskFromTodayUseCase,
+    private val carryOverTasks: CarryOverTasksToTomorrowUseCase,
+    private val confirmCapture: ConfirmCaptureFromTodayUseCase,
+    private val dismissCapture: DismissCaptureFromTodayUseCase,
     private val takeDose: TakeDoseFromTodayUseCase,
     private val addWater: AddWaterFromTodayUseCase,
     private val payBill: PayBillFromTodayUseCase,
@@ -39,6 +54,9 @@ class TodayStore(
         observeDay(scope)
         observeReadingNow()
             .onEach { book -> reduce { copy(readingNow = book) } }
+            .launchIn(scope)
+        observeHiddenModules()
+            .onEach { hidden -> reduce { copy(hiddenModules = hidden) } }
             .launchIn(scope)
         onIntent(TodayIntent.Refresh)
     }
@@ -55,7 +73,11 @@ class TodayStore(
                         water = dashboard.water,
                         prayer = dashboard.prayer,
                         monthSpend = dashboard.monthSpend,
+                        safeToSpend = dashboard.safeToSpend,
+                        pendingCaptures = dashboard.pendingCaptures,
                         billsDue = dashboard.billsDue,
+                        tasks = dashboard.tasks,
+                        weeklyFocusMinutes = dashboard.weeklyFocusMinutes,
                     )
                 }
             }
@@ -67,13 +89,30 @@ class TodayStore(
             TodayIntent.Refresh -> {
                 val now = clock.localNow()
                 day.value = now.date
-                reduce { copy(greeting = Greeting.forHour(now.hour), date = now.date) }
+                reduce {
+                    copy(
+                        greeting = Greeting.forHour(now.hour),
+                        hour = now.hour,
+                        date = now.date,
+                        hijriDate = HijriDate.fromGregorian(now.date),
+                    )
+                }
                 val allowed = checkNotifications()
                 reduce { copy(notificationsOff = !allowed) }
             }
             TodayIntent.OpenAssistant -> send(TodayEffect.OpenAssistant)
             TodayIntent.OpenSettings -> send(TodayEffect.OpenSettings)
             TodayIntent.OpenPrayer -> send(TodayEffect.OpenPrayer)
+            is TodayIntent.TogglePrayer -> {
+                val date = state.value.date ?: return
+                togglePrayer(date, intent.prayer, intent.prayed)
+            }
+            is TodayIntent.ToggleTask -> toggleTask(intent.taskId, intent.done)
+            TodayIntent.CarryOverTasksToTomorrow -> {
+                val date = state.value.date ?: return
+                carryOverTasks(date)
+                send(TodayEffect.TasksMovedToTomorrow)
+            }
             TodayIntent.OpenMedicine -> send(TodayEffect.OpenMedicine)
             TodayIntent.AddMedicine -> send(TodayEffect.AddMedicine)
             TodayIntent.OpenWater -> send(TodayEffect.OpenWater)
@@ -113,6 +152,14 @@ class TodayStore(
                     reduce { copy(readingBusy = false) }
                 }
             }
+            is TodayIntent.ConfirmCapture -> {
+                if (confirmCapture(intent.id)) {
+                    send(TodayEffect.CaptureConfirmed)
+                }
+            }
+            is TodayIntent.DismissCapture -> dismissCapture(intent.id)
+            is TodayIntent.ToggleModuleVisibility -> toggleHomeModule(intent.module)
+            TodayIntent.ToggleCompletedEarlier -> reduce { copy(showCompletedEarlier = !showCompletedEarlier) }
         }
     }
 }

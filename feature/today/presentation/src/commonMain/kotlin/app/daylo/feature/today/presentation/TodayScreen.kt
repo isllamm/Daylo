@@ -1,21 +1,34 @@
 package app.daylo.feature.today.presentation
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -23,37 +36,45 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.daylo.core.common.Money
+import app.daylo.core.common.settings.HomeModule
 import app.daylo.core.designsystem.component.DayloCard
+import app.daylo.core.designsystem.component.DayloChip
 import app.daylo.core.designsystem.component.DayloIcon
 import app.daylo.core.designsystem.component.DayloIconButton
 import app.daylo.core.designsystem.component.DayloIconSquare
 import app.daylo.core.designsystem.component.DayloIcons
 import app.daylo.core.designsystem.component.DayloPillButton
 import app.daylo.core.designsystem.component.DayloProgressBar
+import app.daylo.core.designsystem.component.DayloProgressRing
+import app.daylo.core.designsystem.component.DayloRollingNumber
 import app.daylo.core.designsystem.component.DayloScreenHeader
 import app.daylo.core.designsystem.component.DayloText
 import app.daylo.core.designsystem.component.DayloTile
 import app.daylo.core.designsystem.component.LocalDayloNumbers
 import app.daylo.core.designsystem.component.LocalDayloToast
 import app.daylo.core.designsystem.component.LocalTabBarInset
+import app.daylo.core.designsystem.component.dayloPop
 import app.daylo.core.designsystem.component.dayloTimeText
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
+import app.daylo.core.designsystem.theme.DayloShapes
+import app.daylo.core.designsystem.theme.accent
+import app.daylo.core.designsystem.theme.rememberDayloHaptics
 import app.daylo.core.ui.CollectEffects
 import app.daylo.core.ui.DayloFormat
 import app.daylo.core.ui.LocalAppLocale
-import app.daylo.core.ui.moneyText
+import app.daylo.core.ui.currencySymbol
 import app.daylo.core.ui.moneyTextShort
-import app.daylo.feature.bills.api.BillDue
-import app.daylo.feature.medicine.api.DoseStatus
-import app.daylo.feature.medicine.api.MedicineDay
+import app.daylo.feature.expenses.api.PendingCaptureItem
+import app.daylo.feature.expenses.api.SafeToSpendGlance
 import app.daylo.feature.prayer.api.PrayerDaySummary
 import app.daylo.feature.prayer.api.PrayerName
-import app.daylo.feature.reading.api.BookNow
 import app.daylo.feature.reading.api.ReadingDefaults
+import app.daylo.feature.today.domain.rules.EquilibriumScore
+import app.daylo.feature.today.domain.rules.Greeting
+import app.daylo.feature.today.domain.rules.TimelineEntry
 import app.daylo.feature.today.presentation.resources.Res
-import app.daylo.feature.today.presentation.resources.today_add_medicine
 import app.daylo.feature.today.presentation.resources.today_add_water
 import app.daylo.feature.today.presentation.resources.today_add_water_label
 import app.daylo.feature.today.presentation.resources.today_assistant
@@ -62,23 +83,31 @@ import app.daylo.feature.today.presentation.resources.today_bill_due_today
 import app.daylo.feature.today.presentation.resources.today_bill_due_tomorrow
 import app.daylo.feature.today.presentation.resources.today_bill_overdue_days
 import app.daylo.feature.today.presentation.resources.today_bill_paid
-import app.daylo.feature.today.presentation.resources.today_bills_more
-import app.daylo.feature.today.presentation.resources.today_bills_soon
+import app.daylo.feature.today.presentation.resources.today_capture_confirm
+import app.daylo.feature.today.presentation.resources.today_capture_confirmed
+import app.daylo.feature.today.presentation.resources.today_capture_ignore
+import app.daylo.feature.today.presentation.resources.today_capture_label
+import app.daylo.feature.today.presentation.resources.today_completed_earlier
+import app.daylo.feature.today.presentation.resources.today_digest_focus
+import app.daylo.feature.today.presentation.resources.today_digest_pace_good
+import app.daylo.feature.today.presentation.resources.today_digest_pace_high
+import app.daylo.feature.today.presentation.resources.today_digest_prayers
+import app.daylo.feature.today.presentation.resources.today_digest_title
 import app.daylo.feature.today.presentation.resources.today_dose_taken
+import app.daylo.feature.today.presentation.resources.today_task_label
+import app.daylo.feature.today.presentation.resources.today_wind_down_action
+import app.daylo.feature.today.presentation.resources.today_wind_down_body
+import app.daylo.feature.today.presentation.resources.today_wind_down_done
+import app.daylo.feature.today.presentation.resources.today_wind_down_title
+import app.daylo.feature.today.presentation.resources.today_equilibrium_hint
+import app.daylo.feature.today.presentation.resources.today_flow_title
 import app.daylo.feature.today.presentation.resources.today_greeting_afternoon
 import app.daylo.feature.today.presentation.resources.today_greeting_evening
 import app.daylo.feature.today.presentation.resources.today_greeting_morning
 import app.daylo.feature.today.presentation.resources.today_greeting_night
+import app.daylo.feature.today.presentation.resources.today_hide_completed
 import app.daylo.feature.today.presentation.resources.today_mark_paid
-import app.daylo.feature.today.presentation.resources.today_mark_paid_label
-import app.daylo.feature.today.presentation.resources.today_medicine
-import app.daylo.feature.today.presentation.resources.today_medicine_all_done
-import app.daylo.feature.today.presentation.resources.today_medicine_count
-import app.daylo.feature.today.presentation.resources.today_medicine_empty
-import app.daylo.feature.today.presentation.resources.today_medicine_next
-import app.daylo.feature.today.presentation.resources.today_medicine_none_today
 import app.daylo.feature.today.presentation.resources.today_money
-import app.daylo.feature.today.presentation.resources.today_no_bills_soon
 import app.daylo.feature.today.presentation.resources.today_notifications_off_body
 import app.daylo.feature.today.presentation.resources.today_notifications_off_title
 import app.daylo.feature.today.presentation.resources.today_prayer
@@ -90,27 +119,27 @@ import app.daylo.feature.today.presentation.resources.today_prayer_maghrib
 import app.daylo.feature.today.presentation.resources.today_prayer_next
 import app.daylo.feature.today.presentation.resources.today_prayer_progress
 import app.daylo.feature.today.presentation.resources.today_prayer_sunrise
-import app.daylo.feature.today.presentation.resources.today_reading
 import app.daylo.feature.today.presentation.resources.today_reading_more
-import app.daylo.feature.today.presentation.resources.today_reading_more_label
 import app.daylo.feature.today.presentation.resources.today_reading_page
 import app.daylo.feature.today.presentation.resources.today_reading_page_of
-import app.daylo.feature.today.presentation.resources.today_refill
-import app.daylo.feature.today.presentation.resources.today_separator
+import app.daylo.feature.today.presentation.resources.today_safe_resets
+import app.daylo.feature.today.presentation.resources.today_safe_today
 import app.daylo.feature.today.presentation.resources.today_settings
 import app.daylo.feature.today.presentation.resources.today_take
-import app.daylo.feature.today.presentation.resources.today_take_label
 import app.daylo.feature.today.presentation.resources.today_turn_on
+import app.daylo.feature.today.presentation.resources.today_vis_bills
+import app.daylo.feature.today.presentation.resources.today_vis_meds
+import app.daylo.feature.today.presentation.resources.today_vis_read
 import app.daylo.feature.today.presentation.resources.today_water
 import app.daylo.feature.today.presentation.resources.today_water_added
 import app.daylo.feature.today.presentation.resources.today_water_progress
-import app.daylo.feature.today.domain.rules.Greeting
-import org.koin.compose.viewmodel.koinViewModel
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 
 private const val QUICK_WATER_ML = 250
 
@@ -146,6 +175,8 @@ fun TodayRoute(
             TodayEffect.OpenBills -> onOpenBills()
             TodayEffect.BillPaid -> toast.show(getString(Res.string.today_bill_paid))
             TodayEffect.OpenReading -> onOpenReading()
+            TodayEffect.CaptureConfirmed -> toast.show(getString(Res.string.today_capture_confirmed))
+            TodayEffect.TasksMovedToTomorrow -> toast.show(getString(Res.string.today_wind_down_done))
         }
     }
     TodayScreen(state, viewModel::onIntent)
@@ -158,81 +189,639 @@ fun TodayScreen(
     modifier: Modifier = Modifier,
 ) {
     val language = LocalAppLocale.current
+    val isArabic = language.lowercase().startsWith("ar")
+    val numbers = LocalDayloNumbers.current
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val today = state.date
+
     LazyColumn(
         modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = top + 8.dp, bottom = LocalTabBarInset.current + 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            DayloScreenHeader(
-                title = stringResource(state.greeting.text()),
-                overline = state.date?.let { DayloFormat.longDate(it, language) },
-                trailing = {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        DayloIconButton(
-                            icon = DayloIcons.Sparkle,
-                            contentDescription = stringResource(Res.string.today_assistant),
-                            onClick = { onIntent(TodayIntent.OpenAssistant) },
-                        )
-                        DayloIconButton(
-                            icon = DayloIcons.Settings,
-                            contentDescription = stringResource(Res.string.today_settings),
-                            onClick = { onIntent(TodayIntent.OpenSettings) },
-                        )
-                    }
-                },
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                DayloScreenHeader(
+                    title = stringResource(state.greeting.text()),
+                    overline = state.date?.let { DayloFormat.longDate(it, language) },
+                    trailing = {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            DayloIconButton(
+                                icon = DayloIcons.Sparkle,
+                                contentDescription = stringResource(Res.string.today_assistant),
+                                onClick = { onIntent(TodayIntent.OpenAssistant) },
+                            )
+                            DayloIconButton(
+                                icon = DayloIcons.Settings,
+                                contentDescription = stringResource(Res.string.today_settings),
+                                onClick = { onIntent(TodayIntent.OpenSettings) },
+                            )
+                        }
+                    },
+                )
+                state.hijriDate?.let { hijri ->
+                    DayloText(
+                        text = if (isArabic) hijri.formatAr(numbers) else hijri.formatEn(),
+                        style = Daylo.type.caption,
+                        color = Daylo.colors.sage,
+                        modifier = Modifier.padding(horizontal = 2.dp),
+                    )
+                }
+            }
         }
+
         if (state.notificationsOff && state.medicine?.hasMedicines == true) {
             item { NotificationsOffCard(onTurnOn = { onIntent(TodayIntent.TurnOnNotifications) }) }
         }
-        state.prayer?.let { prayer -> item { PrayerTile(prayer, onOpen = { onIntent(TodayIntent.OpenPrayer) }) } }
-        state.medicine?.let { medicine -> item { MedicineTile(medicine, onIntent) } }
-        state.water?.let { water ->
+
+        // Hero Prayer + Equilibrium Arc
+        state.prayer?.let { prayer ->
             item {
-                WaterTile(
-                    totalMl = water.totalMl,
-                    goalMl = water.goalMl,
-                    onOpen = { onIntent(TodayIntent.OpenWater) },
-                    onAdd = { onIntent(TodayIntent.AddWater(QUICK_WATER_ML)) },
+                HeroAnchorCard(
+                    prayer = prayer,
+                    equilibrium = state.equilibrium,
+                    onOpen = { onIntent(TodayIntent.OpenPrayer) },
                 )
             }
         }
-        val spent = state.monthSpend
-        val today = state.date
-        if (spent != null && today != null) {
-            item { MoneyTile(spent, state.billsDue, state.payingBills, today, onIntent) }
+
+        // 2-column Bento glance row (Safe Today + Hydration)
+        item {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                MoneyBentoCard(
+                    safe = state.safeToSpend,
+                    monthSpend = state.monthSpend,
+                    onOpen = { onIntent(TodayIntent.OpenExpenses) },
+                    modifier = Modifier.weight(1f),
+                )
+                if (HomeModule.Water !in state.hiddenModules) {
+                    state.water?.let { water ->
+                        WaterBentoCard(
+                            totalMl = water.totalMl,
+                            goalMl = water.goalMl,
+                            onOpen = { onIntent(TodayIntent.OpenWater) },
+                            onAdd = { onIntent(TodayIntent.AddWater(QUICK_WATER_ML)) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+            }
         }
-        state.readingNow?.let { book -> item { ReadingTile(book, state.readingBusy, onIntent) } }
+
+        // Offline auto-captured Egyptian bank / InstaPay alert banner
+        val topCapture = state.pendingCaptures.firstOrNull()
+        if (topCapture != null) {
+            item { CaptureBannerCard(topCapture, onIntent) }
+        }
+
+        // Quiet Evening Wind-Down card (after 8 PM with unfinished priorities)
+        if (state.showWindDown) {
+            item {
+                WindDownCard(
+                    count = state.unfinishedTasksCount,
+                    onMove = { onIntent(TodayIntent.CarryOverTasksToTomorrow) },
+                )
+            }
+        }
+
+        // Weekly Rhythm Digest (shown Fri/Sat or whenever focus sessions exist this week)
+        val isWeekend = today?.dayOfWeek == DayOfWeek.FRIDAY || today?.dayOfWeek == DayOfWeek.SATURDAY
+        if (isWeekend || state.weeklyFocusMinutes > 0) {
+            item {
+                WeeklyDigestCard(
+                    focusMinutes = state.weeklyFocusMinutes,
+                    prayer = state.prayer,
+                    safe = state.safeToSpend,
+                )
+            }
+        }
+
+        // Today's Flow (Prayer-Anchored Living Timeline)
+        if (today != null && state.timeline.isNotEmpty()) {
+            item {
+                TimelineHeader(
+                    hiddenModules = state.hiddenModules,
+                    onToggle = { onIntent(TodayIntent.ToggleModuleVisibility(it)) },
+                )
+            }
+            val (completed, active) = state.timeline.partition { it.completed }
+            item {
+                Column {
+                    if (completed.isNotEmpty()) {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 8.dp)
+                                .clip(DayloShapes.chip)
+                                .clickable { onIntent(TodayIntent.ToggleCompletedEarlier) }
+                                .padding(horizontal = 4.dp, vertical = 4.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            DayloText(
+                                text = if (state.showCompletedEarlier) {
+                                    stringResource(Res.string.today_hide_completed)
+                                } else {
+                                    stringResource(Res.string.today_completed_earlier, numbers(completed.size.toLong()))
+                                },
+                                style = Daylo.type.caption,
+                                color = Daylo.colors.textMuted,
+                            )
+                            DayloIcon(
+                                if (state.showCompletedEarlier) DayloIcons.Minus else DayloIcons.Chevron,
+                                contentDescription = null,
+                                size = 16.dp,
+                                tint = Daylo.colors.textMuted,
+                            )
+                        }
+                        if (state.showCompletedEarlier) {
+                            completed.forEachIndexed { idx, entry ->
+                                TimelineRow(
+                                    entry = entry,
+                                    today = today,
+                                    isLast = active.isEmpty() && idx == completed.lastIndex,
+                                    state = state,
+                                    onIntent = onIntent,
+                                )
+                            }
+                        }
+                    }
+                    active.forEachIndexed { idx, entry ->
+                        TimelineRow(
+                            entry = entry,
+                            today = today,
+                            isLast = idx == active.lastIndex,
+                            state = state,
+                            onIntent = onIntent,
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun PrayerTile(prayer: PrayerDaySummary, onOpen: () -> Unit) {
+private fun HeroAnchorCard(
+    prayer: PrayerDaySummary,
+    equilibrium: EquilibriumScore?,
+    onOpen: () -> Unit,
+) {
     val numbers = LocalDayloNumbers.current
     val language = LocalAppLocale.current
     val isArabic = language.lowercase().startsWith("ar")
     val city = if (isArabic) prayer.cityNameAr else prayer.cityNameEn
-    DayloTile(color = DayloSection.Prayer.color, onClick = onOpen) {
-        TileTitle(DayloIcons.Prayer, stringResource(Res.string.today_prayer) + " · " + city)
-        val next = prayer.next
-        if (next != null) {
-            val nextName = stringResource(next.prayer.todayLabelRes())
-            DayloText(
-                text = stringResource(Res.string.today_prayer_next, nextName, dayloTimeText(next.time.hour, next.time.minute)),
+    val accent = DayloSection.Prayer.accent()
+    DayloTile(color = accent, onClick = onOpen) {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                DayloText(
+                    stringResource(Res.string.today_prayer) + " · " + city,
+                    style = Daylo.type.label,
+                    color = Daylo.colors.textMuted,
+                )
+                val next = prayer.next
+                if (next != null) {
+                    val nextName = stringResource(next.prayer.todayLabelRes())
+                    DayloText(
+                        text = stringResource(Res.string.today_prayer_next, nextName, dayloTimeText(next.time.hour, next.time.minute)),
+                        style = Daylo.type.title,
+                        maxLines = 1,
+                    )
+                }
+                DayloText(
+                    text = stringResource(
+                        Res.string.today_prayer_progress,
+                        numbers(prayer.prayedCount.toLong()),
+                        numbers(prayer.obligatoryCount.toLong()),
+                    ) + " · " + stringResource(Res.string.today_equilibrium_hint),
+                    style = Daylo.type.caption,
+                    color = Daylo.colors.textMuted,
+                )
+            }
+            if (equilibrium != null) {
+                DayloProgressRing(
+                    progress = equilibrium.percent / 100f,
+                    color = accent,
+                    size = 64.dp,
+                    stroke = 6.dp,
+                ) {
+                    DayloRollingNumber(
+                        value = equilibrium.percent.toLong(),
+                        style = Daylo.type.label,
+                        color = accent,
+                        format = { "${numbers(it)}%" },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MoneyBentoCard(
+    safe: SafeToSpendGlance?,
+    monthSpend: Money?,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val numbers = LocalDayloNumbers.current
+    val symbol = currencySymbol()
+    val accent = if (safe != null && !safe.onTrack) Daylo.colors.rose else Daylo.colors.amber
+    DayloTile(color = accent, onClick = onOpen, modifier = modifier) {
+        if (safe != null) {
+            DayloText(stringResource(Res.string.today_safe_today), style = Daylo.type.caption, color = Daylo.colors.textMuted, maxLines = 1)
+            DayloRollingNumber(
+                value = safe.safeToday.piasters / 100L,
                 style = Daylo.type.title,
+                color = accent,
+                format = { "${numbers(it)} $symbol" },
+            )
+            DayloText(
+                stringResource(Res.string.today_safe_resets, numbers(safe.cycleStartDay.toLong())),
+                style = Daylo.type.caption,
+                color = Daylo.colors.textMuted,
+                maxLines = 1,
+            )
+        } else {
+            DayloText(stringResource(Res.string.today_money), style = Daylo.type.caption, color = Daylo.colors.textMuted, maxLines = 1)
+            DayloText(
+                monthSpend?.let { moneyTextShort(it) } ?: "–",
+                style = Daylo.type.title,
+                color = accent,
                 maxLines = 1,
             )
         }
+    }
+}
+
+@Composable
+private fun WaterBentoCard(
+    totalMl: Int,
+    goalMl: Int,
+    onOpen: () -> Unit,
+    onAdd: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val numbers = LocalDayloNumbers.current
+    val haptics = rememberDayloHaptics()
+    val accent = DayloSection.Water.accent()
+    DayloTile(color = accent, onClick = onOpen, modifier = modifier) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            DayloText(stringResource(Res.string.today_water), style = Daylo.type.caption, color = Daylo.colors.textMuted)
+            val label = stringResource(Res.string.today_add_water_label, numbers(QUICK_WATER_ML.toLong()))
+            Box(
+                Modifier
+                    .dayloPop(trigger = totalMl > 0 && totalMl >= goalMl, colors = listOf(accent, Daylo.colors.sage))
+                    .clip(DayloShapes.pill)
+                    .background(accent.copy(alpha = 0.16f))
+                    .clickable(role = Role.Button) {
+                        haptics.confirm()
+                        onAdd()
+                    }
+                    .padding(horizontal = 9.dp, vertical = 4.dp)
+                    .semantics { contentDescription = label },
+            ) {
+                DayloText(
+                    text = stringResource(Res.string.today_add_water, numbers(QUICK_WATER_ML.toLong())),
+                    style = Daylo.type.caption,
+                    color = accent,
+                    maxLines = 1,
+                )
+            }
+        }
         DayloText(
-            text = stringResource(
-                Res.string.today_prayer_progress,
-                numbers(prayer.prayedCount.toLong()),
-                numbers(prayer.obligatoryCount.toLong()),
-            ),
-            style = Daylo.type.caption,
+            text = stringResource(Res.string.today_water_progress, numbers(totalMl.toLong()), numbers(goalMl.toLong())),
+            style = Daylo.type.heading,
+            maxLines = 1,
+            modifier = Modifier.padding(top = 4.dp),
         )
+        DayloProgressBar(
+            progress = if (goalMl <= 0) 0f else (totalMl.toFloat() / goalMl).coerceIn(0f, 1f),
+            color = accent,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+    }
+}
+
+@Composable
+private fun CaptureBannerCard(item: PendingCaptureItem, onIntent: (TodayIntent) -> Unit) {
+    val accent = Daylo.colors.amber
+    val colors = Daylo.colors
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(DayloShapes.card)
+            .background(accent.copy(alpha = if (colors.isDark) 0.15f else 0.10f))
+            .border(1.dp, accent.copy(alpha = 0.35f), DayloShapes.card)
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        DayloText(
+            text = stringResource(Res.string.today_capture_label, item.provider),
+            style = Daylo.type.caption,
+            color = accent,
+        )
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Column(Modifier.weight(1f)) {
+                DayloText(item.merchant, style = Daylo.type.heading, maxLines = 1)
+                DayloText(moneyTextShort(item.amount), style = Daylo.type.caption, color = colors.textMuted)
+            }
+            DayloPillButton(
+                text = stringResource(Res.string.today_capture_ignore),
+                onClick = { onIntent(TodayIntent.DismissCapture(item.id)) },
+                color = colors.surfaceAlt,
+                compact = true,
+            )
+            DayloPillButton(
+                text = stringResource(Res.string.today_capture_confirm),
+                onClick = { onIntent(TodayIntent.ConfirmCapture(item.id)) },
+                color = accent,
+                compact = true,
+            )
+        }
+    }
+}
+
+@Composable
+private fun TimelineHeader(
+    hiddenModules: Set<HomeModule>,
+    onToggle: (HomeModule) -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth().padding(top = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        DayloText(stringResource(Res.string.today_flow_title), style = Daylo.type.label, color = Daylo.colors.textMuted, modifier = Modifier.weight(1f))
+        VisibilityChip(stringResource(Res.string.today_vis_meds), active = HomeModule.Medicine !in hiddenModules) { onToggle(HomeModule.Medicine) }
+        VisibilityChip(stringResource(Res.string.today_vis_bills), active = HomeModule.Bills !in hiddenModules) { onToggle(HomeModule.Bills) }
+        VisibilityChip(stringResource(Res.string.today_vis_read), active = HomeModule.Reading !in hiddenModules) { onToggle(HomeModule.Reading) }
+    }
+}
+
+@Composable
+private fun VisibilityChip(label: String, active: Boolean, onClick: () -> Unit) {
+    val accent = Daylo.colors.sage
+    Box(
+        Modifier
+            .clip(DayloShapes.pill)
+            .background(if (active) accent.copy(alpha = 0.14f) else Daylo.colors.surface)
+            .border(1.dp, if (active) accent.copy(alpha = 0.40f) else Daylo.colors.line, DayloShapes.pill)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+    ) {
+        DayloText(label, style = Daylo.type.caption, color = if (active) accent else Daylo.colors.textMuted, maxLines = 1)
+    }
+}
+
+@Composable
+private fun TimelineRow(
+    entry: TimelineEntry,
+    today: LocalDate,
+    isLast: Boolean,
+    state: TodayState,
+    onIntent: (TodayIntent) -> Unit,
+) {
+    val haptics = rememberDayloHaptics()
+    val numbers = LocalDayloNumbers.current
+    val (dotColor, timeText) = when (entry) {
+        is TimelineEntry.PrayerSlot -> DayloSection.Prayer.accent() to dayloTimeText(entry.time.hour, entry.time.minute)
+        is TimelineEntry.DoseSlot -> DayloSection.Medicine.accent() to dayloTimeText(entry.time.hour, entry.time.minute)
+        is TimelineEntry.BillSlot -> DayloSection.Bills.accent() to dueText(today, entry.dueDate)
+        is TimelineEntry.ReadingSlot -> DayloSection.Reading.accent() to dayloTimeText(21, 30)
+        is TimelineEntry.TaskSlot -> Daylo.colors.iris to dayloTimeText(entry.sortMinute / 60, entry.sortMinute % 60)
+    }
+    val highlight = entry is TimelineEntry.PrayerSlot && entry.isNext
+
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+            .alpha(if (entry.completed) 0.65f else 1f),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        DayloText(
+            text = timeText,
+            style = Daylo.type.caption,
+            color = Daylo.colors.textMuted,
+            maxLines = 1,
+            modifier = Modifier.width(56.dp).padding(top = 14.dp),
+        )
+        Column(
+            Modifier.width(14.dp).fillMaxHeight(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(
+                Modifier
+                    .padding(top = 16.dp)
+                    .size(if (highlight) 12.dp else 10.dp)
+                    .clip(CircleShape)
+                    .background(if (entry.completed || highlight) dotColor else Color.Transparent)
+                    .border(2.dp, dotColor, CircleShape),
+            )
+            if (!isLast) {
+                Box(Modifier.width(1.5.dp).weight(1f).padding(top = 4.dp).background(Daylo.colors.line))
+            }
+        }
+        val bg = if (highlight) dotColor.copy(alpha = if (Daylo.colors.isDark) 0.16f else 0.10f) else Daylo.colors.surface
+        val border = if (highlight) dotColor.copy(alpha = 0.35f) else Daylo.colors.line
+        Row(
+            Modifier
+                .weight(1f)
+                .padding(bottom = 8.dp)
+                .clip(DayloShapes.input)
+                .background(bg)
+                .border(1.dp, border, DayloShapes.input)
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            when (entry) {
+                is TimelineEntry.PrayerSlot -> {
+                    Column(Modifier.weight(1f)) {
+                        DayloText(stringResource(entry.prayer.todayLabelRes()), style = Daylo.type.heading, maxLines = 1)
+                        if (entry.isNext) {
+                            DayloChip(stringResource(Res.string.today_prayer), dotColor)
+                        }
+                    }
+                    Box(
+                        Modifier
+                            .size(28.dp)
+                            .clip(CircleShape)
+                            .background(if (entry.prayed) dotColor else Color.Transparent)
+                            .border(1.5.dp, if (entry.prayed) dotColor else Daylo.colors.textMuted, CircleShape)
+                            .clickable {
+                                haptics.confirm()
+                                onIntent(TodayIntent.TogglePrayer(entry.prayer, !entry.prayed))
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (entry.prayed) DayloIcon(DayloIcons.Check, contentDescription = null, tint = DayloPalette.White, size = 16.dp)
+                    }
+                }
+                is TimelineEntry.DoseSlot -> {
+                    Column(Modifier.weight(1f)) {
+                        DayloText(entry.name, style = Daylo.type.heading, maxLines = 1)
+                        if (entry.dose.isNotBlank()) DayloText(entry.dose, style = Daylo.type.caption, color = Daylo.colors.textMuted, maxLines = 1)
+                    }
+                    if (!entry.completed) {
+                        DayloPillButton(
+                            text = stringResource(Res.string.today_take),
+                            onClick = {
+                                haptics.confirm()
+                                onIntent(TodayIntent.TakeDose(entry.medicineId, entry.time))
+                            },
+                            color = dotColor,
+                            compact = true,
+                        )
+                    } else {
+                        DayloIcon(DayloIcons.Check, contentDescription = null, tint = dotColor, size = 18.dp)
+                    }
+                }
+                is TimelineEntry.BillSlot -> {
+                    Column(Modifier.weight(1f)) {
+                        DayloText(entry.name, style = Daylo.type.heading, maxLines = 1)
+                        DayloText(moneyTextShort(entry.amount), style = Daylo.type.caption, color = Daylo.colors.textMuted)
+                    }
+                    DayloPillButton(
+                        text = stringResource(Res.string.today_mark_paid),
+                        onClick = {
+                            haptics.confirm()
+                            onIntent(TodayIntent.PayBill(entry.billId))
+                        },
+                        enabled = entry.billId !in state.payingBills,
+                        color = dotColor,
+                        compact = true,
+                    )
+                }
+                is TimelineEntry.ReadingSlot -> {
+                    val totalPages = entry.totalPages
+                    val page = if (totalPages == null) {
+                        stringResource(Res.string.today_reading_page, numbers(entry.currentPage.toLong()))
+                    } else {
+                        stringResource(Res.string.today_reading_page_of, numbers(entry.currentPage.toLong()), numbers(totalPages.toLong()))
+                    }
+                    Column(Modifier.weight(1f)) {
+                        DayloText(entry.title, style = Daylo.type.heading, maxLines = 1)
+                        DayloText(page, style = Daylo.type.caption, color = Daylo.colors.textMuted, maxLines = 1)
+                    }
+                    if (!entry.completed) {
+                        val pages = numbers(ReadingDefaults.QUICK_PAGES.toLong())
+                        DayloPillButton(
+                            text = stringResource(Res.string.today_reading_more, pages),
+                            onClick = {
+                                haptics.confirm()
+                                onIntent(TodayIntent.ReadPages(entry.bookId))
+                            },
+                            enabled = !state.readingBusy,
+                            color = dotColor,
+                            compact = true,
+                        )
+                    }
+                }
+                is TimelineEntry.TaskSlot -> {
+                    Column(Modifier.weight(1f)) {
+                        DayloText(entry.title, style = Daylo.type.heading, maxLines = 1)
+                        val subtitle = entry.anchorPrayer ?: stringResource(Res.string.today_task_label)
+                        DayloText(subtitle, style = Daylo.type.caption, color = Daylo.colors.textMuted, maxLines = 1)
+                    }
+                    Box(
+                        Modifier
+                            .size(28.dp)
+                            .dayloPop(entry.done, listOf(dotColor, Daylo.colors.sage))
+                            .clip(CircleShape)
+                            .background(if (entry.done) dotColor else Color.Transparent)
+                            .border(1.5.dp, if (entry.done) dotColor else Daylo.colors.textMuted, CircleShape)
+                            .clickable {
+                                haptics.confirm()
+                                onIntent(TodayIntent.ToggleTask(entry.taskId, !entry.done))
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (entry.done) DayloIcon(DayloIcons.Check, contentDescription = null, tint = DayloPalette.White, size = 16.dp)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WindDownCard(
+    count: Int,
+    onMove: () -> Unit,
+) {
+    val numbers = LocalDayloNumbers.current
+    val haptics = rememberDayloHaptics()
+    DayloTile(color = Daylo.colors.iris) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            DayloText(stringResource(Res.string.today_wind_down_title), style = Daylo.type.heading)
+            DayloText(
+                stringResource(Res.string.today_wind_down_body, numbers(count.toLong())),
+                style = Daylo.type.caption,
+                color = Daylo.colors.textMuted,
+            )
+            DayloPillButton(
+                text = stringResource(Res.string.today_wind_down_action),
+                onClick = {
+                    haptics.confirm()
+                    onMove()
+                },
+                color = Daylo.colors.iris,
+                compact = true,
+            )
+        }
+    }
+}
+
+@Composable
+private fun WeeklyDigestCard(
+    focusMinutes: Int,
+    prayer: PrayerDaySummary?,
+    safe: SafeToSpendGlance?,
+) {
+    val numbers = LocalDayloNumbers.current
+    DayloCard {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            DayloText(stringResource(Res.string.today_digest_title), style = Daylo.type.label, color = Daylo.colors.textMuted)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                DayloChip(
+                    text = stringResource(Res.string.today_digest_focus, numbers(focusMinutes.toLong())),
+                    color = Daylo.colors.iris,
+                )
+                if (prayer != null) {
+                    DayloChip(
+                        text = stringResource(
+                            Res.string.today_digest_prayers,
+                            numbers(prayer.prayedCount.toLong()),
+                            numbers(prayer.obligatoryCount.toLong()),
+                        ),
+                        color = Daylo.colors.sage,
+                    )
+                }
+                if (safe != null) {
+                    DayloChip(
+                        text = stringResource(
+                            if (safe.onTrack) Res.string.today_digest_pace_good else Res.string.today_digest_pace_high,
+                        ),
+                        color = if (safe.onTrack) Daylo.colors.sage else Daylo.colors.rose,
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -246,83 +835,6 @@ private fun PrayerName.todayLabelRes() = when (this) {
 }
 
 @Composable
-private fun ReadingTile(book: BookNow, busy: Boolean, onIntent: (TodayIntent) -> Unit) {
-    val numbers = LocalDayloNumbers.current
-    DayloTile(color = DayloSection.Reading.color, onClick = { onIntent(TodayIntent.OpenReading) }) {
-        TileTitle(DayloIcons.Book, stringResource(Res.string.today_reading))
-        DayloText(book.title, style = Daylo.type.title, maxLines = 2)
-        val total = book.totalPages
-        val page = if (total == null) {
-            stringResource(Res.string.today_reading_page, numbers(book.currentPage.toLong()))
-        } else {
-            stringResource(Res.string.today_reading_page_of, numbers(book.currentPage.toLong()), numbers(total.toLong()))
-        }
-        DayloText(listOf(book.author, page).filter { it.isNotEmpty() }.joinToString(" · "), style = Daylo.type.caption, maxLines = 1)
-        if (total != null && total > 0) {
-            DayloProgressBar(book.currentPage.toFloat() / total, Modifier.padding(top = 10.dp))
-        }
-        val atEnd = total != null && book.currentPage >= total
-        if (!atEnd) {
-            val pages = numbers(ReadingDefaults.QUICK_PAGES.toLong())
-            val label = stringResource(Res.string.today_reading_more_label, pages, book.title)
-            DayloPillButton(
-                text = stringResource(Res.string.today_reading_more, pages),
-                onClick = { onIntent(TodayIntent.ReadPages(book.bookId)) },
-                enabled = !busy,
-                color = DayloPalette.White,
-                compact = true,
-                modifier = Modifier.padding(top = 8.dp).semantics { contentDescription = label },
-            )
-        }
-    }
-}
-
-@Composable
-private fun MoneyTile(spent: Money, bills: List<BillDue>, paying: Set<Long>, today: LocalDate, onIntent: (TodayIntent) -> Unit) {
-    val numbers = LocalDayloNumbers.current
-    DayloTile(color = DayloSection.Expenses.color, onClick = { onIntent(TodayIntent.OpenExpenses) }) {
-        TileTitle(DayloIcons.Money, stringResource(Res.string.today_money))
-        DayloText(moneyText(spent, showPiasters = false), style = Daylo.type.display, maxLines = 1)
-        DayloText(stringResource(Res.string.today_bills_soon), style = Daylo.type.label, modifier = Modifier.padding(top = 10.dp))
-        if (bills.isEmpty()) {
-            DayloText(stringResource(Res.string.today_no_bills_soon))
-            return@DayloTile
-        }
-        bills.take(TodayState.BILLS_SHOWN).forEach { bill ->
-            Row(
-                Modifier.fillMaxWidth().padding(top = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    DayloText(bill.name, style = Daylo.type.heading, maxLines = 1)
-                    DayloText(moneyTextShort(bill.amount) + " · " + dueText(today, bill.dueDate), style = Daylo.type.caption, maxLines = 1)
-                }
-                val label = stringResource(Res.string.today_mark_paid_label, bill.name)
-                DayloPillButton(
-                    text = stringResource(Res.string.today_mark_paid),
-                    onClick = { onIntent(TodayIntent.PayBill(bill.billId)) },
-                    enabled = bill.billId !in paying,
-                    compact = true,
-                    modifier = Modifier.semantics { contentDescription = label },
-                )
-            }
-        }
-        val more = bills.size - TodayState.BILLS_SHOWN
-        if (more > 0) {
-            DayloPillButton(
-                text = pluralStringResource(Res.plurals.today_bills_more, more, numbers(more.toLong())),
-                onClick = { onIntent(TodayIntent.OpenBills) },
-                color = DayloPalette.White,
-                compact = true,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-        }
-    }
-}
-
-/** "Due today", "Due in 3 days" or "2 days late". */
-@Composable
 private fun dueText(today: LocalDate, due: LocalDate): String {
     val numbers = LocalDayloNumbers.current
     val days = today.daysUntil(due)
@@ -335,108 +847,10 @@ private fun dueText(today: LocalDate, due: LocalDate): String {
 }
 
 @Composable
-private fun MedicineTile(medicine: MedicineDay, onIntent: (TodayIntent) -> Unit) {
-    val numbers = LocalDayloNumbers.current
-    DayloTile(
-        color = DayloSection.Medicine.color,
-        onClick = { onIntent(if (medicine.hasMedicines) TodayIntent.OpenMedicine else TodayIntent.AddMedicine) },
-    ) {
-        TileTitle(DayloIcons.Pill, stringResource(Res.string.today_medicine))
-        if (!medicine.hasMedicines) {
-            DayloText(stringResource(Res.string.today_medicine_empty))
-            DayloPillButton(
-                text = stringResource(Res.string.today_add_medicine),
-                onClick = { onIntent(TodayIntent.AddMedicine) },
-                icon = DayloIcons.Plus,
-                compact = true,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-            return@DayloTile
-        }
-        val doses = medicine.doses
-        val taken = doses.count { it.status == DoseStatus.Taken }
-        val next = doses.firstOrNull { it.status == DoseStatus.Open }
-        when {
-            doses.isEmpty() -> DayloText(stringResource(Res.string.today_medicine_none_today), style = Daylo.type.heading)
-            else -> DayloText(
-                stringResource(Res.string.today_medicine_count, numbers(taken.toLong()), numbers(doses.size.toLong())),
-                style = Daylo.type.heading,
-            )
-        }
-        if (doses.isNotEmpty() && next == null) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                DayloIcon(DayloIcons.Check, contentDescription = null, size = 18.dp)
-                DayloText(stringResource(Res.string.today_medicine_all_done))
-            }
-        }
-        if (next != null) {
-            Row(
-                Modifier.fillMaxWidth().padding(top = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                DayloText(
-                    stringResource(Res.string.today_medicine_next, next.name, dayloTimeText(next.time.hour, next.time.minute)),
-                    modifier = Modifier.weight(1f),
-                )
-                val label = stringResource(Res.string.today_take_label, next.name)
-                DayloPillButton(
-                    text = stringResource(Res.string.today_take),
-                    onClick = { onIntent(TodayIntent.TakeDose(next.medicineId, next.time)) },
-                    compact = true,
-                    modifier = Modifier.semantics { contentDescription = label },
-                )
-            }
-        }
-        if (medicine.refills.isNotEmpty()) {
-            val names = medicine.refills.joinToString(stringResource(Res.string.today_separator)) { it.name }
-            DayloText(stringResource(Res.string.today_refill, names), style = Daylo.type.caption, modifier = Modifier.padding(top = 4.dp))
-        }
-    }
-}
-
-@Composable
-private fun WaterTile(totalMl: Int, goalMl: Int, onOpen: () -> Unit, onAdd: () -> Unit) {
-    val numbers = LocalDayloNumbers.current
-    DayloTile(color = DayloSection.Water.color, onClick = onOpen) {
-        TileTitle(DayloIcons.Drop, stringResource(Res.string.today_water))
-        DayloText(
-            stringResource(Res.string.today_water_progress, numbers(totalMl.toLong()), numbers(goalMl.toLong())),
-            style = Daylo.type.heading,
-        )
-        Row(
-            Modifier.fillMaxWidth().padding(top = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            DayloProgressBar(
-                progress = if (goalMl <= 0) 0f else (totalMl.toFloat() / goalMl).coerceIn(0f, 1f),
-                modifier = Modifier.weight(1f),
-            )
-            val label = stringResource(Res.string.today_add_water_label, numbers(QUICK_WATER_ML.toLong()))
-            DayloPillButton(
-                text = stringResource(Res.string.today_add_water, numbers(QUICK_WATER_ML.toLong())),
-                onClick = onAdd,
-                compact = true,
-                modifier = Modifier.semantics { contentDescription = label },
-            )
-        }
-    }
-}
-
-@Composable
-private fun TileTitle(icon: ImageVector, text: String) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        DayloIcon(icon, contentDescription = null, size = 20.dp)
-        DayloText(text, style = Daylo.type.label)
-    }
-}
-
-@Composable
 private fun NotificationsOffCard(onTurnOn: () -> Unit) {
     DayloCard {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            DayloIconSquare(DayloIcons.Clock, DayloPalette.Yellow)
+            DayloIconSquare(DayloIcons.Clock, Daylo.colors.amber)
             Column(Modifier.weight(1f)) {
                 DayloText(stringResource(Res.string.today_notifications_off_title), style = Daylo.type.heading)
                 DayloText(stringResource(Res.string.today_notifications_off_body), color = Daylo.colors.textMuted)
@@ -445,7 +859,7 @@ private fun NotificationsOffCard(onTurnOn: () -> Unit) {
         DayloPillButton(
             text = stringResource(Res.string.today_turn_on),
             onClick = onTurnOn,
-            color = DayloPalette.Yellow,
+            color = Daylo.colors.amber,
             compact = true,
             modifier = Modifier.padding(top = 10.dp),
         )

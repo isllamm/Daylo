@@ -3,6 +3,7 @@ package app.daylo.feature.today.presentation
 import app.cash.turbine.test
 import app.daylo.core.common.Money
 import app.daylo.core.testing.FakeNotificationAccess
+import app.daylo.core.testing.FakeSettingsRepository
 import app.daylo.core.testing.TestAppClock
 import app.daylo.core.testing.runStoreTest
 import app.daylo.feature.bills.api.BillDue
@@ -19,16 +20,26 @@ import app.daylo.feature.prayer.api.PrayerToday
 import app.daylo.feature.reading.api.BookNow
 import app.daylo.feature.reading.api.ReadingDefaults
 import app.daylo.feature.reading.api.ReadingToday
+import app.daylo.feature.rituals.api.DailyTaskSummary
+import app.daylo.feature.rituals.api.HabitWeekSummary
+import app.daylo.feature.rituals.api.RitualsToday
 import app.daylo.feature.today.domain.repository.TodayNotificationGateway
 import app.daylo.feature.today.domain.rules.Greeting
 import app.daylo.feature.today.domain.usecase.AddWaterFromTodayUseCase
+import app.daylo.feature.today.domain.usecase.CarryOverTasksToTomorrowUseCase
 import app.daylo.feature.today.domain.usecase.CheckTodayNotificationsUseCase
+import app.daylo.feature.today.domain.usecase.ConfirmCaptureFromTodayUseCase
+import app.daylo.feature.today.domain.usecase.DismissCaptureFromTodayUseCase
+import app.daylo.feature.today.domain.usecase.ObserveHiddenModulesUseCase
 import app.daylo.feature.today.domain.usecase.ObserveReadingNowUseCase
 import app.daylo.feature.today.domain.usecase.ObserveTodayDashboardUseCase
 import app.daylo.feature.today.domain.usecase.PayBillFromTodayUseCase
 import app.daylo.feature.today.domain.usecase.ReadPagesFromTodayUseCase
 import app.daylo.feature.today.domain.usecase.RequestTodayNotificationsUseCase
 import app.daylo.feature.today.domain.usecase.TakeDoseFromTodayUseCase
+import app.daylo.feature.today.domain.usecase.ToggleHomeModuleUseCase
+import app.daylo.feature.today.domain.usecase.TogglePrayerFromTodayUseCase
+import app.daylo.feature.today.domain.usecase.ToggleTaskFromTodayUseCase
 import app.daylo.feature.water.api.WaterDay
 import app.daylo.feature.water.api.WaterToday
 import kotlin.test.Test
@@ -52,6 +63,7 @@ class TodayStoreTest {
     private val reading = FakeReadingToday()
     private val bills = FakeBillsToday()
     private val prayer = FakePrayerToday()
+    private val rituals = FakeRitualsToday()
 
     private fun createStore(
         notifications: FakeNotificationAccess = FakeNotificationAccess(),
@@ -61,10 +73,18 @@ class TodayStoreTest {
             override suspend fun isAllowed(): Boolean = notifications.isAllowed()
             override suspend fun request(openSettingsIfBlocked: Boolean): Boolean = notifications.request(openSettingsIfBlocked)
         }
+        val settingsRepo = FakeSettingsRepository()
         return TodayStore(
             clock = clock,
-            observeDashboard = ObserveTodayDashboardUseCase(medicine, water, expenses, bills, prayer),
+            observeDashboard = ObserveTodayDashboardUseCase(medicine, water, expenses, bills, prayer, rituals),
             observeReadingNow = ObserveReadingNowUseCase(reading),
+            observeHiddenModules = ObserveHiddenModulesUseCase(settingsRepo),
+            toggleHomeModule = ToggleHomeModuleUseCase(settingsRepo),
+            togglePrayer = TogglePrayerFromTodayUseCase(prayer),
+            toggleTask = ToggleTaskFromTodayUseCase(rituals),
+            carryOverTasks = CarryOverTasksToTomorrowUseCase(rituals),
+            confirmCapture = ConfirmCaptureFromTodayUseCase(expenses),
+            dismissCapture = DismissCaptureFromTodayUseCase(expenses),
             takeDose = TakeDoseFromTodayUseCase(medicine),
             addWater = AddWaterFromTodayUseCase(water),
             payBill = PayBillFromTodayUseCase(bills),
@@ -235,4 +255,18 @@ private class FakePrayerToday : PrayerToday {
     )
 
     override suspend fun setPrayed(date: LocalDate, prayer: PrayerName, prayed: Boolean) = Unit
+}
+
+private class FakeRitualsToday : RitualsToday {
+    val tasks = MutableStateFlow<List<DailyTaskSummary>>(emptyList())
+    override fun observeTasks(date: LocalDate): Flow<List<DailyTaskSummary>> = tasks
+    override fun observeUnfinishedCount(beforeDate: LocalDate): Flow<Int> = MutableStateFlow(0)
+    override fun observeFocusMinutesBetween(from: LocalDate, to: LocalDate): Flow<Int> = MutableStateFlow(50)
+    override fun observeHabitsSummary(from: LocalDate, to: LocalDate, today: LocalDate): Flow<List<HabitWeekSummary>> =
+        MutableStateFlow(emptyList())
+    override suspend fun toggleTask(id: Long, done: Boolean) {
+        tasks.update { list -> list.map { if (it.id == id) it.copy(done = done) else it } }
+    }
+    override suspend fun addTask(title: String, date: LocalDate, anchorPrayer: String?): Long = 1L
+    override suspend fun carryOverUnfinished(beforeDate: LocalDate, targetDate: LocalDate) = Unit
 }

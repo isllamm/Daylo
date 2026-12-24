@@ -11,6 +11,7 @@ kotlin {
             api(projects.feature.bills.api)
             api(projects.feature.reading.api)
             api(projects.feature.prayer.api)
+            api(projects.feature.rituals.api)
         }
     }
 }

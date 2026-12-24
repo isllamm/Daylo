@@ -62,4 +62,27 @@
     <string name="today_prayer_asr">Asr</string>
     <string name="today_prayer_maghrib">Maghrib</string>
     <string name="today_prayer_isha">Isha</string>
+    <string name="today_safe_today">Safe today</string>
+    <string name="today_safe_resets">Resets day %1$s</string>
+    <string name="today_equilibrium_hint">Equilibrium</string>
+    <string name="today_flow_title">Today’s flow</string>
+    <string name="today_vis_meds">Meds</string>
+    <string name="today_vis_bills">Bills</string>
+    <string name="today_vis_read">Read</string>
+    <string name="today_completed_earlier">Completed earlier (%1$s)</string>
+    <string name="today_hide_completed">Hide completed</string>
+    <string name="today_capture_label">Auto-captured offline · %1$s</string>
+    <string name="today_capture_confirm">Confirm</string>
+    <string name="today_capture_ignore">Ignore</string>
+    <string name="today_capture_confirmed">Expense saved</string>
+    <string name="today_task_label">Priority</string>
+    <string name="today_wind_down_title">Quiet wind-down</string>
+    <string name="today_wind_down_body">%1$s unfinished priorities today. Move them cleanly to tomorrow?</string>
+    <string name="today_wind_down_action">Move to tomorrow</string>
+    <string name="today_wind_down_done">Moved to tomorrow</string>
+    <string name="today_digest_title">Weekly rhythm</string>
+    <string name="today_digest_focus">%1$s min focused</string>
+    <string name="today_digest_prayers">%1$s/%2$s prayers today</string>
+    <string name="today_digest_pace_good">Pace on track</string>
+    <string name="today_digest_pace_high">Slightly ahead</string>
 </resources>

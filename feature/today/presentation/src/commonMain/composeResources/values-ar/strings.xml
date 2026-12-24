@@ -74,4 +74,27 @@
     <string name="today_prayer_asr">العصر</string>
     <string name="today_prayer_maghrib">المغرب</string>
     <string name="today_prayer_isha">العشاء</string>
+    <string name="today_safe_today">المسموح اليوم</string>
+    <string name="today_safe_resets">يتجدد يوم %1$s</string>
+    <string name="today_equilibrium_hint">توازن اليوم</string>
+    <string name="today_flow_title">خريطة اليوم</string>
+    <string name="today_vis_meds">الدواء</string>
+    <string name="today_vis_bills">الفواتير</string>
+    <string name="today_vis_read">القراءة</string>
+    <string name="today_completed_earlier">أُنجز سابقًا (%1$s)</string>
+    <string name="today_hide_completed">إخفاء المنجز</string>
+    <string name="today_capture_label">رصد محلي · %1$s</string>
+    <string name="today_capture_confirm">تأكيد</string>
+    <string name="today_capture_ignore">تجاهل</string>
+    <string name="today_capture_confirmed">تم حفظ المصروف</string>
+    <string name="today_task_label">أولوية</string>
+    <string name="today_wind_down_title">ختام اليوم بهدوء</string>
+    <string name="today_wind_down_body">في %1$s أولويات ما خلصتش النهارده. تنقلهم لبكرة؟</string>
+    <string name="today_wind_down_action">انقلهم لبكرة</string>
+    <string name="today_wind_down_done">اتنقلوا لبكرة</string>
+    <string name="today_digest_title">إيقاع الأسبوع</string>
+    <string name="today_digest_focus">%1$s د تركيز</string>
+    <string name="today_digest_prayers">%1$s/%2$s صلوات اليوم</string>
+    <string name="today_digest_pace_good">الإيقاع مظبوط</string>
+    <string name="today_digest_pace_high">أسرع شوية</string>
 </resources>
