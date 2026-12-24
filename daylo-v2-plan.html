@@ -1,0 +1,2927 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mizan (Daylo v2) — Rebrand, Product Plan &amp; Interactive Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════════════════
+   DAYLO v2 / MIZAN — 80 / 15 / 5 "ORGANIC EDITORIAL CALM" DESIGN SYSTEM
+   Warm Limestone (Light) & Deep Obsidian (Dark) + 4 Jewel/Earth Accents
+   ═══════════════════════════════════════════════════════════════════════════ */
+:root {
+  color-scheme: light;
+  --bg: #F5F2EB;
+  --surface: #FDFCFA;
+  --surface-2: #EFEAE0;
+  --line: #E4DDD0;
+  --ink: #17191C;
+  --muted: #646A73;
+  --subtle: #8C9096;
+  --btn: #17191C;
+  --on-btn: #FDFCFA;
+
+  /* 4 Restrained Jewel/Earth Pillar Accents */
+  --sage: #1F8A6B;       --sage-soft: rgba(31,138,107,0.11);    --sage-line: rgba(31,138,107,0.24);
+  --amber: #C86D1F;      --amber-soft: rgba(200,109,31,0.11);   --amber-line: rgba(200,109,31,0.24);
+  --cobalt: #2570B8;     --cobalt-soft: rgba(37,112,184,0.11);  --cobalt-line: rgba(37,112,184,0.24);
+  --iris: #6253C8;       --iris-soft: rgba(98,83,200,0.11);     --iris-line: rgba(98,83,200,0.24);
+  --rose: #C84552;       --rose-soft: rgba(200,69,82,0.10);
+
+  --glass-bg: rgba(253,252,250,0.78);
+  --glass-border: rgba(23,25,28,0.09);
+  --shadow-sm: 0 2px 10px rgba(23,25,28,0.04);
+  --shadow-md: 0 12px 32px rgba(23,25,28,0.08);
+  --shadow-lg: 0 32px 70px -24px rgba(15,18,24,0.28);
+
+  /* Phone theme inherits page theme unless overridden */
+  --p-bg: #F5F2EB;
+  --p-sf: #FDFCFA;
+  --p-sf2: #EFEAE0;
+  --p-ln: #E4DDD0;
+  --p-tx: #17191C;
+  --p-mut: #646A73;
+  --p-btn: #17191C;
+  --p-onbtn: #FDFCFA;
+  --p-sage: #1F8A6B;     --p-sage-s: rgba(31,138,107,0.12);
+  --p-amber: #C86D1F;    --p-amber-s: rgba(200,109,31,0.12);
+  --p-cobalt: #2570B8;   --p-cobalt-s: rgba(37,112,184,0.12);
+  --p-iris: #6253C8;     --p-iris-s: rgba(98,83,200,0.12);
+  --p-rose: #C84552;     --p-rose-s: rgba(200,69,82,0.12);
+  --p-glass: rgba(253,252,250,0.82);
+  --p-glass-ln: rgba(23,25,28,0.10);
+  --p-shadow: 0 10px 28px rgba(23,25,28,0.12);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0B0E11;
+  --surface: #141920;
+  --surface-2: #1C232D;
+  --line: #252E3B;
+  --ink: #EFF3F7;
+  --muted: #8B96A5;
+  --subtle: #667282;
+  --btn: #EFF3F7;
+  --on-btn: #0B0E11;
+
+  --sage: #3CC89E;       --sage-soft: rgba(60,200,158,0.13);    --sage-line: rgba(60,200,158,0.28);
+  --amber: #EC9A49;      --amber-soft: rgba(236,154,73,0.13);   --amber-line: rgba(236,154,73,0.28);
+  --cobalt: #5EA8F0;     --cobalt-soft: rgba(94,168,240,0.13);  --cobalt-line: rgba(94,168,240,0.28);
+  --iris: #9588F4;       --iris-soft: rgba(149,136,244,0.13);   --iris-line: rgba(149,136,244,0.28);
+  --rose: #F07380;       --rose-soft: rgba(240,115,128,0.14);
+
+  --glass-bg: rgba(20,25,32,0.78);
+  --glass-border: rgba(255,255,255,0.10);
+  --shadow-sm: 0 2px 12px rgba(0,0,0,0.25);
+  --shadow-md: 0 16px 36px rgba(0,0,0,0.35);
+  --shadow-lg: 0 36px 80px -24px rgba(0,0,0,0.75);
+}
+
+.phone-scope[data-ptheme="light"] {
+  --p-bg: #F5F2EB; --p-sf: #FDFCFA; --p-sf2: #EFEAE0; --p-ln: #E4DDD0;
+  --p-tx: #17191C; --p-mut: #646A73; --p-btn: #17191C; --p-onbtn: #FDFCFA;
+  --p-sage: #1F8A6B; --p-sage-s: rgba(31,138,107,0.12);
+  --p-amber: #C86D1F; --p-amber-s: rgba(200,109,31,0.12);
+  --p-cobalt: #2570B8; --p-cobalt-s: rgba(37,112,184,0.12);
+  --p-iris: #6253C8; --p-iris-s: rgba(98,83,200,0.12);
+  --p-rose: #C84552; --p-rose-s: rgba(200,69,82,0.12);
+  --p-glass: rgba(253,252,250,0.84); --p-glass-ln: rgba(23,25,28,0.10);
+  --p-shadow: 0 10px 28px rgba(23,25,28,0.13);
+}
+.phone-scope[data-ptheme="dark"] {
+  --p-bg: #0B0E11; --p-sf: #141920; --p-sf2: #1C232D; --p-ln: #252E3B;
+  --p-tx: #EFF3F7; --p-mut: #8B96A5; --p-btn: #EFF3F7; --p-onbtn: #0B0E11;
+  --p-sage: #3CC89E; --p-sage-s: rgba(60,200,158,0.14);
+  --p-amber: #EC9A49; --p-amber-s: rgba(236,154,73,0.14);
+  --p-cobalt: #5EA8F0; --p-cobalt-s: rgba(94,168,240,0.14);
+  --p-iris: #9588F4; --p-iris-s: rgba(149,136,244,0.14);
+  --p-rose: #F07380; --p-rose-s: rgba(240,115,128,0.14);
+  --p-glass: rgba(20,25,32,0.82); --p-glass-ln: rgba(255,255,255,0.12);
+  --p-shadow: 0 14px 36px rgba(0,0,0,0.55);
+}
+
+/* Base Reset */
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15.5px/1.62 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+h1, h2, h3, h4 {
+  font-family: 'Readex Pro', 'Inter', system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  margin: 0;
+  text-wrap: balance;
+}
+h1 { font-size: clamp(34px, 5vw, 56px); font-weight: 700; letter-spacing: -0.032em; }
+h2 { font-size: clamp(26px, 3.2vw, 38px); }
+h3 { font-size: 19px; letter-spacing: -0.015em; }
+p { margin: 0 0 12px; }
+a { color: inherit; }
+code, .mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.86em;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  padding: 1px 6px;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.tnum { font-variant-numeric: tabular-nums; }
+.container { max-width: 1240px; margin: 0 auto; padding-inline: clamp(16px, 4vw, 32px); }
+section.band { padding-block: clamp(44px, 6vw, 84px); border-bottom: 1px solid var(--line); }
+section.band.alt { background: var(--surface); }
+
+/* Eyebrow & Section Header */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sage);
+  background: var(--sage-soft);
+  border: 1px solid var(--sage-line);
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+.eyebrow.amber { color: var(--amber); background: var(--amber-soft); border-color: var(--amber-line); }
+.eyebrow.cobalt { color: var(--cobalt); background: var(--cobalt-soft); border-color: var(--cobalt-line); }
+.eyebrow.iris { color: var(--iris); background: var(--iris-soft); border-color: var(--iris-line); }
+.section-lead { max-width: 68ch; color: var(--muted); font-size: 16.5px; margin-top: 12px; margin-bottom: 28px; }
+
+/* Sticky Navigation Bar */
+.topnav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--line);
+}
+.topnav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 60px;
+}
+.nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font-family: 'Readex Pro', sans-serif;
+  font-weight: 700;
+  font-size: 17px;
+  white-space: nowrap;
+}
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-block: 4px;
+}
+.nav-links::-webkit-scrollbar { display: none; }
+.nav-links a {
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--muted);
+  padding: 6px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+.nav-links a:hover { background: var(--surface-2); color: var(--ink); }
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 13px 'Inter', sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, transform 0.15s;
+}
+.theme-toggle:hover { background: var(--surface-2); }
+.theme-toggle:active { transform: scale(0.97); }
+
+/* Hero + Interactive Stage */
+.hero-band {
+  padding-block: clamp(32px, 5vw, 60px) clamp(44px, 6vw, 76px);
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse 60% 45% at 20% 0%, var(--sage-soft), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 88% 8%, var(--amber-soft), transparent 72%),
+    var(--bg);
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 410px) minmax(0, 1fr);
+  gap: clamp(28px, 4.5vw, 64px);
+  align-items: start;
+}
+@media (max-width: 960px) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .phone-column { order: 2; }
+  .hero-copy-column { order: 1; }
+}
+.hero-lede {
+  font-size: 17px;
+  color: var(--muted);
+  max-width: 58ch;
+  margin-top: 16px;
+  margin-bottom: 24px;
+}
+
+/* Controls Panel */
+.controls-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.ctrl-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ctrl-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  background: var(--surface-2);
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+}
+.seg button {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: 500 12.5px 'Inter', 'Readex Pro', sans-serif;
+  cursor: pointer;
+  transition: background 0.16s, color 0.16s, box-shadow 0.16s;
+  white-space: nowrap;
+}
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  font-weight: 600;
+}
+:root[data-theme="dark"] .seg button[aria-pressed="true"] {
+  background: var(--btn);
+  color: var(--on-btn);
+}
+
+/* Research Stats Row */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+@media (max-width: 560px) { .stats-grid { grid-template-columns: 1fr; } }
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px 16px;
+}
+.stat-card strong {
+  display: block;
+  font-family: 'Readex Pro', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 2px;
+}
+.stat-card span { font-size: 12.5px; color: var(--muted); line-height: 1.4; display: block; }
+
+.try-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 18px 20px;
+}
+.try-card h3 { font-size: 15px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.try-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.try-list li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.try-dot {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--sage-soft);
+  color: var(--sage);
+  font-size: 11px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  margin-top: 1px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   INTERACTIVE PHONE PROTOTYPE
+   ═══════════════════════════════════════════════════════════════════════════ */
+.phone-frame {
+  width: 100%;
+  max-width: 390px;
+  margin-inline: auto;
+  padding: 11px;
+  border-radius: 54px;
+  background: linear-gradient(160deg, #2B2E34 0%, #141619 48%, #22252A 100%);
+  box-shadow: var(--shadow-lg), inset 0 0 0 1.5px rgba(255,255,255,0.14);
+  position: relative;
+}
+.phone-island {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 104px;
+  height: 28px;
+  background: #0A0B0D;
+  border-radius: 999px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-inline: 10px;
+}
+.phone-island::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 35%, #2B3B59, #090C12);
+}
+.phone-screen {
+  position: relative;
+  height: 750px;
+  border-radius: 44px;
+  overflow: hidden;
+  background: var(--p-bg);
+  color: var(--p-tx);
+  display: flex;
+  flex-direction: column;
+  font-family: 'Readex Pro', 'Inter', system-ui, sans-serif;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+.phone-screen[dir="rtl"] { letter-spacing: 0 !important; }
+.phone-screen[dir="rtl"] * { letter-spacing: 0 !important; }
+
+/* Dynamic Sky Atmosphere Backdrop */
+.p-sky {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 260px;
+  pointer-events: none;
+  z-index: 0;
+  transition: background 0.6s ease;
+}
+.p-status {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 26px 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--p-tx);
+  direction: ltr;
+}
+.p-scroll {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 6px 15px 104px;
+  display: grid;
+  gap: 11px;
+  align-content: start;
+}
+.p-scroll::-webkit-scrollbar { display: none; }
+
+/* Phone Header */
+.p-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 2px 2px;
+}
+.p-brand-row { display: flex; align-items: center; gap: 7px; }
+.p-brand-name { font-size: 23px; font-weight: 700; line-height: 1.1; }
+.p-date-sub { font-size: 11.5px; color: var(--p-mut); margin-top: 2px; }
+.p-hijri { font-size: 11px; font-weight: 600; color: var(--p-sage); margin-top: 1px; }
+.p-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--p-ln);
+  background: var(--p-sf);
+  color: var(--p-tx);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s;
+}
+.p-icon-btn:active { transform: scale(0.92); }
+
+/* Phone Calm Surfaces */
+.p-card {
+  background: var(--p-sf);
+  border: 1px solid var(--p-ln);
+  border-radius: 22px;
+  padding: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.025);
+  transition: background 0.25s, border-color 0.25s;
+}
+.p-card.tint-sage { background: linear-gradient(155deg, var(--p-sage-s), var(--p-sf) 72%); border-color: color-mix(in srgb, var(--p-sage) 26%, var(--p-ln)); }
+.p-card.tint-amber { background: linear-gradient(155deg, var(--p-amber-s), var(--p-sf) 72%); border-color: color-mix(in srgb, var(--p-amber) 28%, var(--p-ln)); }
+.p-card.tint-cobalt { background: linear-gradient(155deg, var(--p-cobalt-s), var(--p-sf) 72%); border-color: color-mix(in srgb, var(--p-cobalt) 26%, var(--p-ln)); }
+.p-card.tint-iris { background: linear-gradient(155deg, var(--p-iris-s), var(--p-sf) 72%); border-color: color-mix(in srgb, var(--p-iris) 26%, var(--p-ln)); }
+
+.p-hero-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.p-micro { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--p-mut); }
+.p-hero-title { font-size: 20px; font-weight: 700; margin-top: 2px; line-height: 1.15; }
+.p-hero-count { font-size: 12.5px; font-weight: 600; color: var(--p-sage); margin-top: 2px; }
+
+/* Bento 2-Col */
+.p-bento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.p-bento .p-card { padding: 12px 13px; border-radius: 20px; }
+.p-stat-big { font-size: 20px; font-weight: 700; line-height: 1.15; margin-top: 4px; }
+.p-stat-unit { font-size: 11px; font-weight: 500; color: var(--p-mut); }
+.p-bar { height: 5px; border-radius: 999px; background: var(--p-sf2); overflow: hidden; margin-top: 8px; }
+.p-bar > span { display: block; height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+.p-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--p-btn);
+  color: var(--p-onbtn);
+  font: 600 11px 'Readex Pro', 'Inter', sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.14s, opacity 0.14s;
+}
+.p-pill-btn:active { transform: scale(0.94); }
+.p-pill-btn.soft { background: var(--p-sf2); color: var(--p-tx); }
+.p-pill-btn.sage { background: var(--p-sage-s); color: var(--p-sage); }
+.p-pill-btn.amber { background: var(--p-amber-s); color: var(--p-amber); }
+.p-pill-btn.cobalt { background: var(--p-cobalt-s); color: var(--p-cobalt); }
+.p-pill-btn.iris { background: var(--p-iris-s); color: var(--p-iris); }
+.p-pill-btn.rose { background: var(--p-rose-s); color: var(--p-rose); }
+
+/* Auto-Captured Alert Banner */
+.p-alert {
+  background: var(--p-amber-s);
+  border: 1px dashed color-mix(in srgb, var(--p-amber) 45%, transparent);
+  border-radius: 18px;
+  padding: 11px 12px;
+  display: grid;
+  gap: 8px;
+}
+.p-alert-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.p-alert-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--p-amber);
+}
+.p-alert-title { font-size: 12.5px; font-weight: 600; color: var(--p-tx); }
+.p-alert-sub { font-size: 11px; color: var(--p-mut); }
+
+/* Timeline */
+.p-tl-head { display: flex; justify-content: space-between; align-items: center; padding: 2px 3px 0; }
+.p-tl-vis { display: flex; gap: 5px; }
+.p-vis-chip {
+  font: 600 10px 'Inter', 'Readex Pro', sans-serif;
+  height: 22px; padding: 0 8px; border-radius: 999px;
+  border: 1px solid var(--p-ln); background: var(--p-sf); color: var(--p-mut);
+  cursor: pointer;
+}
+.p-vis-chip.on { border-color: var(--p-sage); color: var(--p-sage); background: var(--p-sage-s); }
+
+.p-timeline { display: grid; gap: 0; position: relative; padding-inline-start: 4px; }
+.p-tl-item {
+  display: grid;
+  grid-template-columns: 44px 16px minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+}
+.p-tl-time { font-size: 11px; font-weight: 600; color: var(--p-mut); padding-top: 9px; text-align: end; }
+.p-tl-rail { display: flex; flex-direction: column; align-items: center; }
+.p-tl-dot {
+  width: 10px; height: 10px; border-radius: 999px;
+  margin-top: 12px; flex: none;
+  border: 2px solid var(--p-ln); background: var(--p-bg);
+}
+.p-tl-dot.done { background: var(--p-sage); border-color: var(--p-sage); }
+.p-tl-dot.now { width: 12px; height: 12px; margin-top: 11px; background: var(--p-sage); border-color: var(--p-sage-s); box-shadow: 0 0 0 4px var(--p-sage-s); }
+.p-tl-dot.amber { background: var(--p-amber); border-color: var(--p-amber); }
+.p-tl-dot.cobalt { background: var(--p-cobalt); border-color: var(--p-cobalt); }
+.p-tl-dot.iris { background: var(--p-iris); border-color: var(--p-iris); }
+.p-tl-stem { flex: 1; width: 1.5px; background: var(--p-ln); margin-top: 4px; }
+.p-tl-item:last-child .p-tl-stem { background: transparent; }
+
+.p-tl-card {
+  background: var(--p-sf);
+  border: 1px solid var(--p-ln);
+  border-radius: 16px;
+  padding: 9px 11px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: opacity 0.2s, border-color 0.2s, background 0.2s;
+}
+.p-tl-card.prayer-now {
+  background: var(--p-sage-s);
+  border-color: color-mix(in srgb, var(--p-sage) 35%, transparent);
+}
+.p-tl-card.completed { opacity: 0.62; }
+.p-tl-card-title { font-size: 12.5px; font-weight: 600; line-height: 1.25; }
+.p-tl-card.completed .p-tl-card-title { text-decoration: line-through; }
+.p-tl-card-sub { font-size: 10.5px; color: var(--p-mut); margin-top: 1px; }
+
+.p-check {
+  width: 22px; height: 22px; border-radius: 999px;
+  border: 1.8px solid var(--p-mut); background: transparent;
+  color: #FFF; display: grid; place-items: center;
+  cursor: pointer; flex: none; padding: 0;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+}
+.p-check.done { background: var(--p-sage); border-color: var(--p-sage); }
+.p-check:active { transform: scale(0.88); }
+
+/* Adhkar interactive card */
+.p-adhkar {
+  background: linear-gradient(155deg, var(--p-sage-s), var(--p-sf) 68%);
+  border: 1px solid color-mix(in srgb, var(--p-sage) 30%, var(--p-ln));
+  border-radius: 22px;
+  padding: 15px;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.12s;
+}
+.p-adhkar:active { transform: scale(0.985); }
+.p-adhkar-ar { font-family: 'Readex Pro', sans-serif; font-size: 16.5px; font-weight: 600; line-height: 1.7; text-align: center; direction: rtl; margin: 10px 0 6px; }
+.p-adhkar-en { font-size: 11px; color: var(--p-mut); text-align: center; line-height: 1.45; margin-bottom: 10px; }
+
+/* Prayer rows */
+.p-list-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 0; border-bottom: 1px solid var(--p-ln);
+}
+.p-list-row:last-child { border-bottom: 0; padding-bottom: 2px; }
+.p-list-row:first-child { padding-top: 2px; }
+
+/* Bottom Floating Liquid Glass Dock + Orb */
+.p-dock-wrap {
+  position: absolute;
+  left: 12px; right: 12px; bottom: 14px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.p-dock {
+  flex: 1;
+  height: 58px;
+  border-radius: 999px;
+  background: var(--p-glass);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid var(--p-glass-ln);
+  box-shadow: var(--p-shadow);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 5px;
+  gap: 2px;
+}
+.p-tab {
+  border: 0;
+  background: transparent;
+  color: var(--p-mut);
+  border-radius: 999px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font: 600 9.5px 'Readex Pro', 'Inter', sans-serif;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.p-tab.active {
+  background: var(--p-sf);
+  color: var(--p-tx);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+.p-tab.active[data-accent="sage"] { color: var(--p-sage); }
+.p-tab.active[data-accent="amber"] { color: var(--p-amber); }
+.p-tab.active[data-accent="cobalt"] { color: var(--p-cobalt); }
+.p-fab {
+  width: 58px;
+  height: 58px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--p-btn);
+  color: var(--p-onbtn);
+  box-shadow: var(--p-shadow);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+  transition: transform 0.16s ease;
+}
+.p-fab:hover { transform: scale(1.04); }
+.p-fab:active { transform: scale(0.94); }
+
+/* Quick Capture Bottom Sheet */
+.p-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: rgba(10,12,15,0.48);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-end;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+.p-sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+.p-sheet {
+  width: 100%;
+  background: var(--p-sf);
+  border-top: 1px solid var(--p-ln);
+  border-radius: 28px 28px 0 0;
+  padding: 12px 16px 26px;
+  transform: translateY(28px);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  display: grid;
+  gap: 12px;
+}
+.p-sheet-backdrop.open .p-sheet { transform: translateY(0); }
+.p-sheet-grab { width: 38px; height: 4px; border-radius: 999px; background: var(--p-ln); margin: 0 auto; }
+.p-preset-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+.p-input {
+  width: 100%;
+  border: 1px solid var(--p-ln);
+  background: var(--p-bg);
+  color: var(--p-tx);
+  border-radius: 16px;
+  padding: 10px 12px;
+  font: 500 12.5px 'Readex Pro', 'Inter', sans-serif;
+  outline: none;
+}
+.p-input:focus { border-color: var(--p-sage); }
+.p-preview-list { display: grid; gap: 6px; }
+.p-preview-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 10px; border-radius: 13px;
+  background: var(--p-bg); border: 1px solid var(--p-ln);
+  font-size: 11.5px; font-weight: 600;
+}
+
+/* Phone Toast */
+.p-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 84px;
+  transform: translateX(-50%) translateY(10px);
+  z-index: 35;
+  background: var(--p-btn);
+  color: var(--p-onbtn);
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.22);
+}
+.p-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Sub-segmented switcher inside Life / Deen */
+.p-subseg {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  background: var(--p-sf2);
+  padding: 3px;
+  border-radius: 14px;
+}
+.p-subseg button {
+  height: 30px; border: 0; border-radius: 11px;
+  background: transparent; color: var(--p-mut);
+  font: 600 11.5px 'Readex Pro', 'Inter', sans-serif;
+  cursor: pointer;
+}
+.p-subseg button.on { background: var(--p-sf); color: var(--p-tx); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CONTENT SECTIONS: DIAGNOSIS, BEFORE/AFTER, REBRAND, PILLARS, ARCH, ROADMAP
+   ═══════════════════════════════════════════════════════════════════════════ */
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 960px) {
+  .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+}
+.alt .card { background: var(--bg); }
+.card h3 { margin-bottom: 8px; }
+.card p { color: var(--muted); font-size: 14.5px; }
+.card p:last-child { margin-bottom: 0; }
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+.tag.sage { background: var(--sage-soft); color: var(--sage); border-color: var(--sage-line); }
+.tag.amber { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-line); }
+.tag.cobalt { background: var(--cobalt-soft); color: var(--cobalt); border-color: var(--cobalt-line); }
+.tag.iris { background: var(--iris-soft); color: var(--iris); border-color: var(--iris-line); }
+.tag.rose { background: var(--rose-soft); color: var(--rose); border-color: transparent; }
+
+/* Before vs After Mockups */
+.ba-frame {
+  border-radius: 26px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: var(--surface);
+}
+.ba-head {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ba-body { padding: 20px; display: grid; place-items: center; }
+.mini-phone {
+  width: 260px;
+  border-radius: 30px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+  box-shadow: var(--shadow-md);
+}
+.mini-v1 { background: #0D0D0F; color: #F4F4F6; border: 2px solid #2A2A31; }
+.mini-v1-tile { border-radius: 16px; padding: 11px 13px; color: #111; font-family: 'Readex Pro', sans-serif; }
+.mini-v1-tile small { display: block; font-size: 9px; font-weight: 700; opacity: 0.72; text-transform: uppercase; }
+.mini-v1-tile strong { display: block; font-size: 16px; font-weight: 700; }
+.mini-v2 { background: #F5F2EB; color: #17191C; border: 2px solid #E4DDD0; }
+:root[data-theme="dark"] .mini-v2 { background: #0B0E11; color: #EFF3F7; border-color: #252E3B; }
+.mini-v2-card { background: #FDFCFA; border: 1px solid #E4DDD0; border-radius: 14px; padding: 10px 12px; }
+:root[data-theme="dark"] .mini-v2-card { background: #141920; border-color: #252E3B; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+.alt .table-wrap { background: var(--bg); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 680px; }
+th {
+  text-align: start;
+  padding: 13px 16px;
+  font: 600 12px 'Readex Pro', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+td { padding: 13px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td strong { color: var(--ink); }
+
+/* Brand Cards */
+.brand-card {
+  border: 1.5px solid var(--line);
+  border-radius: 24px;
+  padding: 22px;
+  background: var(--surface);
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  position: relative;
+}
+.brand-card.recommended {
+  border-color: var(--sage);
+  box-shadow: 0 0 0 4px var(--sage-soft);
+}
+.brand-top { display: flex; align-items: center; gap: 14px; }
+.app-icon-svg { width: 58px; height: 58px; border-radius: 15px; flex: none; box-shadow: 0 8px 18px rgba(0,0,0,0.12); }
+
+/* Swatches */
+.swatch {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.swatch-color { height: 68px; display: flex; align-items: flex-end; padding: 10px 12px; font-size: 11px; font-weight: 700; }
+.swatch-meta { padding: 11px 13px; }
+.swatch-meta strong { display: block; font-size: 13.5px; }
+.swatch-meta span { font-size: 12px; color: var(--muted); }
+
+/* Pillar Hook Loop Cards */
+.pillar-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 22px;
+  display: grid;
+  gap: 14px;
+}
+.hook-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 780px) { .hook-strip { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 440px) { .hook-strip { grid-template-columns: 1fr; } }
+.hook-step {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 11px 13px;
+}
+.hook-step b {
+  display: block; font-size: 10.5px; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--muted); margin-bottom: 4px;
+}
+.hook-step span { font-size: 13px; color: var(--ink); line-height: 1.4; display: block; }
+
+/* Architecture SVG */
+.arch-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 20px;
+  overflow-x: auto;
+  margin-bottom: 20px;
+}
+.arch-svg { width: 100%; min-width: 760px; height: auto; display: block; }
+
+/* Roadmap Phase Cards */
+.phase-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.phase-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  transition: border-color 0.2s;
+}
+.phase-card:hover { border-color: color-mix(in srgb, var(--ink) 22%, var(--line)); }
+.phase-summary {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 20px 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  text-align: start;
+}
+.phase-summary-left { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 240px; }
+.phase-num {
+  width: 44px; height: 44px; border-radius: 14px; flex: none;
+  display: grid; place-items: center;
+  font-family: 'Readex Pro', sans-serif; font-weight: 700; font-size: 15px;
+}
+.phase-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.phase-chevron {
+  width: 28px; height: 28px; border-radius: 999px; background: var(--surface-2);
+  display: grid; place-items: center; font-size: 13px; transition: transform 0.2s;
+}
+.phase-card.open .phase-chevron { transform: rotate(180deg); }
+.phase-body { display: none; padding: 0 22px 22px; border-top: 1px solid var(--line); }
+.phase-card.open .phase-body { display: block; }
+.phase-cols { display: grid; grid-template-columns: 1.45fr 1fr; gap: 20px; padding-top: 18px; }
+@media (max-width: 820px) { .phase-cols { grid-template-columns: 1fr; } }
+.step-list { margin: 0; padding-inline-start: 20px; display: grid; gap: 8px; font-size: 14px; color: var(--muted); }
+.step-list strong { color: var(--ink); }
+.dod-box {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.dod-box h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.dod-box p, .dod-box li { font-size: 13px; color: var(--muted); margin: 0; }
+.cmd-block {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  background: #0F1318;
+  color: #E2E8F0;
+  padding: 10px 12px;
+  border-radius: 11px;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+/* Interactive Review & Sign-Off Sheet */
+.review-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 20px; align-items: start; }
+@media (max-width: 900px) { .review-grid { grid-template-columns: 1fr; } }
+.choice-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.opt-btn {
+  border: 1.5px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 8px 14px;
+  font: 500 13.5px 'Inter', 'Readex Pro', sans-serif;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.opt-btn.selected {
+  border-color: var(--sage);
+  background: var(--sage-soft);
+  color: var(--sage);
+  font-weight: 600;
+}
+.phase-check-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--bg); font-size: 13.5px;
+}
+.phase-status-seg { display: inline-flex; gap: 3px; background: var(--surface-2); padding: 3px; border-radius: 999px; }
+.phase-status-seg button {
+  border: 0; background: transparent; color: var(--muted);
+  font: 600 11px 'Inter', sans-serif; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+}
+.phase-status-seg button.sel-must { background: var(--sage); color: #FFF; }
+.phase-status-seg button.sel-later { background: var(--amber); color: #FFF; }
+.phase-status-seg button.sel-skip { background: var(--muted); color: #FFF; }
+.review-notes {
+  width: 100%; min-height: 92px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+  padding: 12px; font: 400 14px/1.5 'Inter', 'Readex Pro', sans-serif; resize: vertical;
+}
+.copy-summary {
+  background: #0F1318; color: #E6EDF3;
+  border-radius: 16px; padding: 14px 16px;
+  font: 12px/1.55 'JetBrains Mono', monospace;
+  white-space: pre-wrap; max-height: 360px; overflow-y: auto;
+  border: 1px solid #252E3B;
+}
+.primary-btn {
+  width: 100%; height: 46px; border: 0; border-radius: 14px;
+  background: var(--btn); color: var(--on-btn);
+  font: 600 14.5px 'Readex Pro', 'Inter', sans-serif;
+  cursor: pointer; transition: opacity 0.15s, transform 0.15s;
+}
+.primary-btn:hover { opacity: 0.92; }
+.primary-btn:active { transform: scale(0.985); }
+
+footer {
+  padding-block: 36px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     STICKY NAVIGATION
+     ══════════════════════════════════════════════════════════════════════════ -->
+<header class="topnav">
+  <div class="container topnav-inner">
+    <a class="nav-brand" href="#top">
+      <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="#1F8A6B"/>
+        <path d="M16 7.5L23.5 19.5C21.5 22.2 18.9 23.5 16 23.5C13.1 23.5 10.5 22.2 8.5 19.5L16 7.5Z" fill="#FDFCFA" fill-opacity="0.92"/>
+        <circle cx="16" cy="18.2" r="2.8" fill="#1F8A6B"/>
+      </svg>
+      <span>Mizan <span style="color:var(--muted);font-weight:500;font-size:13px;">(Daylo v2)</span></span>
+    </a>
+    <nav class="nav-links" aria-label="Plan sections">
+      <a href="#prototype">Prototype</a>
+      <a href="#diagnosis">Diagnosis</a>
+      <a href="#before-after">Before vs After</a>
+      <a href="#rebrand">Rebrand</a>
+      <a href="#innovations">Innovations</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#review">Review</a>
+    </nav>
+    <button class="theme-toggle" id="pageThemeBtn" type="button" aria-label="Toggle light and dark theme">
+      <span id="pageThemeIcon">☾</span>
+      <span id="pageThemeLabel">Obsidian</span>
+    </button>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     SECTION 1: HERO & INTERACTIVE PHONE PROTOTYPE
+     ══════════════════════════════════════════════════════════════════════════ -->
+<section class="hero-band" id="top">
+  <div class="container" id="prototype">
+    <div class="hero-grid">
+
+      <!-- Phone Column -->
+      <div class="phone-column">
+        <div class="phone-frame phone-scope" id="phoneScope" data-ptheme="light">
+          <div class="phone-island" aria-hidden="true"></div>
+          <div class="phone-screen" id="phoneScreen" dir="ltr" lang="en">
+            <div class="p-sky" id="pSky"></div>
+            <div class="p-status">
+              <span id="pClock">11:42</span>
+              <span style="display:inline-flex;align-items:center;gap:5px;">
+                <svg width="14" height="10" viewBox="0 0 14 10" fill="currentColor"><rect x="0" y="6" width="2.2" height="4" rx=".6"/><rect x="3.5" y="4" width="2.2" height="6" rx=".6"/><rect x="7" y="2" width="2.2" height="8" rx=".6"/><rect x="10.5" y="0" width="2.2" height="10" rx=".6"/></svg>
+                <svg width="20" height="10" viewBox="0 0 22 10" fill="none"><rect x=".75" y=".75" width="17.5" height="8.5" rx="2.5" stroke="currentColor" stroke-width="1.3" opacity=".45"/><rect x="2.5" y="2.5" width="12.5" height="5" rx="1.2" fill="currentColor"/><rect x="19.5" y="3.2" width="1.8" height="3.6" rx=".8" fill="currentColor" opacity=".45"/></svg>
+              </span>
+            </div>
+
+            <!-- Dynamic Tab Body -->
+            <div class="p-scroll" id="pScroll"></div>
+
+            <!-- Toast inside phone -->
+            <div class="p-toast" id="pToast"></div>
+
+            <!-- Floating Glass Dock + Quick-Capture Orb -->
+            <div class="p-dock-wrap">
+              <div class="p-dock" id="pDock" role="tablist"></div>
+              <button class="p-fab" id="pFab" type="button" aria-label="Quick capture">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+            </div>
+
+            <!-- Universal Quick-Capture Sheet -->
+            <div class="p-sheet-backdrop" id="pSheetBackdrop" role="dialog" aria-modal="true" aria-label="Quick Capture">
+              <div class="p-sheet" id="pSheetContent"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Copy & Interactive Controls Column -->
+      <div class="hero-copy-column">
+        <span class="eyebrow">Rebrand &amp; Product Transformation Plan · v2.0</span>
+        <h1>From a neon CRUD tracker to a calm daily rhythm.</h1>
+        <p class="hero-lede">
+          Daylo’s engineering foundation is strong — the problem is <strong>visual fatigue, high input friction, and 9 disconnected silos</strong>. This research-backed blueprint redesigns the entire product around a <strong>prayer-anchored timeline</strong>, <strong>zero-friction passive capture</strong>, and an <strong>Organic Editorial Calm</strong> identity that actually pulls you back every day.
+        </p>
+
+        <div class="controls-card" aria-label="Prototype controls">
+          <div class="ctrl-row">
+            <span class="ctrl-label">Brand Identity</span>
+            <div class="seg" id="ctrlBrand">
+              <button type="button" data-val="mizan" aria-pressed="true">Mizan · مِيزان</button>
+              <button type="button" data-val="sakinah" aria-pressed="false">Sakinah · سَكينة</button>
+              <button type="button" data-val="daylo" aria-pressed="false">Daylo 2.0</button>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-label">Surface Theme</span>
+            <div class="seg" id="ctrlTheme">
+              <button type="button" data-val="light" aria-pressed="true">Warm Limestone</button>
+              <button type="button" data-val="dark" aria-pressed="false">Deep Obsidian</button>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-label">Language &amp; Dir</span>
+            <div class="seg" id="ctrlLang">
+              <button type="button" data-val="en" aria-pressed="true">English (LTR)</button>
+              <button type="button" data-val="ar" aria-pressed="false">العربية (RTL)</button>
+            </div>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-label">Sky Period</span>
+            <div class="seg" id="ctrlSky">
+              <button type="button" data-val="fajr" aria-pressed="false">Fajr</button>
+              <button type="button" data-val="dhuhr" aria-pressed="true">Dhuhr</button>
+              <button type="button" data-val="asr" aria-pressed="false">Asr</button>
+              <button type="button" data-val="maghrib" aria-pressed="false">Maghrib</button>
+              <button type="button" data-val="isha" aria-pressed="false">Isha</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <strong class="tnum" style="color:var(--rose);">70–90%</strong>
+            <span>Users abandon manual tracker apps within 30–100 days due to logging fatigue &amp; guilt loops.</span>
+          </div>
+          <div class="stat-card">
+            <strong class="tnum" style="color:var(--sage);">1–2 taps</strong>
+            <span>Target atomic interaction cost via bank-alert capture, presets &amp; timeline actions.</span>
+          </div>
+          <div class="stat-card">
+            <strong class="tnum" style="color:var(--cobalt);">0% cloud</strong>
+            <span>Offline-first SQLite, zero <code>READ_SMS</code>, optional BYOK Gemini kept strictly opt-in.</span>
+          </div>
+        </div>
+
+        <div class="try-card">
+          <h3>Interactive prototype — try these 6 flows</h3>
+          <ul class="try-list">
+            <li><span class="try-dot">1</span><span>Confirm the <strong>CIB · Starbucks · 115 EGP</strong> auto-captured bank alert on <strong>Now</strong> — watch <em>Safe-to-Spend Today</em> update live.</span></li>
+            <li><span class="try-dot">2</span><span>Check off tasks, take the dose, or tap <strong>+250 ml</strong> to animate the calm <strong>Equilibrium Arc</strong> — no harsh red streaks.</span></li>
+            <li><span class="try-dot">3</span><span>Toggle <strong>Medicine / Reading</strong> chips to test <strong>Progressive Disclosure</strong> hiding modules you don’t use.</span></li>
+            <li><span class="try-dot">4</span><span>Open <strong>Deen</strong>: switch Muezzin voice, cycle prayer alerts, and tap the <strong>Adhkar</strong> card repeatedly to count down.</span></li>
+            <li><span class="try-dot">5</span><span>Switch to <strong>Life → Mind</strong> and press <strong>Start</strong> on the live 25-minute Focus Timer, or log +10 book pages.</span></li>
+            <li><span class="try-dot">6</span><span>Tap the floating <strong>+</strong> orb from any tab and click a smart prompt to parse multiple actions in 1 tap.</span></li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     SECTION 2: HONEST DIAGNOSIS & RESEARCH FOUNDATION
+     ══════════════════════════════════════════════════════════════════════════ -->
+<section class="band alt" id="diagnosis">
+  <div class="container">
+    <span class="eyebrow rose">01 · Diagnosis &amp; Research</span>
+    <h2>Why Daylo v1 feels like a chore instead of a habit.</h2>
+    <p class="section-lead">
+      A candid audit of the current codebase paired with 2024–2026 retention psychology and Apple Design Award winners. The problem isn’t missing features — it’s <em>how</em> Daylo looks, asks for data, and fails to pay back effort.
+    </p>
+
+    <div class="grid-3" style="margin-bottom:28px;">
+      <div class="card">
+        <span class="tag rose" style="margin-bottom:10px;">Visual Fatigue</span>
+        <h3>Full-Bleed Neon Sticker Wall</h3>
+        <p>In <code>DayloColors.kt</code> &amp; <code>TodayScreen.kt</code>, every tile is a saturated neon slab (<code>#20D4B4</code>, <code>#2ED47A</code>, <code>#3CC8FF</code>, <code>#FF8A1F</code>). On <code>#0D0D0F</code> dark mode, 5 loud blocks compete equally — zero visual hierarchy, high eye strain.</p>
+      </div>
+      <div class="card">
+        <span class="tag amber" style="margin-bottom:10px;">Tracker Fatigue</span>
+        <h3>Manual CRUD “Report Card”</h3>
+        <p>Opening <code>Expenses</code> just to type a 65 EGP coffee creates high interaction cost (5–7 taps). Research shows manual trackers become “second-shift admin work” and trigger abandonment within weeks.</p>
+      </div>
+      <div class="card">
+        <span class="tag cobalt" style="margin-bottom:10px;">Siloed Architecture</span>
+        <h3>9 Tools, Zero Daily Narrative</h3>
+        <p><code>AppShell.kt</code> spreads 9 modules across 5 tabs &amp; 3 nested hubs. Nothing connects prayer times, focus tasks, doses, bills, and free time into one glanceable picture of <em>today</em>.</p>
+      </div>
+      <div class="card">
+        <span class="tag iris" style="margin-bottom:10px;">The “So What?” Trap</span>
+        <h3>Data In, Weak Guidance Out</h3>
+        <p>Showing “6,400 EGP spent” gives anxiety without direction. Users return daily for <strong>one actionable compass number</strong>: <em>“You can safely spend 340 EGP today until payday.”</em></p>
+      </div>
+      <div class="card">
+        <span class="tag sage" style="margin-bottom:10px;">Missed Daily Anchor</span>
+        <h3>Prayer Screen Lacks Soul</h3>
+        <p><code>PrayerScreen.kt</code> has accurate times &amp; authentic Makkah Takbeer, but lacks the morning/evening emotional draw: <strong>Adhkar, Hijri date, Qibla compass, and calm atmosphere</strong>.</p>
+      </div>
+      <div class="card">
+        <span class="tag" style="margin-bottom:10px;">Empty-State Clutter</span>
+        <h3>Always-On Unused Modules</h3>
+        <p>If a user doesn’t take daily medicine or isn’t reading a book right now, static cards still consume prime real estate instead of gracefully stepping aside until relevant.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-bottom:12px;">UX Benchmarks We’re Adapting (Award-Winning Patterns)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Reference App</th>
+            <th>Recognition / Edge</th>
+            <th>Core UX Pattern Borrowed</th>
+            <th>How It Becomes Unique in Mizan (Daylo v2)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Structured</strong></td>
+            <td>Visual Daily Planner Benchmark</td>
+            <td>Single vertical timeline with icons, durations, and visible free gaps that kill “time blindness”.</td>
+            <td><strong>Prayer-Anchored Timeline:</strong> 5 daily prayers naturally divide the day into serene chapters (Fajr → Dhuhr → Asr → Maghrib → Isha).</td>
+          </tr>
+          <tr>
+            <td><strong>Gentler Streak</strong></td>
+            <td>Apple Design Award 2024 Winner</td>
+            <td>Empathetic progress paths — rest isn’t failure; no punitive red “broken streak” shame-quitting.</td>
+            <td><strong>Equilibrium Arc:</strong> Gentle daily rhythm balance across Deen, Body, Mind &amp; Wealth with built-in rest days &amp; soft amber pacing.</td>
+          </tr>
+          <tr>
+            <td><strong>Copilot Money</strong></td>
+            <td>Apple Design Award 2024 Finalist</td>
+            <td>Editorial finance polish, adaptive velocity graphs, and ultra-low-friction transaction review.</td>
+            <td><strong>Payday Safe-to-Spend + Offline Egypt Capture:</strong> <code>NotificationListenerService</code> catches CIB/NBE/InstaPay/Telda alerts locally, zero cloud.</td>
+          </tr>
+          <tr>
+            <td><strong>Flighty</strong></td>
+            <td>Apple Design Award 2023 Winner</td>
+            <td>Context-aware “right now” surfacing &amp; live glanceable countdowns with tabular numbers.</td>
+            <td><strong>Dynamic Sky Hero + Adaptive Bento:</strong> Only surfaces the next prayer, due dose, or upcoming bill that matters <em>this hour</em>.</td>
+          </tr>
+          <tr>
+            <td><strong>Opal</strong></td>
+            <td>Luxury Digital Wellness Leader</td>
+            <td>Calm luxury aesthetic turning discipline into an aspirational ritual instead of a harsh blocker.</td>
+            <td><strong>Warm Limestone / Obsidian + Focus Rituals:</strong> Serene breathing room, 25/50m Focus timer, and gentle evening wind-down.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     SECTION 3: BEFORE VS AFTER VISUAL COMPARISON
+     ══════════════════════════════════════════════════════════════════════════ -->
+<section class="band" id="before-after">
+  <div class="container">
+    <span class="eyebrow cobalt">02 · Visual Comparison</span>
+    <h2>From loud neon slabs to calm, legible hierarchy.</h2>
+    <p class="section-lead">
+      Same underlying data, dramatically lower cognitive load. Notice how 80% neutral surfaces let the 15% soft tints and 5% accents guide your eye straight to what needs action right now.
+    </p>
+    <div class="grid-2">
+      <div class="ba-frame">
+        <div class="ba-head">
+          <div>
+            <strong>Before · Current Daylo v1</strong>
+            <div style="font-size:12px;color:var(--muted);">Full-bleed saturated tiles on #0D0D0F</div>
+          </div>
+          <span class="tag rose">High Eye Strain</span>
+        </div>
+        <div class="ba-body">
+          <div class="mini-phone mini-v1">
+            <div style="padding:4px 4px 2px;font-weight:700;font-size:18px;font-family:'Readex Pro',sans-serif;">Good afternoon</div>
+            <div class="mini-v1-tile" style="background:#20D4B4;"><small>Prayer · Cairo</small><strong>Dhuhr at 12:04</strong></div>
+            <div class="mini-v1-tile" style="background:#2ED47A;"><small>Medicine</small><strong>1 of 2 taken</strong></div>
+            <div class="mini-v1-tile" style="background:#3CC8FF;"><small>Water</small><strong>1,500 / 2,500 ml</strong></div>
+            <div class="mini-v1-tile" style="background:#FF8A1F;"><small>Money</small><strong>6,420 EGP spent</strong></div>
+            <div class="mini-v1-tile" style="background:#6E86FF;"><small>Reading</small><strong>Atomic Habits · p.140</strong></div>
+          </div>
+          <ul style="margin:14px 0 0;padding-inline-start:18px;font-size:13px;color:var(--muted);max-width:340px;">
+            <li>Every card shouts at 100% saturation — nowhere for the eye to rest.</li>
+            <li>“6,420 EGP spent” gives zero daily guidance.</li>
+            <li>No tasks, no free-time shape, no auto-capture, no Adhkar.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="ba-frame" style="border-color:var(--sage-line);">
+        <div class="ba-head">
+          <div>
+            <strong>After · Mizan (Daylo v2)</strong>
+            <div style="font-size:12px;color:var(--muted);">80/15/5 Warm Limestone &amp; Obsidian + Living Timeline</div>
+          </div>
+          <span class="tag sage">Calm &amp; Actionable</span>
+        </div>
+        <div class="ba-body">
+          <div class="mini-phone mini-v2">
+            <div style="padding:2px 4px;">
+              <div style="font-size:10px;color:#1F8A6B;font-weight:600;">14 Jumada II · 12:04 Dhuhr</div>
+              <div style="font-weight:700;font-size:18px;font-family:'Readex Pro',sans-serif;">Mizan</div>
+            </div>
+            <div class="mini-v2-card" style="background:linear-gradient(155deg,rgba(31,138,107,0.13),transparent 75%);border-color:rgba(31,138,107,0.28);">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div><div style="font-size:9px;font-weight:700;opacity:.65;text-transform:uppercase;">Next Prayer</div><div style="font-size:15px;font-weight:700;">Dhuhr in 22 min</div></div>
+                <div style="width:36px;height:36px;border-radius:999px;border:3.5px solid #1F8A6B;display:grid;place-items:center;font-size:10px;font-weight:700;color:#1F8A6B;">64%</div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+              <div class="mini-v2-card"><div style="font-size:9px;opacity:.6;font-weight:600;">SAFE TODAY</div><div style="font-size:14px;font-weight:700;color:#C86D1F;">340 EGP</div></div>
+              <div class="mini-v2-card"><div style="font-size:9px;opacity:.6;font-weight:600;">WATER</div><div style="font-size:14px;font-weight:700;color:#2570B8;">1.5 / 2.5 L</div></div>
+            </div>
+            <div class="mini-v2-card" style="border-style:dashed;border-color:rgba(200,109,31,0.45);background:rgba(200,109,31,0.08);font-size:10.5px;font-weight:600;display:flex;justify-content:space-between;align-items:center;">
+              <span>CIB · Starbucks · 115 EGP</span>
+              <span style="background:#C86D1F;color:#fff;padding:2px 8px;border-radius:999px;font-size:9.5px;">Confirm</span>
+            </div>
+            <div class="mini-v2-card" style="font-size:10.5px;display:grid;gap:5px;">
+              <div><strong style="color:#1F8A6B;">●</strong> 12:04 · Dhuhr prayer</div>
+              <div><strong style="color:#2570B8;">○</strong> 13:00 · Vitamin D3 (1-tap)</div>
+              <div><strong style="color:#6253C8;">○</strong> 18:10 · Pay Internet 420</div>
+            </div>
+          </div>
+          <ul style="margin:14px 0 0;padding-inline-start:18px;font-size:13px;color:var(--muted);max-width:340px;">
+            <li>Calm neutral surfaces with surgical color only where meaning lives.</li>
+            <li>Actionable “340 EGP safe today” replaces raw spending dread.</li>
+            <li>Live timeline + 1-tap bank alert confirmation right on Home.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     SECTION 4: REBRAND & DESIGN SYSTEM 2.0
+     ══════════════════════════════════════════════════════════════════════════ -->
+<section class="band alt" id="rebrand">
+  <div class="container">
+    <span class="eyebrow">03 · Rebrand &amp; Design System 2.0</span>
+    <h2>Three identity options &amp; the 80 / 15 / 5 token system.</h2>
+    <p class="section-lead">
+      You can preview all three brand names live inside the phone above. Every option retains Daylo’s zero-Material Compose design system and Readex Pro bilingual font, swapping only visual discipline and story.
+    </p>
+
+    <div class="grid-3" style="margin-bottom:30px;">
+      <div class="brand-card recommended">
+        <div class="brand-top">
+          <svg class="app-icon-svg" viewBox="0 0 64 64" fill="none">
+            <rect width="64" height="64" rx="16" fill="#1F8A6B"/>
+            <rect x="8" y="8" width="48" height="48" rx="12" fill="none" stroke="#FDFCFA" stroke-opacity="0.18"/>
+            <path d="M16 36C21 26 26.5 22 32 22C37.5 22 43 26 48 36" stroke="#FDFCFA" stroke-width="3.6" stroke-linecap="round"/>
+            <circle cx="32" cy="40" r="5" fill="#FDFCFA"/>
+            <path d="M19 46H45" stroke="#FDFCFA" stroke-opacity="0.55" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <span class="tag sage" style="margin-bottom:5px;">Recommended</span>
+            <h3>Mizan · مِيزان</h3>
+            <div style="font-size:12.5px;color:var(--muted);">“Your Calm Daily Rhythm”</div>
+          </div>
+        </div>
+        <p style="font-size:13.5px;color:var(--muted);margin:0;">Means <em>balance / scale</em> in Arabic. Ties prayer, health, mind, and wealth into a single meaningful metaphor — clean, modern, and timeless globally.</p>
+      </div>
+
+      <div class="brand-card">
+        <div class="brand-top">
+          <svg class="app-icon-svg" viewBox="0 0 64 64" fill="none">
+            <rect width="64" height="64" rx="16" fill="#141920"/>
+            <circle cx="32" cy="32" r="18" fill="none" stroke="#3CC89E" stroke-width="2.4" stroke-opacity="0.4"/>
+            <path d="M36.5 18.5C29.5 19.6 24 25.8 24 33.2C24 41.3 30.6 47.9 38.7 47.9C41.5 47.9 44.1 47.1 46.3 45.7C43.2 48.2 39.2 49.7 34.8 49.7C24.9 49.7 16.9 41.7 16.9 31.8C16.9 23.2 22.9 16 31 14.3C33 15.2 34.9 16.6 36.5 18.5Z" fill="#EC9A49"/>
+          </svg>
+          <div>
+            <span class="tag" style="margin-bottom:5px;">Warm &amp; Serene</span>
+            <h3>Sakinah · سَكينة</h3>
+            <div style="font-size:12.5px;color:var(--muted);">“Peace in Every Hour”</div>
+          </div>
+        </div>
+        <p style="font-size:13.5px;color:var(--muted);margin:0;">Evokes tranquility and mindfulness. Stronger spiritual resonance — ideal if the app leads even more visibly with Deen, Adhkar, and gentle reflection.</p>
+      </div>
+
+      <div class="brand-card">
+        <div class="brand-top">
+          <svg class="app-icon-svg" viewBox="0 0 64 64" fill="none">
+            <rect width="64" height="64" rx="16" fill="#F5F2EB" stroke="#E4DDD0" stroke-width="2"/>
+            <circle cx="24" cy="24" r="10" fill="#1F8A6B" fill-opacity="0.9"/>
+            <circle cx="40" cy="24" r="10" fill="#C86D1F" fill-opacity="0.82"/>
+            <circle cx="24" cy="40" r="10" fill="#2570B8" fill-opacity="0.82"/>
+            <circle cx="40" cy="40" r="10" fill="#6253C8" fill-opacity="0.78"/>
+          </svg>
+          <div>
+            <span class="tag" style="margin-bottom:5px;">Keep Name</span>
+            <h3>Daylo 2.0</h3>
+            <div style="font-size:12.5px;color:var(--muted);">“Your Day, Quietly Organized”</div>
+          </div>
+        </div>
+        <p style="font-size:13.5px;color:var(--muted);margin:0;">Zero package/repo/store rename cost. Keeps existing brand recognition while shipping the full Warm Limestone/Obsidian calm visual overhaul underneath.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-bottom:12px;">Color Token Specification (mapped directly to <code>DayloColors.kt</code>)</h3>
+    <div class="grid-4" style="margin-bottom:14px;">
+      <div class="swatch"><div class="swatch-color" style="background:#F5F2EB;color:#17191C;">#F5F2EB</div><div class="swatch-meta"><strong>Light Canvas</strong><span>Warm Limestone</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#FDFCFA;color:#17191C;border-bottom:1px solid #E4DDD0;">#FDFCFA</div><div class="swatch-meta"><strong>Light Surface</strong><span>Hairline #E4DDD0</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#0B0E11;color:#EFF3F7;">#0B0E11</div><div class="swatch-meta"><strong>Dark Canvas</strong><span>Deep Obsidian</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#141920;color:#EFF3F7;">#141920</div><div class="swatch-meta"><strong>Dark Surface</strong><span>Hairline #252E3B</span></div></div>
+    </div>
+    <div class="grid-4" style="margin-bottom:26px;">
+      <div class="swatch"><div class="swatch-color" style="background:#1F8A6B;color:#FFFFFF;">#1F8A6B · Dark #3CC89E</div><div class="swatch-meta"><strong>Sage Emerald</strong><span>Deen, Prayer, Rhythm</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#C86D1F;color:#FFFFFF;">#C86D1F · Dark #EC9A49</div><div class="swatch-meta"><strong>Warm Amber</strong><span>Wealth, Bills, Savings</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#2570B8;color:#FFFFFF;">#2570B8 · Dark #5EA8F0</div><div class="swatch-meta"><strong>Calm Cobalt</strong><span>Body, Water, Meds, Gym</span></div></div>
+      <div class="swatch"><div class="swatch-color" style="background:#6253C8;color:#FFFFFF;">#6253C8 · Dark #9588F4</div><div class="swatch-meta"><strong>Muted Iris</strong><span>Mind, Focus, Books, Notes</span></div></div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <h3>Navigation Simplification</h3>
+        <p style="margin-bottom:8px;"><strong>Old (5 tabs + 3 hubs):</strong> Today · Prayer · Health · Money · Library (high cognitive sprawl).</p>
+        <p><strong>New (4 tabs + Universal <code>+</code> Orb):</strong> <code>Now</code> · <code>Deen</code> · <code>Wealth</code> · <code>Life</code> (Body | Mind) — with a thumb-first Quick-Capture orb accessible everywhere.</p>
+      </div>
+      <div class="card">
+        <h3>Typography &amp; Numerals</h3>
+        <p>Keep <strong>Readex Pro</strong> variable font (EN + AR parity). Shift heavy <code>Bold</code> overuse down to <code>Medium</code>/<code>SemiBold</code>. Add <code>tnum</code> (tabular numbers) to countdowns &amp; money so ticking digits never jitter. Zero letter-spacing for Arabic RTL.</p>
+      </div>
+      <div class="card">
+        <h3>Motion, Sky &amp; Haptics</h3>
+        <p>Subtle 12% top ambient sky wash shifting smoothly across <code>Fajr → Dhuhr → Asr → Maghrib → Isha</code>. 220ms eased transitions + gentle <code>HapticFeedback</code> ticks on prayer completion, Adhkar taps, dose taken, and Quick-Capture confirm.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     SECTION 5: 5 HIGH-RETENTION PRODUCT PILLARS
+     ══════════════════════════════════════════════════════════════════════════ -->
+<section class="band" id="innovations">
+  <div class="container">
+    <span class="eyebrow iris">04 · Retention Engine</span>
+    <h2>Five innovations engineered to make you open the app daily.</h2>
+    <p class="section-lead">
+      Every new feature is designed around a complete <strong>Habit Hook Loop</strong> (Trigger → Zero-Friction Action → Calm Reward → Investment) rather than adding another passive form to fill out.
+    </p>
+
+    <div style="display:grid;gap:16px;">
+      <div class="pillar-card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+          <h3>1. Prayer-Anchored Living Timeline &amp; Equilibrium Arc</h3>
+          <span class="tag sage">Core Differentiator</span>
+        </div>
+        <p style="font-size:14.5px;color:var(--muted);margin:0;">Instead of 5 unrelated cards, the day flows naturally between Fajr, Dhuhr, Asr, Maghrib, and Isha — placing Top-3 tasks, medicine doses, workouts, bills, and explicit free gaps inside the exact prayer window where they happen. Empty/unused modules stay hidden.</p>
+        <div class="hook-strip">
+          <div class="hook-step"><b>Trigger</b><span>Each prayer boundary shifts the ambient sky &amp; surfaces the next window.</span></div>
+          <div class="hook-step"><b>Action</b><span>1-tap check-off directly on the timeline card — zero navigation.</span></div>
+          <div class="hook-step"><b>Reward</b><span>Equilibrium Arc gently fills with soft haptic tick (no toxic streak guilt).</span></div>
+          <div class="hook-step"><b>Investment</b><span>Modular toggles tailor the Home screen tightly to your real life.</span></div>
+        </div>
+      </div>
+
+      <div class="pillar-card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+          <h3>2. Passive Offline Egypt Expense Capture + Payday “Safe-to-Spend”</h3>
+          <span class="tag amber">Kills 90% of Logging Friction</span>
+        </div>
+        <p style="font-size:14.5px;color:var(--muted);margin:0;">Android’s <code>NotificationListenerService</code> (no <code>READ_SMS</code>, Google Play–compliant, 100% on-device) catches bank &amp; wallet notifications from <strong>CIB, NBE, QNB, Banque Misr, InstaPay, Telda &amp; Vodafone Cash</strong>, drops OTP/failed alerts, and queues clean 1-tap Confirm/Ignore cards. Combined with a configurable <strong>payday cycle</strong> (e.g., 25th→24th) that reserves upcoming bills &amp; savings to show one crystal-clear daily allowance.</p>
+        <div class="hook-strip">
+          <div class="hook-step"><b>Trigger</b><span>You pay with card/InstaPay; bank pushes notification automatically.</span></div>
+          <div class="hook-step"><b>Action</b><span>Tap “Confirm” pill on Now or Wealth (amount, merchant &amp; category pre-filled).</span></div>
+          <div class="hook-step"><b>Reward</b><span>Instant Safe-to-Spend update &amp; calm velocity curve vs ideal pace.</span></div>
+          <div class="hook-step"><b>Investment</b><span>Local merchant-to-category memory gets smarter with zero cloud leak.</span></div>
+        </div>
+      </div>
+
+      <div class="pillar-card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+          <h3>3. Soulful Offline Deen Suite (Adhkar, Hijri, Qibla, Muezzin Studio)</h3>
+          <span class="tag sage">Natural 2–5× Daily Open</span>
+        </div>
+        <p style="font-size:14.5px;color:var(--muted);margin:0;">Builds on the authentic Makkah Takbeer alarm you already shipped. Adds fully offline, vocalized <strong>Morning, Evening, Sleep &amp; Post-Prayer Adhkar</strong> (tap-anywhere counter with gentle haptics &amp; auto-advance), <strong>Hijri calendar</strong> date in the header, <strong>sensor-driven Qibla compass</strong>, and a <strong>Muezzin Studio</strong> (Makkah · Ali Mulla, Mishary Alafasy, Egyptian Classic).</p>
+        <div class="hook-strip">
+          <div class="hook-step"><b>Trigger</b><span>Authentic Takbeer alarm / Fajr &amp; Maghrib sky transition.</span></div>
+          <div class="hook-step"><b>Action</b><span>Tap anywhere on the Adhkar card while commuting or resting.</span></div>
+          <div class="hook-step"><b>Reward</b><span>Smooth progress sweep, subtle haptic pulse &amp; auto-advance.</span></div>
+          <div class="hook-step"><b>Investment</b><span>Calm personal worship routine replacing 2–3 ad-ridden prayer apps.</span></div>
+        </div>
+      </div>
+
+      <div class="pillar-card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+          <h3>4. Universal <code>+</code> Quick-Capture &amp; Lightweight Daily Rituals</h3>
+          <span class="tag iris">Captures Everything in &lt;3 Seconds</span>
+        </div>
+        <p style="font-size:14.5px;color:var(--muted);margin:0;">Floating thumb-zone <code>+</code> orb opens a bottom sheet with learned 1-tap presets (<em>Coffee 65, Metro 20, Water +250</em>) plus a natural-language parser (<em>“200 fuel, 85 coffee, pay internet 420 after Maghrib”</em> → offline regex parser, enhanced by optional Gemini BYOK). Paired with a tiny <code>:feature:rituals</code> module for <strong>Top-3 Priorities</strong>, <strong>flexible weekly habits</strong> (rest days allowed), and a serene <strong>25/50m Focus Timer</strong>.</p>
+        <div class="hook-strip">
+          <div class="hook-step"><b>Trigger</b><span>Fleeting thought, coffee purchase, or start of a deep-work block.</span></div>
+          <div class="hook-step"><b>Action</b><span>Tap orb → hit preset or type one sentence → Confirm All.</span></div>
+          <div class="hook-step"><b>Reward</b><span>Items snap straight into the right prayer block on Now.</span></div>
+          <div class="hook-step"><b>Investment</b><span>Weekly-target flexibility prevents shame-quitting after a busy day.</span></div>
+        </div>
+      </div>
+
+      <div class="pillar-card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+          <h3>5. Workout Momentum, Evening Wind-Down, Weekly Digest &amp; Glance Widgets 2.0</h3>
+          <span class="tag cobalt">Long-Term Retention Loop</span>
+        </div>
+        <p style="font-size:14.5px;color:var(--muted);margin:0;">One-tap <strong>Push / Pull / Legs / Full-Body templates</strong> pre-loaded with last session’s weights + subtle <strong>PR badges</strong>. A 30-second <strong>Evening Wind-Down</strong> card at 9:30 PM lets you defer unfinished tasks to tomorrow guilt-free. Every Friday/Saturday brings a shareable <strong>Weekly Rhythm Digest</strong>. Android <strong>Glance Widgets 2.0</strong> put Safe-to-Spend, Next Prayer + Adhkar, and Quick `+` right on your home screen.</p>
+        <div class="hook-strip">
+          <div class="hook-step"><b>Trigger</b><span>9:30 PM quiet nudge, Friday review, or glance at phone launcher.</span></div>
+          <div class="hook-step"><b>Action</b><span>Tap “Move 1 task to tomorrow” or start Push Day in 1 tap.</span></div>
+          <div class="hook-step"><b>Reward</b><span>Closure before sleep + clear visual proof of weekly momentum.</span></div>
+          <div class="hook-step"><b>Investment</b><span>Growing PR history &amp; personal rhythm archive locked on-device.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     SECTION 6: TECHNICAL & ARCHITECTURE MAPPING (ZERO REWRITE)
+     ══════════════════════════════════════════════════════════════════════════ -->
+<section class="band alt" id="architecture">
+  <div class="container">
+    <span class="eyebrow cobalt">05 · Architecture Mapping</span>
+    <h2>Zero rewrite. Fits cleanly inside Daylo’s KMP + Konsist guardrails.</h2>
+    <p class="section-lead">
+      Every new capability extends your existing Clean Architecture modules (<code>:domain</code> / <code>:data</code> / <code>:presentation</code> + <code>:api</code>), pure-Kotlin <code>BaseUdfStore</code>, 1-line <code>UdfViewModel</code>, <code>Money</code> value class, <code>AppClock</code>, Room migrations, and encrypted backup pipeline.
+    </p>
+
+    <div class="arch-box">
+      <svg class="arch-svg" viewBox="0 0 880 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <style>
+            .ab-t { font: 600 13px 'Readex Pro', Inter, sans-serif; fill: currentColor; }
+            .ab-s { font: 500 10.5px 'Inter', sans-serif; fill: currentColor; opacity: 0.68; }
+          </style>
+        </defs>
+        <!-- Shells -->
+        <rect x="20" y="18" width="840" height="58" rx="16" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.5"/>
+        <text x="40" y="42" class="ab-t">App Shell (:shared) — 4-Tab Adaptive Glass Dock + Universal (+) Orb + Glance Widgets 2.0</text>
+        <text x="40" y="60" class="ab-s">NavDisplay: Now (Timeline)  ·  Deen (Prayer/Adhkar/Qibla)  ·  Wealth (Safe-to-Spend/Inbox)  ·  Life (Body | Mind)  ·  QuickCaptureSheet</text>
+
+        <!-- Arrows down -->
+        <path d="M120 76v22 M330 76v22 M545 76v22 M760 76v22" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+        <!-- 4 Pillars -->
+        <rect x="20" y="98" width="196" height="72" rx="16" fill="var(--sage-soft)" stroke="var(--sage)" stroke-width="1.3"/>
+        <text x="34" y="122" class="ab-t" style="fill:var(--sage);">Deen Pillar</text>
+        <text x="34" y="140" class="ab-s">:feature:prayer (+ Adhkar,</text>
+        <text x="34" y="154" class="ab-s">Hijri, Qibla, Muezzin Studio)</text>
+
+        <rect x="234" y="98" width="196" height="72" rx="16" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.3"/>
+        <text x="248" y="122" class="ab-t" style="fill:var(--amber);">Wealth Pillar</text>
+        <text x="248" y="140" class="ab-s">:feature:expenses (+ Budget,</text>
+        <text x="248" y="154" class="ab-s">Notif Capture) · bills · savings</text>
+
+        <rect x="448" y="98" width="196" height="72" rx="16" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.3"/>
+        <text x="462" y="122" class="ab-t" style="fill:var(--cobalt);">Body Pillar</text>
+        <text x="462" y="140" class="ab-s">:feature:workout (+ Templates,</text>
+        <text x="462" y="154" class="ab-s">PRs) · medicine · water</text>
+
+        <rect x="662" y="98" width="198" height="72" rx="16" fill="var(--iris-soft)" stroke="var(--iris)" stroke-width="1.3"/>
+        <text x="676" y="122" class="ab-t" style="fill:var(--iris);">Mind Pillar (NEW)</text>
+        <text x="676" y="140" class="ab-s">:feature:rituals (Top-3 Tasks,</text>
+        <text x="676" y="154" class="ab-s">Habits, Focus) · reading · notes</text>
+
+        <!-- Arrows down -->
+        <path d="M120 170v22 M330 170v22 M545 170v22 M760 170v22" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+        <!-- Core Layer -->
+        <rect x="20" y="192" width="840" height="52" rx="16" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.5"/>
+        <text x="40" y="214" class="ab-t">Core Foundation — 100% Offline, Encrypted Backup, Zero Material</text>
+        <text x="40" y="231" class="ab-s">:core:designsystem (Calm 2.0 + Sky + Haptics) · :core:database (Room 3 + AutoMigrations) · :core:datastore (device_* keys) · :core:backup · :core:reminders · :core:ai (opt-in)</text>
+      </svg>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Capability</th>
+            <th>Target Gradle Module(s)</th>
+            <th>Data / DB / Privacy Changes</th>
+            <th>Rules Preserved</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Calm Design System 2.0</strong></td>
+            <td><code>:core:designsystem</code></td>
+            <td>Update <code>DayloColors.kt</code>, <code>DayloType.kt</code>, <code>DayloSurfaces.kt</code>, <code>GlassTabBar.kt</code>, add <code>SkyAtmosphere.kt</code> &amp; haptic helpers.</td>
+            <td>Zero Material, Readex Pro, RTL-safe tracking.</td>
+          </tr>
+          <tr>
+            <td><strong>Living Timeline &amp; Visibility</strong></td>
+            <td><code>:feature:today</code>, <code>:core:datastore</code>, <code>:shared</code></td>
+            <td>Aggregates existing <code>:api</code> modules + new <code>:feature:rituals:api</code>. Device visibility toggles use <code>visible_*</code> prefs.</td>
+            <td>Cross-feature reads strictly via <code>:api</code> modules.</td>
+          </tr>
+          <tr>
+            <td><strong>Safe-to-Spend &amp; Payday Cycle</strong></td>
+            <td><code>:feature:expenses:{domain,data,presentation}</code></td>
+            <td>Add <code>budget_limit</code> / <code>cycle_start_day</code> settings + Room category cap column (new <code>DATABASE_VERSION</code> + backup).</td>
+            <td>Pure <code>Money</code> (Long piasters), never <code>Double</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Offline Bank Alert Capture</strong></td>
+            <td><code>:feature:expenses:data</code> (<code>androidMain</code>)</td>
+            <td><code>ExpenseNotificationListener : NotificationListenerService</code> + pure-Kotlin regex parser table + <code>captured_tx</code> staging table. Zero <code>READ_SMS</code>, zero cloud.</td>
+            <td>Opt-in disclosure, OTP/fail dropped in RAM, backup included.</td>
+          </tr>
+          <tr>
+            <td><strong>Rituals, Top-3 &amp; Focus Timer</strong></td>
+            <td>New <code>:feature:rituals:{api,domain,data,presentation}</code></td>
+            <td>Tables: <code>daily_task</code>, <code>habit</code>, <code>habit_log</code>, <code>focus_session</code>. Registered in <code>BackupDao</code>, <code>BackupSnapshot</code>, <code>KoinGraphTest</code> &amp; Konsist.</td>
+            <td><code>BaseUdfStore</code> + 1-line <code>UdfViewModel</code> + <code>AppClock</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Adhkar, Hijri, Qibla, Muezzins</strong></td>
+            <td><code>:feature:prayer:{domain,data,presentation}</code>, <code>:core:reminders</code></td>
+            <td>Static offline JSON/Kotlin Adhkar deck, pure-Kotlin Hijri converter &amp; Qibla bearing math, <code>androidMain</code>/<code>iosMain</code> compass sensor.</td>
+            <td>Offline-only, bundled audio &lt;30s for iOS CAF.</td>
+          </tr>
+          <tr>
+            <td><strong>Templates, PRs &amp; Widgets 2.0</strong></td>
+            <td><code>:feature:workout</code>, <code>:shared</code> (<code>androidMain/widget</code>)</td>
+            <td>Table: <code>workout_template</code> + computed PR query. Update <code>TodayWidget.kt</code> + add Prayer &amp; Safe-to-Spend widgets.</td>
+            <td>Hides sensitive values when App Lock is on.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     SECTION 7: PHASE-BY-PHASE EXECUTION ROADMAP (PHASE 0 -> PHASE 6)
+     ══════════════════════════════════════════════════════════════════════════ -->
+<section class="band" id="roadmap">
+  <div class="container">
+    <span class="eyebrow amber">06 · End-to-End Roadmap</span>
+    <h2>Seven shippable phases — value in every single milestone.</h2>
+    <p class="section-lead">
+      No big-bang rewrite. Each phase compiles cleanly, passes Konsist and migration tests, and gives you an immediate tangible upgrade on your phone. Click any phase to expand its exact steps, commands, and risks.
+    </p>
+
+    <div class="phase-filters" id="phaseFilters">
+      <button type="button" class="opt-btn selected" data-filter="all">All Phases (7)</button>
+      <button type="button" class="opt-btn" data-filter="core">Visual &amp; Core (0–2)</button>
+      <button type="button" class="opt-btn" data-filter="retention">High-Retention Features (3–5)</button>
+      <button type="button" class="opt-btn" data-filter="polish">Momentum &amp; Widgets (6)</button>
+    </div>
+
+    <div id="roadmapList"></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     SECTION 8: INTERACTIVE OWNER REVIEW & SIGN-OFF SHEET
+     ══════════════════════════════════════════════════════════════════════════ -->
+<section class="band alt" id="review">
+  <div class="container">
+    <span class="eyebrow sage">07 · Your Sign-Off</span>
+    <h2>Review &amp; customize your plan, then copy it straight back.</h2>
+    <p class="section-lead">
+      Select your preferences below to generate a crisp Markdown brief you can paste right into chat so execution starts on exactly what you want — nothing more, nothing less.
+    </p>
+
+    <div class="review-grid">
+      <div class="card" style="display:grid;gap:20px;">
+        <div>
+          <h3 style="font-size:15px;">1. Brand Identity</h3>
+          <div class="choice-grid" id="revBrand">
+            <button type="button" class="opt-btn selected" data-val="Mizan (مِيزان)">Mizan (مِيزان) — Recommended</button>
+            <button type="button" class="opt-btn" data-val="Sakinah (سَكينة)">Sakinah (سَكينة)</button>
+            <button type="button" class="opt-btn" data-val="Daylo 2.0 (keep name)">Daylo 2.0 (keep name)</button>
+          </div>
+        </div>
+
+        <div>
+          <h3 style="font-size:15px;">2. Default Theme Mood</h3>
+          <div class="choice-grid" id="revTheme">
+            <button type="button" class="opt-btn selected" data-val="Follow System (Limestone / Obsidian)">Follow System</button>
+            <button type="button" class="opt-btn" data-val="Default Light (Warm Limestone)">Warm Limestone (Light)</button>
+            <button type="button" class="opt-btn" data-val="Default Dark (Deep Obsidian)">Deep Obsidian (Dark)</button>
+          </div>
+        </div>
+
+        <div>
+          <h3 style="font-size:15px;">3. Phase Priority (Must / Later / Skip)</h3>
+          <div id="revPhases" style="display:grid;gap:8px;margin-top:8px;"></div>
+        </div>
+
+        <div>
+          <h3 style="font-size:15px;">4. Priority Egyptian Bank &amp; Wallet Parsers (Phase 3)</h3>
+          <div class="choice-grid" id="revBanks">
+            <button type="button" class="opt-btn selected" data-val="CIB">CIB</button>
+            <button type="button" class="opt-btn selected" data-val="InstaPay">InstaPay</button>
+            <button type="button" class="opt-btn selected" data-val="Telda">Telda</button>
+            <button type="button" class="opt-btn selected" data-val="NBE (Al Ahly)">NBE (Al Ahly)</button>
+            <button type="button" class="opt-btn" data-val="Banque Misr">Banque Misr</button>
+            <button type="button" class="opt-btn" data-val="QNB">QNB</button>
+            <button type="button" class="opt-btn" data-val="Vodafone Cash">Vodafone Cash</button>
+          </div>
+        </div>
+
+        <div>
+          <h3 style="font-size:15px;margin-bottom:8px;">5. Extra Notes / What Matters Most to You</h3>
+          <textarea class="review-notes" id="revNotes" placeholder="e.g. Start with Phase 1 + Phase 3 first, I don’t use Medicine reminders much, keep Mishary Alafasy as an option…"></textarea>
+        </div>
+      </div>
+
+      <div class="card" style="display:grid;gap:14px;position:sticky;top:76px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 style="font-size:15px;">Generated Decision Brief</h3>
+          <span class="tag sage">Ready to paste</span>
+        </div>
+        <div class="copy-summary" id="revOutput"></div>
+        <button type="button" class="primary-btn" id="copyBriefBtn">Copy Review Decisions</button>
+        <div id="copyFeedback" style="font-size:12.5px;color:var(--sage);text-align:center;min-height:18px;"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;">
+    <span>Prepared for Daylo · Standalone offline-capable review document (<code>daylo-v2-plan.html</code>). Original <code>daylo-plan.html</code> left untouched.</span>
+    <span>December 2026 · KMP · Compose Multiplatform · Offline-First</span>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     INLINE JAVASCRIPT — INTERACTIVE PROTOTYPE, ROADMAP & REVIEW GENERATOR
+     Plain script (no ES module) so file:// works identically everywhere.
+     ══════════════════════════════════════════════════════════════════════════ -->
+<script>
+(function() {
+  "use strict";
+
+  /* ── Helper: Arabic-Indic digit conversion ──────────────────────────────── */
+  var AR_DIGITS = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
+  function fmtNum(val, lang) {
+    var s = String(val);
+    if (lang !== "ar") return s;
+    return s.replace(/[0-9]/g, function(d) { return AR_DIGITS[+d]; });
+  }
+  function fmtMoney(num, lang) {
+    var formatted = Math.round(num).toLocaleString("en-US");
+    return lang === "ar" ? fmtNum(formatted, "ar") + " ج.م" : formatted + " EGP";
+  }
+
+  /* ── Global Prototype State ─────────────────────────────────────────────── */
+  var S = {
+    brand: "mizan",
+    theme: "light",
+    lang: "en",
+    sky: "dhuhr",
+    tab: "now",
+    lifeSeg: "body",
+    adhkarMode: "morning",
+    adhkarIdx: 0,
+    adhkarLeft: 33,
+    muezzin: "makkah",
+    prayerModes: { fajr: "takbeer", dhuhr: "takbeer", asr: "notify", maghrib: "takbeer", isha: "off" },
+    safeToSpend: 340,
+    cycleSpent: 6420,
+    waterMl: 1500,
+    waterGoal: 2500,
+    pagesRead: 140,
+    totalPages: 320,
+    showMed: true,
+    showReading: true,
+    alertQueue: [
+      { id: 1, bank: "CIB", merchant: "Starbucks", merchantAr: "ستاربكس", amount: 115, cat: "Coffee", catAr: "قهوة", time: "10:48" },
+      { id: 2, bank: "InstaPay", merchant: "Karam El Sham", merchantAr: "كرم الشام", amount: 185, cat: "Food", catAr: "أكل", time: "Yesterday" },
+      { id: 3, bank: "Telda", merchant: "TotalEnergies", merchantAr: "توتال إنرجي", amount: 240, cat: "Transport", catAr: "مواصلات", time: "Yesterday" }
+    ],
+    confirmedTxs: [],
+    timelineDone: { fajr: true, task1: false, dose1: false, workout1: false, bill1: false },
+    extraItems: [],
+    focusSec: 25 * 60,
+    focusRunning: false,
+    focusInterval: null,
+    workoutLogged: false,
+    sheetOpen: false,
+    quickText: ""
+  };
+
+  var BRANDS = {
+    mizan: { en: "Mizan", ar: "مِيزان", tagEn: "Calm Daily Rhythm", tagAr: "إيقاع يومك بهدوء" },
+    sakinah: { en: "Sakinah", ar: "سَكينة", tagEn: "Peace in Every Hour", tagAr: "سكينة في كل وقت" },
+    daylo: { en: "Daylo", ar: "ديلو", tagEn: "Quietly Organized", tagAr: "يومك بوضوح" }
+  };
+
+  var SKY = {
+    fajr: {
+      light: "linear-gradient(180deg, rgba(64,116,184,0.20) 0%, rgba(162,196,232,0.08) 58%, transparent 100%)",
+      dark: "linear-gradient(180deg, rgba(58,108,180,0.34) 0%, rgba(30,52,88,0.12) 60%, transparent 100%)",
+      clock: "05:08", next: "fajr", nextEn: "Sunrise", nextAr: "الشروق", remEn: "in 1h 24m", remAr: "بعد ١ س ٢٤ د"
+    },
+    dhuhr: {
+      light: "linear-gradient(180deg, rgba(31,138,107,0.16) 0%, rgba(235,204,132,0.10) 56%, transparent 100%)",
+      dark: "linear-gradient(180deg, rgba(31,138,107,0.28) 0%, rgba(20,56,48,0.10) 60%, transparent 100%)",
+      clock: "11:42", next: "dhuhr", nextEn: "Dhuhr", nextAr: "الظهر", remEn: "in 22 min", remAr: "بعد ٢٢ د"
+    },
+    asr: {
+      light: "linear-gradient(180deg, rgba(200,140,46,0.18) 0%, rgba(230,204,160,0.08) 58%, transparent 100%)",
+      dark: "linear-gradient(180deg, rgba(200,130,45,0.24) 0%, rgba(64,44,20,0.08) 60%, transparent 100%)",
+      clock: "14:52", next: "asr", nextEn: "Asr", nextAr: "العصر", remEn: "in 18 min", remAr: "بعد ١٨ د"
+    },
+    maghrib: {
+      light: "linear-gradient(180deg, rgba(214,104,58,0.22) 0%, rgba(168,120,176,0.10) 58%, transparent 100%)",
+      dark: "linear-gradient(180deg, rgba(214,98,54,0.30) 0%, rgba(112,68,136,0.12) 60%, transparent 100%)",
+      clock: "17:19", next: "maghrib", nextEn: "Maghrib", nextAr: "المغرب", remEn: "in 12 min", remAr: "بعد ١٢ د"
+    },
+    isha: {
+      light: "linear-gradient(180deg, rgba(72,76,146,0.18) 0%, rgba(98,83,200,0.07) 58%, transparent 100%)",
+      dark: "linear-gradient(180deg, rgba(84,78,176,0.32) 0%, rgba(26,28,52,0.14) 60%, transparent 100%)",
+      clock: "19:46", next: "isha", nextEn: "Isha", nextAr: "العشاء", remEn: "in 34 min", remAr: "بعد ٣٤ د"
+    }
+  };
+
+  var ADHKAR = {
+    morning: [
+      { ar: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", en: "Glory be to Allah and praise Him.", count: 33 },
+      { ar: "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ", en: "I seek forgiveness from Allah and repent to Him.", count: 10 },
+      { ar: "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ", en: "All praise is due to Allah, Lord of the worlds.", count: 33 }
+    ],
+    evening: [
+      { ar: "اللَّهُمَّ بِكَ أَمْسَيْنَا وَبِكَ أَصْبَحْنَا", en: "O Allah, by You we enter the evening and morning.", count: 3 },
+      { ar: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ", en: "We have entered the evening, and sovereignty belongs to Allah.", count: 1 },
+      { ar: "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ", en: "None has the right to be worshipped except Allah alone.", count: 10 }
+    ]
+  };
+
+  var PRAYERS = [
+    { key: "fajr", time: "05:08", en: "Fajr", ar: "الفجر" },
+    { key: "dhuhr", time: "12:04", en: "Dhuhr", ar: "الظهر" },
+    { key: "asr", time: "15:10", en: "Asr", ar: "العصر" },
+    { key: "maghrib", time: "17:31", en: "Maghrib", ar: "المغرب" },
+    { key: "isha", time: "18:54", en: "Isha", ar: "العشاء" }
+  ];
+
+  var QUICK_PROMPTS = {
+    en: [
+      "200 fuel, 85 coffee, pay internet 420 after Maghrib",
+      "500 ml water and finish Q4 deck",
+      "120 lunch, Vitamin D3 taken"
+    ],
+    ar: [
+      "٢٠٠ بنزين و٨٥ قهوة ودفع النت ٤٢٠ بعد المغرب",
+      "٥٠٠ مل مياه وإنهاء عرض الربع الرابع",
+      "١٢٠ غداء وأخدت فيتامين د"
+    ]
+  };
+
+  /* ── Toast helper inside phone ──────────────────────────────────────────── */
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = document.getElementById("pToast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() { el.classList.remove("show"); }, 2200);
+  }
+
+  /* ── Equilibrium % calculation ──────────────────────────────────────────── */
+  function equilibriumPct() {
+    var score = 0;
+    var total = 4;
+    if (S.timelineDone.fajr) score += 1;
+    if (S.timelineDone.task1) score += 1;
+    if (S.showMed) { total += 1; if (S.timelineDone.dose1) score += 1; }
+    if (S.waterMl >= 1750) score += 1;
+    else score += Math.min(0.85, S.waterMl / S.waterGoal);
+    if (S.timelineDone.bill1) score += 1;
+    total += 1;
+    if (S.workoutLogged) { score += 1; }
+    return Math.min(100, Math.round((score / (total + 1)) * 100) + 12);
+  }
+
+  /* ── Parse natural language quick-capture text ──────────────────────────── */
+  function parseQuickCapture(text) {
+    var normalized = (text || "").replace(/[٠-٩]/g, function(d) {
+      return String(AR_DIGITS.indexOf(d));
+    });
+    var actions = [];
+    if (/(fuel|بنزين)/i.test(normalized)) {
+      var fm = normalized.match(/(\d+)\s*(fuel|بنزين)/i) || normalized.match(/(fuel|بنزين)\s*(\d+)/i);
+      var fa = fm ? +(fm[1].match(/\d+/) ? fm[1] : fm[2]) : 200;
+      actions.push({ type: "expense", label: S.lang === "ar" ? "مصروف · بنزين" : "Expense · Fuel", amount: fa, cat: "Transport" });
+    }
+    if (/(coffee|قهوة)/i.test(normalized)) {
+      var cm = normalized.match(/(\d+)\s*(coffee|قهوة)/i) || normalized.match(/(coffee|قهوة)\s*(\d+)/i);
+      var ca = cm ? +(cm[1].match(/\d+/) ? cm[1] : cm[2]) : 65;
+      actions.push({ type: "expense", label: S.lang === "ar" ? "مصروف · قهوة" : "Expense · Coffee", amount: ca, cat: "Coffee" });
+    }
+    if (/(lunch|غداء|أكل|food)/i.test(normalized)) {
+      var lm = normalized.match(/(\d+)\s*(lunch|غداء|أكل|food)/i);
+      var la = lm ? +lm[1] : 120;
+      actions.push({ type: "expense", label: S.lang === "ar" ? "مصروف · غداء" : "Expense · Lunch", amount: la, cat: "Food" });
+    }
+    if (/(internet|النت|نت)/i.test(normalized)) {
+      actions.push({ type: "bill", label: S.lang === "ar" ? "فاتورة · النت (بعد المغرب)" : "Bill · Internet (after Maghrib)", amount: 420 });
+    }
+    if (/(water|مياه|ماء|ml|مل)/i.test(normalized)) {
+      var wm = normalized.match(/(\d+)\s*(ml|مل)/i);
+      actions.push({ type: "water", label: S.lang === "ar" ? "ماء · +" + fmtNum(wm ? wm[1] : 500, "ar") + " مل" : "Water · +" + (wm ? wm[1] : 500) + " ml", amount: wm ? +wm[1] : 500 });
+    }
+    if (/(deck|عرض|task|مهمة)/i.test(normalized)) {
+      actions.push({ type: "task", label: S.lang === "ar" ? "مهمة · إنهاء عرض الربع الرابع" : "Task · Finish Q4 deck" });
+    }
+    if (/(vitamin|فيتامين|دواء|dose)/i.test(normalized)) {
+      actions.push({ type: "dose", label: S.lang === "ar" ? "دواء · تم أخذ فيتامين د" : "Medicine · Vitamin D3 taken" });
+    }
+    if (actions.length === 0 && text.trim().length > 0) {
+      actions.push({ type: "task", label: (S.lang === "ar" ? "مهمة · " : "Task · ") + text.trim().slice(0, 32) });
+    }
+    return actions;
+  }
+
+  /* ── Render Dock Tabs ───────────────────────────────────────────────────── */
+  function renderDock() {
+    var ar = S.lang === "ar";
+    var tabs = [
+      { id: "now", label: ar ? "الآن" : "Now", accent: "sage", icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg>' },
+      { id: "deen", label: ar ? "دين" : "Deen", accent: "sage", icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.7 6.7 0 0 0 9.8 9.8Z"/></svg>' },
+      { id: "wealth", label: ar ? "مال" : "Wealth", accent: "amber", icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="12" cy="12" r="2.2"/></svg>' },
+      { id: "life", label: ar ? "حياة" : "Life", accent: "cobalt", icon: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12h3l2.5-6 4 12 2.5-6H20"/></svg>' }
+    ];
+    var html = "";
+    tabs.forEach(function(t) {
+      html += '<button type="button" class="p-tab' + (S.tab === t.id ? " active" : "") + '" data-tab="' + t.id + '" data-accent="' + t.accent + '" role="tab" aria-selected="' + (S.tab === t.id) + '">' + t.icon + '<span>' + t.label + '</span></button>';
+    });
+    var dock = document.getElementById("pDock");
+    dock.innerHTML = html;
+    dock.querySelectorAll(".p-tab").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        S.tab = btn.getAttribute("data-tab");
+        renderPhone();
+      });
+    });
+  }
+
+  /* ── Render Tab: NOW (Prayer-Anchored Living Timeline) ──────────────────── */
+  function renderNowTab() {
+    var ar = S.lang === "ar";
+    var b = BRANDS[S.brand];
+    var skyInfo = SKY[S.sky];
+    var eq = equilibriumPct();
+    var circ = 2 * Math.PI * 22;
+    var dashOffset = circ * (1 - eq / 100);
+    var waterPct = Math.min(100, Math.round((S.waterMl / S.waterGoal) * 100));
+    var pending = S.alertQueue[0];
+
+    var html = '' +
+      '<div class="p-head">' +
+        '<div>' +
+          '<div class="p-brand-row"><span class="p-brand-name">' + (ar ? b.ar : b.en) + '</span></div>' +
+          '<div class="p-date-sub">' + (ar ? 'الخميس ٢٤ ديسمبر · القاهرة' : 'Thu, Dec 24 · Cairo') + '</div>' +
+          '<div class="p-hijri">' + (ar ? '١٤ جمادى الآخرة ١٤٤٨ هـ' : '14 Jumada II 1448 AH') + '</div>' +
+        '</div>' +
+        '<button type="button" class="p-icon-btn" id="pQuickSpark" title="Quick Capture">' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/></svg>' +
+        '</button>' +
+      '</div>' +
+
+      /* Hero Prayer + Equilibrium Arc */
+      '<div class="p-card tint-sage">' +
+        '<div class="p-hero-row">' +
+          '<div>' +
+            '<div class="p-micro">' + (ar ? 'الصلاة القادمة' : 'Next Anchor') + '</div>' +
+            '<div class="p-hero-title">' + (ar ? skyInfo.nextAr : skyInfo.nextEn) + ' · <span class="tnum">' + fmtNum(PRAYERS.find(function(p){return p.key===skyInfo.next;}) ? PRAYERS.find(function(p){return p.key===skyInfo.next;}).time : "06:32", S.lang) + '</span></div>' +
+            '<div class="p-hero-count tnum">' + (ar ? skyInfo.remAr : skyInfo.remEn) + ' · ' + (ar ? 'إيقاع اليوم متوازن' : 'Steady rhythm') + '</div>' +
+          '</div>' +
+          '<div style="position:relative;width:54px;height:54px;flex:none;display:grid;place-items:center;" title="Equilibrium Arc">' +
+            '<svg width="54" height="54" viewBox="0 0 54 54" style="transform:rotate(-90deg);">' +
+              '<circle cx="27" cy="27" r="22" fill="none" stroke="var(--p-ln)" stroke-width="4.5"/>' +
+              '<circle cx="27" cy="27" r="22" fill="none" stroke="var(--p-sage)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + dashOffset.toFixed(1) + '" style="transition:stroke-dashoffset 0.45s ease;"/>' +
+            '</svg>' +
+            '<span class="tnum" style="position:absolute;font-size:11.5px;font-weight:700;color:var(--p-sage);">' + fmtNum(eq, S.lang) + '%</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      /* Bento Glance Row */
+      '<div class="p-bento">' +
+        '<div class="p-card tint-amber" style="cursor:pointer;" id="pGoWealth">' +
+          '<div class="p-micro">' + (ar ? 'المسموح اليوم' : 'Safe Today') + '</div>' +
+          '<div class="p-stat-big tnum" style="color:' + (S.safeToSpend < 100 ? "var(--p-rose)" : "var(--p-amber)") + ';">' + fmtMoney(S.safeToSpend, S.lang) + '</div>' +
+          '<div class="p-stat-unit">' + (ar ? 'باقي ١٨ يوم على الراتب' : 'Resets on 25th') + '</div>' +
+        '</div>' +
+        '<div class="p-card tint-cobalt">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<div class="p-micro">' + (ar ? 'المياه' : 'Water') + '</div>' +
+            '<button type="button" class="p-pill-btn cobalt" id="pAddWater" style="height:22px;padding:0 8px;font-size:10px;">+' + fmtNum(250, S.lang) + '</button>' +
+          '</div>' +
+          '<div class="p-stat-big tnum" style="color:var(--p-cobalt);">' + fmtNum((S.waterMl / 1000).toFixed(2), S.lang) + ' <span class="p-stat-unit">/ ' + fmtNum("2.5L", S.lang) + '</span></div>' +
+          '<div class="p-bar"><span style="width:' + waterPct + '%;background:var(--p-cobalt);"></span></div>' +
+        '</div>' +
+      '</div>';
+
+    /* Auto-Captured Bank Alert Banner */
+    if (pending) {
+      html += '' +
+        '<div class="p-alert">' +
+          '<div class="p-alert-top">' +
+            '<span class="p-alert-badge">● ' + (ar ? 'تم الرصد محليًا (بدون SMS)' : 'Auto-captured offline · ' + pending.bank) + '</span>' +
+            '<span class="p-alert-sub tnum">' + pending.time + '</span>' +
+          '</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+            '<div>' +
+              '<div class="p-alert-title">' + (ar ? pending.merchantAr : pending.merchant) + ' · <span class="tnum">' + fmtMoney(pending.amount, S.lang) + '</span></div>' +
+              '<div class="p-alert-sub">' + (ar ? 'التصنيف: ' + pending.catAr : 'Category: ' + pending.cat) + '</div>' +
+            '</div>' +
+            '<div style="display:flex;gap:5px;">' +
+              '<button type="button" class="p-pill-btn soft" id="pAlertIgnore">' + (ar ? 'تجاهل' : 'Ignore') + '</button>' +
+              '<button type="button" class="p-pill-btn amber" id="pAlertConfirm">' + (ar ? 'تأكيد' : 'Confirm') + '</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    }
+
+    /* Timeline header with Progressive Disclosure module chips */
+    html += '' +
+      '<div class="p-tl-head">' +
+        '<span class="p-micro">' + (ar ? 'خريطة اليوم' : 'Today’s Flow') + '</span>' +
+        '<div class="p-tl-vis">' +
+          '<button type="button" class="p-vis-chip' + (S.showMed ? " on" : "") + '" id="pTogMed">' + (ar ? 'الدواء' : 'Meds') + '</button>' +
+          '<button type="button" class="p-vis-chip' + (S.showReading ? " on" : "") + '" id="pTogRead">' + (ar ? 'القراءة' : 'Read') + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="p-timeline">';
+
+    /* Fajr */
+    html += tlRow("05:08", "done", S.timelineDone.fajr, ar ? "صلاة الفجر" : "Fajr prayer", ar ? "تم · أذكار الصباح" : "Completed · Morning Adhkar",
+      '<button type="button" class="p-check' + (S.timelineDone.fajr ? " done" : "") + '" data-tl="fajr">' + (S.timelineDone.fajr ? "✓" : "") + '</button>', false);
+
+    /* Top Priority Task */
+    html += tlRow("10:00", S.timelineDone.task1 ? "done" : "iris", S.timelineDone.task1,
+      ar ? "أهم مهمة: مراجعة عرض العميل" : "Top 1 · Ship client deck",
+      ar ? "تركيز ٤٥ د · فجوة حرة بعدها" : "45 min focus · 30 min gap after",
+      '<button type="button" class="p-check' + (S.timelineDone.task1 ? " done" : "") + '" data-tl="task1">' + (S.timelineDone.task1 ? "✓" : "") + '</button>', false);
+
+    /* Dhuhr highlight */
+    html += tlRow("12:04", "now", false,
+      ar ? "صلاة الظهر" : "Dhuhr prayer",
+      ar ? "منبه تكبير الحرم المكي" : "Makkah Takbeer · bypass silent",
+      '<span class="tag sage" style="font-size:9.5px;">' + (ar ? "القادم" : "Next") + '</span>', true);
+
+    /* Optional Medicine */
+    if (S.showMed) {
+      html += tlRow("13:00", S.timelineDone.dose1 ? "done" : "cobalt", S.timelineDone.dose1,
+        ar ? "فيتامين د٣ · كبسولة" : "Vitamin D3 · 1 capsule",
+        ar ? "بعد الغداء · متبقي ١٤" : "After lunch · 14 left",
+        '<button type="button" class="p-pill-btn ' + (S.timelineDone.dose1 ? "sage" : "cobalt") + '" data-tl="dose1">' + (S.timelineDone.dose1 ? (ar ? "تم ✓" : "Taken ✓") : (ar ? "أخذ" : "Take")) + '</button>', false);
+    }
+
+    /* Workout */
+    html += tlRow("16:00", (S.workoutLogged || S.timelineDone.workout1) ? "done" : "cobalt", (S.workoutLogged || S.timelineDone.workout1),
+      ar ? "بعد العصر: تمرين Push" : "After Asr · Push Day",
+      ar ? "البنش ٨٠ كجم · جاهز في ضغطة" : "Bench 80 kg · 1-tap template",
+      '<button type="button" class="p-pill-btn soft" id="pGoLifeBody">' + (S.workoutLogged ? (ar ? "ممتاز ✓" : "Done ✓") : (ar ? "ابدأ" : "Start")) + '</button>', false);
+
+    /* Bill */
+    html += tlRow("18:10", S.timelineDone.bill1 ? "done" : "amber", S.timelineDone.bill1,
+      ar ? "فاتورة الإنترنت" : "Internet Bill",
+      ar ? "٤٢٠ ج.م · محجوزة من الميزانية" : "420 EGP · Auto-reserved",
+      '<button type="button" class="p-pill-btn ' + (S.timelineDone.bill1 ? "sage" : "amber") + '" data-tl="bill1">' + (S.timelineDone.bill1 ? (ar ? "مدفوعة ✓" : "Paid ✓") : (ar ? "دفع" : "Pay")) + '</button>', false);
+
+    /* Optional Reading */
+    if (S.showReading) {
+      html += tlRow("21:30", "iris", false,
+        ar ? "العادات الذرية · ص " + fmtNum(S.pagesRead, "ar") : "Atomic Habits · p." + S.pagesRead,
+        ar ? "١٠ صفحات قبل النوم" : "Wind-down ritual · +10 pages",
+        '<button type="button" class="p-pill-btn iris" id="pNowRead">+' + fmtNum(10, S.lang) + '</button>', false);
+    }
+
+    /* Extra Quick-Capture items */
+    S.extraItems.slice(0, 3).forEach(function(item, i) {
+      html += tlRow("•", "iris", item.done, item.title, ar ? "أُضيف من الإضافة السريعة" : "Added via Quick Capture",
+        '<button type="button" class="p-check' + (item.done ? " done" : "") + '" data-extra="' + i + '">' + (item.done ? "✓" : "") + '</button>', false);
+    });
+
+    html += '</div>';
+    return html;
+  }
+
+  function tlRow(time, dotClass, completed, title, sub, trailing, isNow) {
+    return '' +
+      '<div class="p-tl-item">' +
+        '<div class="p-tl-time tnum">' + fmtNum(time, S.lang) + '</div>' +
+        '<div class="p-tl-rail"><span class="p-tl-dot ' + dotClass + '"></span><span class="p-tl-stem"></span></div>' +
+        '<div class="p-tl-card' + (isNow ? " prayer-now" : "") + (completed ? " completed" : "") + '">' +
+          '<div style="min-width:0;flex:1;">' +
+            '<div class="p-tl-card-title">' + title + '</div>' +
+            '<div class="p-tl-card-sub">' + sub + '</div>' +
+          '</div>' +
+          trailing +
+        '</div>' +
+      '</div>';
+  }
+
+  /* ── Render Tab: DEEN ───────────────────────────────────────────────────── */
+  function renderDeenTab() {
+    var ar = S.lang === "ar";
+    var deck = ADHKAR[S.adhkarMode];
+    var item = deck[S.adhkarIdx % deck.length];
+    var pct = Math.round(((item.count - S.adhkarLeft) / item.count) * 100);
+    var muezzins = [
+      { id: "makkah", label: ar ? "مكة · علي ملا" : "Makkah · Mulla" },
+      { id: "mishary", label: ar ? "العفاسي" : "Alafasy" },
+      { id: "egypt", label: ar ? "مصري" : "Egyptian" }
+    ];
+    var modeLabel = function(m) {
+      if (m === "takbeer") return ar ? "تكبير" : "Takbeer";
+      if (m === "notify") return ar ? "إشعار" : "Notify";
+      return ar ? "صامت" : "Off";
+    };
+
+    var html = '' +
+      '<div class="p-head">' +
+        '<div>' +
+          '<div class="p-brand-name">' + (ar ? "دين وسكينة" : "Deen") + '</div>' +
+          '<div class="p-hijri">' + (ar ? "١٤ جمادى الآخرة ١٤٤٨ هـ · القاهرة" : "14 Jumada II 1448 · Cairo") + '</div>' +
+        '</div>' +
+        '<span class="tag sage" style="font-size:10px;">' + (ar ? "أوفلاين" : "100% Offline") + '</span>' +
+      '</div>' +
+
+      /* Muezzin Studio */
+      '<div class="p-card tint-sage">' +
+        '<div class="p-micro" style="margin-bottom:7px;">' + (ar ? "صوت المؤذن للتنبيه" : "Muezzin Studio · Authentic Audio") + '</div>' +
+        '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+          muezzins.map(function(m) {
+            return '<button type="button" class="p-pill-btn ' + (S.muezzin === m.id ? "" : "soft") + '" data-muezzin="' + m.id + '">' + m.label + '</button>';
+          }).join("") +
+        '</div>' +
+      '</div>' +
+
+      /* Interactive Tap-Anywhere Adhkar */
+      '<div class="p-adhkar" id="pAdhkarCard">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+          '<span class="p-micro">' + (ar ? "اضغط في أي مكان للعد" : "Tap anywhere to count") + '</span>' +
+          '<div style="display:flex;gap:4px;">' +
+            '<button type="button" class="p-pill-btn ' + (S.adhkarMode === "morning" ? "" : "soft") + '" data-amode="morning" style="height:22px;padding:0 8px;font-size:10px;">' + (ar ? "الصباح" : "Morning") + '</button>' +
+            '<button type="button" class="p-pill-btn ' + (S.adhkarMode === "evening" ? "" : "soft") + '" data-amode="evening" style="height:22px;padding:0 8px;font-size:10px;">' + (ar ? "المساء" : "Evening") + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="p-adhkar-ar">' + item.ar + '</div>' +
+        (ar ? '' : '<div class="p-adhkar-en">' + item.en + '</div>') +
+        '<div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:600;color:var(--p-sage);margin-bottom:4px;">' +
+          '<span>' + fmtNum((S.adhkarIdx % deck.length) + 1, S.lang) + ' / ' + fmtNum(deck.length, S.lang) + '</span>' +
+          '<span class="tnum">' + fmtNum(S.adhkarLeft, S.lang) + ' ' + (ar ? "متبقي" : "left") + '</span>' +
+        '</div>' +
+        '<div class="p-bar" style="margin-top:0;"><span style="width:' + pct + '%;background:var(--p-sage);"></span></div>' +
+      '</div>' +
+
+      /* Prayer rows + Qibla Compass */
+      '<div class="p-card">' +
+        '<div class="p-micro" style="margin-bottom:6px;">' + (ar ? "مواقيت اليوم والتنبيهات" : "Today’s Prayers · Tap to cycle") + '</div>' +
+        PRAYERS.map(function(p) {
+          var mode = S.prayerModes[p.key];
+          return '<div class="p-list-row">' +
+            '<div><div style="font-size:13px;font-weight:600;">' + (ar ? p.ar : p.en) + '</div><div class="tnum" style="font-size:11px;color:var(--p-mut);">' + fmtNum(p.time, S.lang) + '</div></div>' +
+            '<button type="button" class="p-pill-btn ' + (mode === "takbeer" ? "sage" : (mode === "notify" ? "cobalt" : "soft")) + '" data-pmode="' + p.key + '">' + modeLabel(mode) + '</button>' +
+          '</div>';
+        }).join("") +
+      '</div>' +
+
+      '<div class="p-card" style="display:flex;align-items:center;gap:14px;">' +
+        '<svg width="62" height="62" viewBox="0 0 64 64" style="flex:none;">' +
+          '<circle cx="32" cy="32" r="28" fill="var(--p-bg)" stroke="var(--p-ln)" stroke-width="2"/>' +
+          '<text x="32" y="13" text-anchor="middle" font-size="8" font-weight="700" fill="var(--p-mut)">N</text>' +
+          '<g transform="rotate(136 32 32)">' +
+            '<polygon points="32,12 37,32 32,28 27,32" fill="var(--p-sage)"/>' +
+            '<polygon points="32,52 36,32 32,36 28,32" fill="var(--p-ln)"/>' +
+          '</g>' +
+          '<circle cx="32" cy="32" r="3" fill="var(--p-tx)"/>' +
+        '</svg>' +
+        '<div>' +
+          '<div class="p-micro">' + (ar ? "اتجاه القبلة" : "Qibla Compass") + '</div>' +
+          '<div style="font-size:17px;font-weight:700;" class="tnum">' + fmtNum("136° SE", S.lang) + '</div>' +
+          '<div style="font-size:11px;color:var(--p-mut);">' + (ar ? "مكة المكرمة · ١٬٢٨٦ كم (حساسات الجهاز)" : "Makkah · 1,286 km · On-device sensor") + '</div>' +
+        '</div>' +
+      '</div>';
+
+    return html;
+  }
+
+  /* ── Render Tab: WEALTH ─────────────────────────────────────────────────── */
+  function renderWealthTab() {
+    var ar = S.lang === "ar";
+    var pacePct = Math.min(100, Math.round((S.cycleSpent / 10500) * 100));
+    var html = '' +
+      '<div class="p-head">' +
+        '<div>' +
+          '<div class="p-brand-name">' + (ar ? "المال والميزانية" : "Wealth") + '</div>' +
+          '<div class="p-date-sub">' + (ar ? "دورة الراتب: يوم ١٨ من ٣٠ · تتجدد ٢٥" : "Payday cycle: Day 18 of 30 · Resets 25th") + '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="p-card tint-amber">' +
+        '<div class="p-micro">' + (ar ? "المسموح صرفه اليوم" : "Safe to Spend Today") + '</div>' +
+        '<div style="font-size:32px;font-weight:700;line-height:1.1;margin-top:3px;color:var(--p-amber);" class="tnum">' + fmtMoney(S.safeToSpend, S.lang) + '</div>' +
+        '<div style="font-size:11px;color:var(--p-mut);margin-top:4px;">' + (ar ? "تم حجز ٢٬١٠٠ ج.م للفواتير + ٢٬٠٠٠ ادخار تلقائيًا" : "Auto-reserved: 2,100 bills + 2,000 savings") + '</div>' +
+        /* Spend Velocity SVG */
+        '<svg viewBox="0 0 280 74" style="width:100%;height:74px;margin-top:10px;display:block;">' +
+          '<line x1="8" y1="62" x2="272" y2="12" stroke="var(--p-ln)" stroke-width="2" stroke-dasharray="5 4"/>' +
+          '<path d="M8,62 C52,55 90,48 130,38 C162,31 180,35 198,27" fill="none" stroke="var(--p-amber)" stroke-width="2.8" stroke-linecap="round"/>' +
+          '<circle cx="198" cy="27" r="4.5" fill="var(--p-amber)"/>' +
+          '<text x="8" y="13" font-size="8.5" font-weight="600" fill="var(--p-mut)">' + (ar ? "أداء أهدأ من المعدل" : "Ideal pace (dashed) vs actual") + '</text>' +
+        '</svg>' +
+        '<div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--p-mut);">' +
+          '<span class="tnum">' + (ar ? "المصروف: " : "Spent: ") + fmtMoney(S.cycleSpent, S.lang) + '</span>' +
+          '<span class="tnum">' + fmtNum(pacePct, S.lang) + '% ' + (ar ? "من السقف" : "of budget") + '</span>' +
+        '</div>' +
+      '</div>' +
+
+      /* Auto-Captured Inbox */
+      '<div class="p-card">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+          '<span class="p-micro">' + (ar ? "صندوق الإشعارات الملتقطة" : "Auto-Captured Inbox") + '</span>' +
+          '<span class="tag amber" style="font-size:9.5px;">' + fmtNum(S.alertQueue.length, S.lang) + '</span>' +
+        '</div>' +
+        (S.alertQueue.length === 0
+          ? '<div style="font-size:12px;color:var(--p-sage);font-weight:600;padding:8px 0;">' + (ar ? "كل العمليات متراجعة ✓" : "Inbox zero — all alerts reviewed ✓") + '</div>'
+          : S.alertQueue.map(function(a) {
+              return '<div class="p-list-row">' +
+                '<div><div style="font-size:12.5px;font-weight:600;">' + (ar ? a.merchantAr : a.merchant) + '</div><div style="font-size:10.5px;color:var(--p-mut);">' + a.bank + ' · ' + (ar ? a.catAr : a.cat) + ' · ' + fmtMoney(a.amount, S.lang) + '</div></div>' +
+                '<div style="display:flex;gap:4px;">' +
+                  '<button type="button" class="p-pill-btn soft" data-qign="' + a.id + '" style="height:24px;padding:0 8px;font-size:10px;">✕</button>' +
+                  '<button type="button" class="p-pill-btn amber" data-qconf="' + a.id + '" style="height:24px;padding:0 9px;font-size:10px;">✓</button>' +
+                '</div>' +
+              '</div>';
+            }).join("")
+        ) +
+      '</div>' +
+
+      /* Categories */
+      '<div class="p-card">' +
+        '<div class="p-micro" style="margin-bottom:8px;">' + (ar ? "أعلى الفئات" : "Category Caps") + '</div>' +
+        catBar(ar ? "طعام ومطاعم" : "Food & Dining", 2300, 3000, "var(--p-amber)") +
+        catBar(ar ? "مواصلات وبنزين" : "Transport & Fuel", 1420, 2000, "var(--p-cobalt)") +
+        catBar(ar ? "قهوة ومزاج" : "Coffee", 680, 750, "var(--p-rose)") +
+      '</div>';
+
+    return html;
+  }
+
+  function catBar(name, spent, cap, color) {
+    var pct = Math.min(100, Math.round((spent / cap) * 100));
+    return '<div style="margin-bottom:9px;">' +
+      '<div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:600;"><span>' + name + '</span><span class="tnum" style="color:var(--p-mut);">' + fmtMoney(spent, S.lang) + ' / ' + fmtMoney(cap, S.lang) + '</span></div>' +
+      '<div class="p-bar" style="margin-top:4px;"><span style="width:' + pct + '%;background:' + color + ';"></span></div>' +
+    '</div>';
+  }
+
+  /* ── Render Tab: LIFE (Body | Mind) ─────────────────────────────────────── */
+  function renderLifeTab() {
+    var ar = S.lang === "ar";
+    var mins = Math.floor(S.focusSec / 60);
+    var secs = S.focusSec % 60;
+    var fText = fmtNum(String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0"), S.lang);
+
+    var html = '' +
+      '<div class="p-head">' +
+        '<div class="p-brand-name">' + (ar ? "الصحة والتركيز" : "Life") + '</div>' +
+      '</div>' +
+      '<div class="p-subseg">' +
+        '<button type="button" class="' + (S.lifeSeg === "body" ? "on" : "") + '" id="pLifeBody">' + (ar ? "الجسم" : "Body") + '</button>' +
+        '<button type="button" class="' + (S.lifeSeg === "mind" ? "on" : "") + '" id="pLifeMind">' + (ar ? "العقل والتركيز" : "Mind") + '</button>' +
+      '</div>';
+
+    if (S.lifeSeg === "body") {
+      html += '' +
+        '<div class="p-card tint-cobalt">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+            '<span class="p-micro">' + (ar ? "قالب التمرين" : "Workout Template") + '</span>' +
+            '<span class="tag sage" style="font-size:9.5px;">' + (ar ? "رقم قياسي قريب!" : "PR Ready") + '</span>' +
+          '</div>' +
+          '<div style="font-size:19px;font-weight:700;margin-top:4px;">' + (ar ? "يوم Push · دفع" : "Push Day") + '</div>' +
+          '<div style="font-size:11.5px;color:var(--p-mut);margin:2px 0 10px;">' + (ar ? "بنش برس: ٨٠ كجم × ٨ · أوفرهيد: ٤٥ كجم" : "Bench: 80 kg × 8 · OHP: 45 kg × 8") + '</div>' +
+          '<button type="button" class="p-pill-btn cobalt" id="pLogWorkout" style="width:100%;height:36px;font-size:12px;">' +
+            (S.workoutLogged ? (ar ? "تم تسجيل التمرين · رقم قياسي جديد 🏅" : "Workout logged · New PR 82.5 kg!") : (ar ? "تسجيل التمرين بضغطة (82.5 kg PR)" : "Repeat & Log +2.5 kg PR")) +
+          '</button>' +
+        '</div>' +
+        '<div class="p-card">' +
+          '<div class="p-micro" style="margin-bottom:6px;">' + (ar ? "الترطيب والأدوية" : "Hydration & Meds") + '</div>' +
+          '<div class="p-list-row">' +
+            '<div><div style="font-size:12.5px;font-weight:600;">' + (ar ? "المياه اليوم" : "Water intake") + '</div><div style="font-size:11px;color:var(--p-mut);" class="tnum">' + fmtNum(S.waterMl, S.lang) + ' / ' + fmtNum(S.waterGoal, S.lang) + ' ml</div></div>' +
+            '<button type="button" class="p-pill-btn cobalt" id="pBodyWater">+' + fmtNum(250, S.lang) + '</button>' +
+          '</div>' +
+          '<div class="p-list-row">' +
+            '<div><div style="font-size:12.5px;font-weight:600;">' + (ar ? "فيتامين د٣" : "Vitamin D3") + '</div><div style="font-size:11px;color:var(--p-mut);">13:00 · 14 left</div></div>' +
+            '<button type="button" class="p-pill-btn ' + (S.timelineDone.dose1 ? "sage" : "soft") + '" id="pBodyDose">' + (S.timelineDone.dose1 ? (ar ? "تم ✓" : "Taken ✓") : (ar ? "أخذ" : "Take")) + '</button>' +
+          '</div>' +
+        '</div>';
+    } else {
+      html += '' +
+        '<div class="p-card tint-iris" style="text-align:center;padding:18px 14px;">' +
+          '<div class="p-micro">' + (ar ? "مؤقت التركيز العميق" : "Deep Focus Timer") + '</div>' +
+          '<div class="tnum" style="font-size:42px;font-weight:700;letter-spacing:-0.02em;margin:6px 0;color:var(--p-iris);">' + fText + '</div>' +
+          '<div style="display:flex;justify-content:center;gap:8px;">' +
+            '<button type="button" class="p-pill-btn iris" id="pFocusToggle" style="height:34px;padding:0 18px;font-size:12px;">' + (S.focusRunning ? (ar ? "إيقاف مؤقت" : "Pause") : (ar ? "ابدأ التركيز" : "Start Focus")) + '</button>' +
+            '<button type="button" class="p-pill-btn soft" id="pFocusReset" style="height:34px;padding:0 14px;font-size:12px;">' + (ar ? "إعادة" : "Reset") + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="p-card">' +
+          '<div class="p-micro" style="margin-bottom:4px;">' + (ar ? "الكتاب الحالي" : "Reading Now") + '</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+            '<div><div style="font-size:13.5px;font-weight:700;">' + (ar ? "العادات الذرية" : "Atomic Habits") + '</div><div class="tnum" style="font-size:11px;color:var(--p-mut);">' + fmtNum(S.pagesRead, S.lang) + ' / ' + fmtNum(S.totalPages, S.lang) + (ar ? " صفحة" : " pages") + '</div></div>' +
+            '<button type="button" class="p-pill-btn iris" id="pMindRead">+' + fmtNum(10, S.lang) + '</button>' +
+          '</div>' +
+          '<div class="p-bar"><span style="width:' + Math.round((S.pagesRead / S.totalPages) * 100) + '%;background:var(--p-iris);"></span></div>' +
+        '</div>' +
+        '<div class="p-card">' +
+          '<div class="p-micro" style="margin-bottom:5px;">' + (ar ? "ملاحظات مثبتة" : "Pinned Notes & Links") + '</div>' +
+          '<div class="p-list-row"><div><div style="font-size:12.5px;font-weight:600;">KMP Navigation 3 tips</div><div style="font-size:10.5px;color:var(--p-mut);">#kmp #android</div></div></div>' +
+          '<div class="p-list-row"><div><div style="font-size:12.5px;font-weight:600;">' + (ar ? "قائمة السفر السريع" : "Weekend packing list") + '</div><div style="font-size:10.5px;color:var(--p-mut);">#life</div></div></div>' +
+        '</div>';
+    }
+    return html;
+  }
+
+  /* ── Render Quick-Capture Bottom Sheet ──────────────────────────────────── */
+  function renderSheet() {
+    var ar = S.lang === "ar";
+    var backdrop = document.getElementById("pSheetBackdrop");
+    backdrop.classList.toggle("open", S.sheetOpen);
+    if (!S.sheetOpen) return;
+
+    var parsed = parseQuickCapture(S.quickText);
+    var presets = [
+      { label: ar ? "قهوة ٦٥ ج.م" : "Coffee 65", act: "coffee" },
+      { label: ar ? "مترو ٢٠ ج.م" : "Metro 20", act: "metro" },
+      { label: ar ? "ماء +٢٥٠" : "Water +250", act: "water" },
+      { label: ar ? "تمت الصلاة" : "Prayed", act: "prayed" }
+    ];
+
+    document.getElementById("pSheetContent").innerHTML = '' +
+      '<div class="p-sheet-grab"></div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+        '<strong style="font-size:15px;">' + (ar ? "إضافة سريعة" : "Quick Capture") + '</strong>' +
+        '<button type="button" class="p-pill-btn soft" id="pSheetClose">' + (ar ? "إغلاق" : "Close") + '</button>' +
+      '</div>' +
+      '<div class="p-preset-grid">' +
+        presets.map(function(pr) {
+          return '<button type="button" class="p-pill-btn amber" data-preset="' + pr.act + '">' + pr.label + '</button>';
+        }).join("") +
+      '</div>' +
+      '<div>' +
+        '<input type="text" class="p-input" id="pQuickInput" value="' + S.quickText.replace(/"/g, "&quot;") + '" placeholder="' + (ar ? "اكتب جملة واحدة بالعامية أو الإنجليزي…" : "Type one sentence (offline parser + optional AI)…") + '">' +
+        '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;">' +
+          QUICK_PROMPTS[S.lang].map(function(pr, i) {
+            return '<button type="button" class="p-vis-chip" data-prompt="' + i + '" style="height:auto;padding:4px 8px;text-align:start;line-height:1.25;">' + pr + '</button>';
+          }).join("") +
+        '</div>' +
+      '</div>' +
+      (parsed.length > 0 ? (
+        '<div class="p-preview-list">' +
+          parsed.map(function(a) {
+            return '<div class="p-preview-item"><span>' + a.label + '</span>' + (a.amount && a.type !== "water" ? '<span class="tnum" style="color:var(--p-amber);">' + fmtMoney(a.amount, S.lang) + '</span>' : '<span style="color:var(--p-sage);">✓</span>') + '</div>';
+          }).join("") +
+        '</div>' +
+        '<button type="button" class="p-pill-btn" id="pConfirmAll" style="width:100%;height:38px;font-size:12.5px;">' + (ar ? "تأكيد الكل (" + fmtNum(parsed.length, "ar") + ")" : "Confirm All (" + parsed.length + ")") + '</button>'
+      ) : '');
+
+    document.getElementById("pSheetClose").addEventListener("click", function() { S.sheetOpen = false; renderSheet(); });
+    var inp = document.getElementById("pQuickInput");
+    inp.addEventListener("input", function() {
+      S.quickText = inp.value;
+      var pos = inp.selectionStart;
+      renderSheet();
+      var newInp = document.getElementById("pQuickInput");
+      if (newInp) { newInp.focus(); newInp.setSelectionRange(pos, pos); }
+    });
+    document.querySelectorAll("[data-prompt]").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        S.quickText = QUICK_PROMPTS[S.lang][+btn.getAttribute("data-prompt")];
+        renderSheet();
+      });
+    });
+    document.querySelectorAll("[data-preset]").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var act = btn.getAttribute("data-preset");
+        if (act === "coffee") { S.safeToSpend = Math.max(0, S.safeToSpend - 65); S.cycleSpent += 65; showToast(ar ? "تم تسجيل قهوة ٦٥ ج.م" : "Logged Coffee · 65 EGP"); }
+        if (act === "metro") { S.safeToSpend = Math.max(0, S.safeToSpend - 20); S.cycleSpent += 20; showToast(ar ? "تم تسجيل مترو ٢٠ ج.م" : "Logged Metro · 20 EGP"); }
+        if (act === "water") { S.waterMl = Math.min(S.waterGoal + 1000, S.waterMl + 250); showToast(ar ? "+٢٥٠ مل مياه ✓" : "+250 ml water ✓"); }
+        if (act === "prayed") { S.timelineDone.fajr = true; showToast(ar ? "تقبّل الله!" : "Prayer logged ✓"); }
+        S.sheetOpen = false;
+        renderPhone();
+      });
+    });
+    var confAll = document.getElementById("pConfirmAll");
+    if (confAll) {
+      confAll.addEventListener("click", function() {
+        parsed.forEach(function(a) {
+          if (a.type === "expense") { S.safeToSpend = Math.max(0, S.safeToSpend - a.amount); S.cycleSpent += a.amount; }
+          if (a.type === "bill") { S.timelineDone.bill1 = true; }
+          if (a.type === "water") { S.waterMl = Math.min(S.waterGoal + 1000, S.waterMl + a.amount); }
+          if (a.type === "dose") { S.timelineDone.dose1 = true; }
+          if (a.type === "task") { S.extraItems.unshift({ title: a.label.replace(/^Task · |^مهمة · /, ""), done: false }); }
+        });
+        showToast(ar ? "تمت إضافة " + fmtNum(parsed.length, "ar") + " عناصر ✓" : "Applied " + parsed.length + " actions ✓");
+        S.quickText = "";
+        S.sheetOpen = false;
+        renderPhone();
+      });
+    }
+  }
+
+  /* ── Master Phone Render + Event Binding ────────────────────────────────── */
+  function renderPhone() {
+    var ar = S.lang === "ar";
+    var scope = document.getElementById("phoneScope");
+    var scr = document.getElementById("phoneScreen");
+    scope.setAttribute("data-ptheme", S.theme);
+    scr.setAttribute("dir", ar ? "rtl" : "ltr");
+    scr.setAttribute("lang", S.lang);
+
+    var skyInfo = SKY[S.sky];
+    document.getElementById("pSky").style.background = skyInfo[S.theme];
+    document.getElementById("pClock").textContent = skyInfo.clock;
+
+    var scroll = document.getElementById("pScroll");
+    var prevTop = scroll.scrollTop;
+    if (S.tab === "now") scroll.innerHTML = renderNowTab();
+    else if (S.tab === "deen") scroll.innerHTML = renderDeenTab();
+    else if (S.tab === "wealth") scroll.innerHTML = renderWealthTab();
+    else scroll.innerHTML = renderLifeTab();
+    scroll.scrollTop = prevTop;
+
+    renderDock();
+    renderSheet();
+    bindPhoneEvents();
+  }
+
+  function bindPhoneEvents() {
+    var ar = S.lang === "ar";
+    var on = function(id, fn) { var el = document.getElementById(id); if (el) el.addEventListener("click", fn); };
+
+    on("pQuickSpark", function() { S.sheetOpen = true; renderSheet(); });
+    on("pGoWealth", function() { S.tab = "wealth"; renderPhone(); });
+    on("pGoLifeBody", function() { S.tab = "life"; S.lifeSeg = "body"; renderPhone(); });
+    on("pAddWater", function() { S.waterMl = Math.min(S.waterGoal + 1000, S.waterMl + 250); showToast(ar ? "+٢٥٠ مل مياه ✓" : "+250 ml water ✓"); renderPhone(); });
+    on("pBodyWater", function() { S.waterMl = Math.min(S.waterGoal + 1000, S.waterMl + 250); showToast(ar ? "+٢٥٠ مل مياه ✓" : "+250 ml water ✓"); renderPhone(); });
+    on("pBodyDose", function() { S.timelineDone.dose1 = !S.timelineDone.dose1; renderPhone(); });
+    on("pTogMed", function() { S.showMed = !S.showMed; renderPhone(); });
+    on("pTogRead", function() { S.showReading = !S.showReading; renderPhone(); });
+    on("pNowRead", function() { S.pagesRead = Math.min(S.totalPages, S.pagesRead + 10); showToast(ar ? "+١٠ صفحات ✓" : "+10 pages logged ✓"); renderPhone(); });
+    on("pMindRead", function() { S.pagesRead = Math.min(S.totalPages, S.pagesRead + 10); showToast(ar ? "+١٠ صفحات ✓" : "+10 pages logged ✓"); renderPhone(); });
+    on("pAlertIgnore", function() { S.alertQueue.shift(); showToast(ar ? "تم التجاهل" : "Ignored alert"); renderPhone(); });
+    on("pAlertConfirm", function() {
+      var tx = S.alertQueue.shift();
+      if (tx) { S.safeToSpend = Math.max(0, S.safeToSpend - tx.amount); S.cycleSpent += tx.amount; showToast(ar ? "تم تأكيد " + fmtMoney(tx.amount, "ar") : "Confirmed " + fmtMoney(tx.amount, "en")); }
+      renderPhone();
+    });
+
+    document.querySelectorAll("[data-tl]").forEach(function(el) {
+      el.addEventListener("click", function() {
+        var k = el.getAttribute("data-tl");
+        S.timelineDone[k] = !S.timelineDone[k];
+        renderPhone();
+      });
+    });
+    document.querySelectorAll("[data-extra]").forEach(function(el) {
+      el.addEventListener("click", function() {
+        var i = +el.getAttribute("data-extra");
+        if (S.extraItems[i]) S.extraItems[i].done = !S.extraItems[i].done;
+        renderPhone();
+      });
+    });
+    document.querySelectorAll("[data-muezzin]").forEach(function(el) {
+      el.addEventListener("click", function() {
+        S.muezzin = el.getAttribute("data-muezzin");
+        showToast(ar ? "تم اختيار صوت المؤذن" : "Muezzin updated");
+        renderPhone();
+      });
+    });
+    document.querySelectorAll("[data-amode]").forEach(function(el) {
+      el.addEventListener("click", function(e) {
+        e.stopPropagation();
+        S.adhkarMode = el.getAttribute("data-amode");
+        S.adhkarIdx = 0;
+        S.adhkarLeft = ADHKAR[S.adhkarMode][0].count;
+        renderPhone();
+      });
+    });
+    on("pAdhkarCard", function() {
+      S.adhkarLeft -= 1;
+      if (S.adhkarLeft <= 0) {
+        var deck = ADHKAR[S.adhkarMode];
+        S.adhkarIdx = (S.adhkarIdx + 1) % deck.length;
+        S.adhkarLeft = deck[S.adhkarIdx].count;
+        showToast(ar ? "تم ✓ الذكر التالي" : "Completed ✓ Next dhikr");
+      }
+      renderPhone();
+    });
+    document.querySelectorAll("[data-pmode]").forEach(function(el) {
+      el.addEventListener("click", function() {
+        var k = el.getAttribute("data-pmode");
+        var order = ["takbeer", "notify", "off"];
+        S.prayerModes[k] = order[(order.indexOf(S.prayerModes[k]) + 1) % 3];
+        renderPhone();
+      });
+    });
+    document.querySelectorAll("[data-qconf]").forEach(function(el) {
+      el.addEventListener("click", function() {
+        var id = +el.getAttribute("data-qconf");
+        var idx = S.alertQueue.findIndex(function(x){ return x.id === id; });
+        if (idx >= 0) {
+          var tx = S.alertQueue.splice(idx, 1)[0];
+          S.safeToSpend = Math.max(0, S.safeToSpend - tx.amount);
+          S.cycleSpent += tx.amount;
+          showToast(ar ? "تم التأكيد ✓" : "Added " + fmtMoney(tx.amount, "en"));
+        }
+        renderPhone();
+      });
+    });
+    document.querySelectorAll("[data-qign]").forEach(function(el) {
+      el.addEventListener("click", function() {
+        var id = +el.getAttribute("data-qign");
+        S.alertQueue = S.alertQueue.filter(function(x){ return x.id !== id; });
+        renderPhone();
+      });
+    });
+    on("pLifeBody", function() { S.lifeSeg = "body"; renderPhone(); });
+    on("pLifeMind", function() { S.lifeSeg = "mind"; renderPhone(); });
+    on("pLogWorkout", function() { S.workoutLogged = true; showToast(ar ? "رقم قياسي جديد ٨٢.٥ كجم!" : "New PR logged: 82.5 kg!"); renderPhone(); });
+    on("pFocusToggle", function() {
+      if (S.focusRunning) {
+        clearInterval(S.focusInterval);
+        S.focusRunning = false;
+      } else {
+        S.focusRunning = true;
+        S.focusInterval = setInterval(function() {
+          if (S.focusSec > 0) { S.focusSec -= 1; } else { clearInterval(S.focusInterval); S.focusRunning = false; }
+          if (S.tab === "life" && S.lifeSeg === "mind") renderPhone();
+        }, 1000);
+      }
+      renderPhone();
+    });
+    on("pFocusReset", function() {
+      clearInterval(S.focusInterval);
+      S.focusRunning = false;
+      S.focusSec = 25 * 60;
+      renderPhone();
+    });
+  }
+
+  /* ── Wire Controls & Page Theme ─────────────────────────────────────────── */
+  function bindSeg(id, key, onAfter) {
+    var grp = document.getElementById(id);
+    grp.querySelectorAll("button").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var val = btn.getAttribute("data-val");
+        grp.querySelectorAll("button").forEach(function(b) { b.setAttribute("aria-pressed", String(b === btn)); });
+        S[key] = val;
+        if (onAfter) onAfter(val);
+        renderPhone();
+      });
+    });
+  }
+  bindSeg("ctrlBrand", "brand");
+  bindSeg("ctrlTheme", "theme", function(v) { setPageTheme(v, false); });
+  bindSeg("ctrlLang", "lang");
+  bindSeg("ctrlSky", "sky");
+
+  function setPageTheme(theme, alsoSyncPhone) {
+    document.documentElement.setAttribute("data-theme", theme);
+    document.getElementById("pageThemeIcon").textContent = theme === "dark" ? "☀" : "☾";
+    document.getElementById("pageThemeLabel").textContent = theme === "dark" ? "Limestone" : "Obsidian";
+    if (alsoSyncPhone) {
+      S.theme = theme;
+      document.querySelectorAll("#ctrlTheme button").forEach(function(b) {
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-val") === theme));
+      });
+      renderPhone();
+    }
+  }
+  document.getElementById("pageThemeBtn").addEventListener("click", function() {
+    var cur = document.documentElement.getAttribute("data-theme");
+    setPageTheme(cur === "dark" ? "light" : "dark", true);
+  });
+
+  document.getElementById("pFab").addEventListener("click", function() { S.sheetOpen = true; renderSheet(); });
+  document.getElementById("pSheetBackdrop").addEventListener("click", function(e) {
+    if (e.target.id === "pSheetBackdrop") { S.sheetOpen = false; renderSheet(); }
+  });
+
+  /* ── Roadmap Data & Renderer ────────────────────────────────────────────── */
+  var PHASES = [
+    {
+      num: "P0", group: "core", color: "sage", effort: "1 day",
+      title: "Brand Identity, Palette & IA Sign-Off",
+      sub: "Lock name (Mizan / Sakinah / Daylo 2.0), default theme, and which phases are Must-Have.",
+      goal: "Eliminate guesswork before touching Kotlin code. Confirm app icon vector, brand copy (EN/AR), and priority Egyptian bank notification templates.",
+      steps: [
+        "<strong>Pick identity:</strong> Mizan (recommended), Sakinah, or Daylo 2.0 via the Decision Sheet below.",
+        "<strong>Confirm module defaults:</strong> Decide which Home sections start enabled (e.g. Prayer + Money + Water on; Meds opt-in).",
+        "<strong>Collect 2–3 real redacted bank alert samples</strong> (CIB, InstaPay, Telda, NBE) to feed Phase 3 regex unit tests."
+      ],
+      dod: "Signed Decision Brief pasted into chat + sample notification strings ready for pure-Kotlin tests.",
+      cmd: "# No code changes yet — review & approve daylo-v2-plan.html",
+      risk: "Scope creep if all 6 phases start at once. Mitigation: ship strictly one milestone at a time."
+    },
+    {
+      num: "P1", group: "core", color: "sage", effort: "3–4 days",
+      title: "Calm Design System 2.0, Dynamic Sky & 4-Tab Adaptive Shell",
+      sub: "Replace blinding neon slabs with Warm Limestone & Deep Obsidian tokens and simplify navigation.",
+      goal: "Deliver an immediate, dramatic visual & emotional transformation across every existing screen without altering database schemas.",
+      steps: [
+        "<strong>Colors &amp; surfaces:</strong> Refactor <code>DayloColors.kt</code> (Warm Limestone <code>#F5F2EB</code> / Obsidian <code>#0B0E11</code> + 4 jewel accents), update <code>DayloSurfaces.kt</code> from solid neon tiles to tinted hairline cards.",
+        "<strong>Typography &amp; haptics:</strong> Refine <code>DayloType.kt</code> weights, add tabular numerals helper, add cross-platform subtle haptic helper.",
+        "<strong>Ambient sky &amp; glass dock:</strong> Add <code>SkyAtmosphere.kt</code> top gradient driven by current prayer period; streamline <code>AppShell.kt</code> to 4 tabs (<code>Now</code>, <code>Deen</code>, <code>Wealth</code>, <code>Life</code>) + floating <code>+</code> orb.",
+        "<strong>App icon &amp; strings:</strong> Update launcher icon XML (adaptive monochrome + foreground) and EN/AR brand strings if renamed."
+      ],
+      dod: "All screens render calmly in Light & Dark, EN & AR (RTL), with zero Material imports and clean release APK.",
+      cmd: "./gradlew jvmTest :konsist:test :androidApp:assembleDebug",
+      risk: "Contrast drops in tinted cards on older LCD screens. Mitigation: verify ≥4.5:1 WCAG contrast on every text/surface pair."
+    },
+    {
+      num: "P2", group: "core", color: "cobalt", effort: "3–4 days",
+      title: "Prayer-Anchored Living Timeline (Now) & Modular Visibility",
+      sub: "Unify the day chronologically between the 5 prayers with the Equilibrium Arc and hide unused modules.",
+      goal: "Turn the Home screen from 5 disconnected cards into a serene, glanceable narrative of what matters right now.",
+      steps: [
+        "<strong>Timeline domain composer:</strong> Build pure-Kotlin <code>DailyTimelineBuilder</code> in <code>:feature:today:domain</code> merging prayers, doses, bills, workout, and reading into chronological chapters.",
+        "<strong>Equilibrium Arc UI:</strong> Calm radial progress ring reflecting balanced completion with soft rest-day handling (no harsh red warnings).",
+        "<strong>Modular visibility settings:</strong> Add <code>device_hidden_modules</code> DataStore toggles so users can hide Medicine, Reading, or Workout cleanly.",
+        "<strong>Hijri date &amp; Bento row:</strong> Show Hijri + Gregorian date in header and compact Safe-Today / Water glance cards."
+      ],
+      dod: "1-tap actions directly on timeline cards + full unit tests for timeline ordering across midnight & DST edge cases.",
+      cmd: "./gradlew :feature:today:jvmTest :konsist:test :androidApp:assembleDebug",
+      risk: "Clutter when all 9 features are active. Mitigation: collapse past completed items smoothly under 'Completed earlier'."
+    },
+    {
+      num: "P3", group: "retention", color: "amber", effort: "5–6 days",
+      title: "Salary-Cycle Safe-to-Spend & Offline Bank Alert Capture",
+      sub: "Remove manual expense entry friction with on-device NotificationListenerService + payday velocity math.",
+      goal: "Make Wealth the most genuinely useful money tool on your phone — zero cloud, zero READ_SMS, one actionable daily number.",
+      steps: [
+        "<strong>Payday budget rules:</strong> Add <code>cycleStartDay</code>, <code>monthlyBudget</code>, and category caps in <code>:feature:expenses:domain</code> + pure <code>SafeToSpendCalculator</code> reserving unpaid bills &amp; savings.",
+        "<strong>Spend velocity chart:</strong> Build custom Compose Canvas curve (ideal linear pace vs actual spend) in <code>:core:designsystem</code>.",
+        "<strong>Offline notification parser:</strong> Pure-Kotlin <code>BankNotificationParser</code> supporting CIB, NBE, QNB, Banque Misr, InstaPay, Telda &amp; Vodafone Cash (explicitly drops OTP / declined / login alerts).",
+        "<strong>Android listener + inbox:</strong> Implement <code>ExpenseNotificationListener</code> in <code>:feature:expenses:data</code> (<code>androidMain</code>), Room <code>captured_tx</code> table + migration + backup update, and onboarding sheet explaining zero-history privacy + OEM battery guidance."
+      ],
+      dod: "Parser passes 25+ real-format regex unit tests (EN & AR digits); confirming an alert updates Safe-to-Spend atomically; backup includes new table.",
+      cmd: "./gradlew :feature:expenses:jvmTest :core:database:jvmTest :core:backup:jvmTest :konsist:test",
+      risk: "Aggressive OEM battery killers (Xiaomi/Samsung). Mitigation: manufacturer-aware hint card + manual quick-capture always works."
+    },
+    {
+      num: "P4", group: "retention", color: "iris", effort: "5–6 days",
+      title: "Universal (+) Quick-Capture & Lightweight Daily Rituals",
+      sub: "Add new :feature:rituals module (Top-3 Tasks, Flexible Habits, Focus Timer) + smart natural-language sheet.",
+      goal: "Supply the missing daily engagement heartbeat: fast capture in <3 seconds and gentle, sustainable habit consistency.",
+      steps: [
+        "<strong>Scaffold <code>:feature:rituals</code>:</strong> Strict <code>:api</code>, <code>:domain</code>, <code>:data</code>, <code>:presentation</code> Gradle modules with <code>BaseUdfStore</code> + 1-line <code>UdfViewModel</code>.",
+        "<strong>Room schema &amp; backup:</strong> Add <code>daily_task</code>, <code>habit</code>, <code>habit_log</code>, <code>focus_session</code> tables, bump <code>DATABASE_VERSION</code>, commit schema JSON, add migration + backup tests.",
+        "<strong>Top-3 &amp; flexible habits:</strong> Cap primary focus tasks at 3 (overflow goes to backlog), weekly-target habits allowing rest days, plus 25/50m Pomodoro Focus Timer linked to tasks/books.",
+        "<strong>Universal <code>QuickCaptureSheet</code>:</strong> Accessible from any tab via <code>+</code> orb — 1-tap learned presets + offline regex parser (optionally enhanced by existing BYOK Gemini) proposing Confirm-All cards."
+      ],
+      dod: "Module passes Konsist rules, KoinGraphTest, Room migration test, and Backup round-trip test; Quick Capture works 100% offline.",
+      cmd: "./gradlew jvmTest :konsist:test :androidApp:assembleDebug",
+      risk: "Turning rituals into another bloated Notion clone. Mitigation: ruthless scope cap (Top-3 focus, no folders, no subtasks tree)."
+    },
+    {
+      num: "P5", group: "retention", color: "sage", effort: "4–5 days",
+      title: "Soulful Deen Suite (Adhkar, Hijri, Qibla & Muezzin Studio)",
+      sub: "Make Deen a peaceful companion you naturally open every morning, evening, and prayer time.",
+      goal: "Replace ad-heavy prayer apps completely with a calm, 100% offline spiritual suite built on your authentic Makkah Takbeer alarm.",
+      steps: [
+        "<strong>Offline Adhkar deck:</strong> Verified vocalized Morning, Evening, Sleep &amp; Post-Prayer collections (AR + EN translation) with tap-anywhere counter, haptic tick, and auto-advance.",
+        "<strong>Muezzin Studio:</strong> Bundle optional short authentic clips (Makkah Ali Mulla already bundled + optional Mishary Alafasy 5s/19s &amp; Egyptian classic), keeping iOS <code>.caf</code> files strictly &lt;30s and Public Domain/attributed.",
+        "<strong>Qibla compass &amp; Hijri math:</strong> Pure-Kotlin great-circle bearing + tabular/Umm Al-Qura Hijri conversion; thin Android/iOS magnetometer expect/actual.",
+        "<strong>Deen hub UI:</strong> Serene card hierarchy with subtle ambient sky glow and one-tap alert mode cycling."
+      ],
+      dod: "Qibla bearing tests pass for Cairo/Alexandria/Riyadh/London; Hijri dates verified; all audio clips audited &amp; licensed in README.",
+      cmd: "./gradlew :feature:prayer:jvmTest :konsist:test :androidApp:assembleDebug",
+      risk: "APK size bloat from extra audio files. Mitigation: Opus 48–64kbps mono on Android (~100KB each) and LEI16/IMA4 CAF on iOS."
+    },
+    {
+      num: "P6", group: "polish", color: "cobalt", effort: "4–5 days",
+      title: "Workout Templates & PRs, Wind-Down, Weekly Digest & Widgets 2.0",
+      sub: "Close the retention loop with 1-tap gym momentum, evening closure, and calm home-screen widgets.",
+      goal: "Lock in long-term habit formation with effortless weekly reflection and glanceable launcher value.",
+      steps: [
+        "<strong>Workout templates &amp; PRs:</strong> Add <code>workout_template</code> table (Push / Pull / Legs / Full-Body), pre-fill last session weights, show celebratory non-intrusive PR badge when beating best weight/reps.",
+        "<strong>Evening Wind-Down (30s):</strong> Quiet opt-in 9:30 PM nudge opening a calm summary card with 1-tap 'Move unfinished tasks to tomorrow'.",
+        "<strong>Weekly Rhythm Digest:</strong> Friday/Saturday summary card across prayers, equilibrium days, safe-spend savings, workouts, and pages read.",
+        "<strong>Glance Widgets 2.0:</strong> Redesign <code>TodayWidget.kt</code> in Warm Limestone/Obsidian + add Prayer/Adhkar widget and Safe-to-Spend + Quick <code>+</code> widget (preserving App Lock masking)."
+      ],
+      dod: "Templates, PR detection, and Wind-Down tested; Release R8 APK builds &amp; stays compact.",
+      cmd: "./gradlew jvmTest :konsist:test :androidApp:assembleRelease",
+      risk: "Notification fatigue from evening/weekly nudges. Mitigation: strictly opt-in, calm copy, max 1 gentle evening card."
+    }
+  ];
+
+  function renderRoadmap(filter) {
+    var list = document.getElementById("roadmapList");
+    var filtered = PHASES.filter(function(p) { return filter === "all" || p.group === filter; });
+    list.innerHTML = filtered.map(function(p, idx) {
+      var bg = "var(--" + p.color + "-soft)";
+      var fg = "var(--" + p.color + ")";
+      var openClass = (idx === 0 || filter !== "all") ? " open" : "";
+      return '' +
+        '<div class="phase-card' + openClass + '">' +
+          '<button type="button" class="phase-summary" aria-expanded="' + (openClass ? "true" : "false") + '">' +
+            '<div class="phase-summary-left">' +
+              '<div class="phase-num" style="background:' + bg + ';color:' + fg + ';">' + p.num + '</div>' +
+              '<div>' +
+                '<h3 style="font-size:17.5px;margin-bottom:2px;">' + p.title + '</h3>' +
+                '<div style="font-size:13.5px;color:var(--muted);">' + p.sub + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="phase-meta">' +
+              '<span class="tag ' + p.color + '">' + p.effort + '</span>' +
+              '<span class="phase-chevron">▾</span>' +
+            '</div>' +
+          '</button>' +
+          '<div class="phase-body">' +
+            '<div class="phase-cols">' +
+              '<div>' +
+                '<p style="font-size:14px;margin-bottom:12px;"><strong>Goal:</strong> ' + p.goal + '</p>' +
+                '<ol class="step-list">' + p.steps.map(function(s){ return '<li>' + s + '</li>'; }).join("") + '</ol>' +
+              '</div>' +
+              '<div class="dod-box">' +
+                '<div><h4>Definition of Done</h4><p>' + p.dod + '</p></div>' +
+                '<div><h4>Verification Command</h4><div class="cmd-block">' + p.cmd + '</div></div>' +
+                '<div><h4>Key Risk &amp; Mitigation</h4><p>' + p.risk + '</p></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    }).join("");
+
+    list.querySelectorAll(".phase-summary").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var card = btn.closest(".phase-card");
+        var isOpen = card.classList.toggle("open");
+        btn.setAttribute("aria-expanded", String(isOpen));
+      });
+    });
+  }
+
+  document.getElementById("phaseFilters").querySelectorAll("button").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      document.getElementById("phaseFilters").querySelectorAll("button").forEach(function(b) { b.classList.remove("selected"); });
+      btn.classList.add("selected");
+      renderRoadmap(btn.getAttribute("data-filter"));
+    });
+  });
+
+  /* ── Interactive Review & Decision Sheet ────────────────────────────────── */
+  var REV = {
+    brand: "Mizan (مِيزان)",
+    theme: "Follow System (Limestone / Obsidian)",
+    phases: { P0: "Must", P1: "Must", P2: "Must", P3: "Must", P4: "Must", P5: "Must", P6: "Later" },
+    banks: ["CIB", "InstaPay", "Telda", "NBE (Al Ahly)"]
+  };
+
+  function renderReviewPhases() {
+    var container = document.getElementById("revPhases");
+    container.innerHTML = PHASES.map(function(p) {
+      var st = REV.phases[p.num];
+      return '<div class="phase-check-row">' +
+        '<span><strong>' + p.num + '</strong> · ' + p.title + '</span>' +
+        '<div class="phase-status-seg" data-rphase="' + p.num + '">' +
+          '<button type="button" data-st="Must" class="' + (st === "Must" ? "sel-must" : "") + '">Must</button>' +
+          '<button type="button" data-st="Later" class="' + (st === "Later" ? "sel-later" : "") + '">Later</button>' +
+          '<button type="button" data-st="Skip" class="' + (st === "Skip" ? "sel-skip" : "") + '">Skip</button>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+
+    container.querySelectorAll("[data-rphase] button").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var pn = btn.parentElement.getAttribute("data-rphase");
+        REV.phases[pn] = btn.getAttribute("data-st");
+        renderReviewPhases();
+        updateReviewOutput();
+      });
+    });
+  }
+
+  function bindSingleRev(id, key) {
+    document.getElementById(id).querySelectorAll("button").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        document.getElementById(id).querySelectorAll("button").forEach(function(b) { b.classList.remove("selected"); });
+        btn.classList.add("selected");
+        REV[key] = btn.getAttribute("data-val");
+        updateReviewOutput();
+      });
+    });
+  }
+  bindSingleRev("revBrand", "brand");
+  bindSingleRev("revTheme", "theme");
+
+  document.getElementById("revBanks").querySelectorAll("button").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var val = btn.getAttribute("data-val");
+      var idx = REV.banks.indexOf(val);
+      if (idx >= 0) { REV.banks.splice(idx, 1); btn.classList.remove("selected"); }
+      else { REV.banks.push(val); btn.classList.add("selected"); }
+      updateReviewOutput();
+    });
+  });
+  document.getElementById("revNotes").addEventListener("input", updateReviewOutput);
+
+  function updateReviewOutput() {
+    var notes = (document.getElementById("revNotes").value || "").trim();
+    var mustList = [], laterList = [], skipList = [];
+    PHASES.forEach(function(p) {
+      var st = REV.phases[p.num];
+      if (st === "Must") mustList.push(p.num);
+      else if (st === "Later") laterList.push(p.num);
+      else skipList.push(p.num);
+    });
+    var text = [
+      "## Daylo v2 Plan — Owner Review Sign-Off",
+      "- **Brand Identity:** " + REV.brand,
+      "- **Default Theme:** " + REV.theme,
+      "- **Must-Have Phases:** " + (mustList.join(", ") || "None"),
+      "- **Later Phases:** " + (laterList.join(", ") || "None"),
+      "- **Skipped Phases:** " + (skipList.join(", ") || "None"),
+      "- **Egyptian Bank/Wallet Parsers:** " + (REV.banks.join(", ") || "None"),
+      notes ? "- **Notes:** " + notes : "- **Notes:** (none)"
+    ].join("\n");
+    document.getElementById("revOutput").textContent = text;
+  }
+
+  document.getElementById("copyBriefBtn").addEventListener("click", function() {
+    var text = document.getElementById("revOutput").textContent;
+    var fb = document.getElementById("copyFeedback");
+    var done = function() {
+      fb.textContent = "Copied! Paste it right back into chat.";
+      setTimeout(function() { fb.textContent = ""; }, 2800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function() { fallbackCopy(text, done); });
+    } else {
+      fallbackCopy(text, done);
+    }
+  });
+
+  function fallbackCopy(text, cb) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); cb(); } catch (e) {
+      document.getElementById("copyFeedback").textContent = "Select & copy the text box above manually.";
+    }
+    document.body.removeChild(ta);
+  }
+
+  /* ── Initial Render ─────────────────────────────────────────────────────── */
+  renderPhone();
+  renderRoadmap("all");
+  renderReviewPhases();
+  updateReviewOutput();
+})();
+</script>
+</body>
+</html>
