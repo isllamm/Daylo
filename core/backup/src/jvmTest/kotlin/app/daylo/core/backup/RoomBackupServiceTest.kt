@@ -18,6 +18,7 @@ import app.daylo.core.database.bill.BillEntity
 import app.daylo.core.database.book.BookEntity
 import app.daylo.core.database.buildDayloDatabase
 import app.daylo.core.database.category.CategoryEntity
+import app.daylo.core.database.expense.CapturedTransactionEntity
 import app.daylo.core.database.expense.ExpenseEntity
 import app.daylo.core.database.medicine.DoseLogEntity
 import app.daylo.core.database.medicine.MedicineEntity
@@ -27,6 +28,10 @@ import app.daylo.core.database.note.NoteTagEntity
 import app.daylo.core.database.note.TagEntity
 import app.daylo.core.database.prayer.PrayerLogEntity
 import app.daylo.core.database.reminder.ReminderSnoozeEntity
+import app.daylo.core.database.rituals.DailyTaskEntity
+import app.daylo.core.database.rituals.FocusSessionEntity
+import app.daylo.core.database.rituals.HabitEntity
+import app.daylo.core.database.rituals.HabitLogEntity
 import app.daylo.core.database.savings.SavingsEntryEntity
 import app.daylo.core.database.savings.SavingsGoalEntity
 import app.daylo.core.database.seed.DatabaseSeeder
@@ -34,6 +39,7 @@ import app.daylo.core.database.water.WaterEntryEntity
 import app.daylo.core.database.workout.ExerciseEntity
 import app.daylo.core.database.workout.WorkoutEntity
 import app.daylo.core.database.workout.WorkoutSetEntity
+import app.daylo.core.database.workout.WorkoutTemplateEntity
 import app.daylo.core.datastore.SETTINGS_FILE_NAME
 import app.daylo.core.datastore.SettingsFile
 import app.daylo.core.datastore.createSettingsDataStore
@@ -81,10 +87,11 @@ class RoomBackupServiceTest {
 
         suspend fun tables() = listOf(
             dao.categories(), dao.medicines(), dao.medicineSchedules(), dao.doseLogs(), dao.waterEntries(),
-            dao.bills(), dao.expenses(), dao.savingsGoals(), dao.savingsEntries(),
-            dao.books(), dao.notes(), dao.exercises(), dao.workouts(), dao.prayerLogs(),
-            // Not counted as items: tags, their links and single sets.
-            dao.tags(), dao.noteTags(), dao.workoutSets(),
+            dao.bills(), dao.expenses(), dao.capturedTransactions(), dao.savingsGoals(), dao.savingsEntries(),
+            dao.books(), dao.notes(), dao.exercises(), dao.workouts(), dao.workoutTemplates(),
+            dao.prayerLogs(), dao.dailyTasks(), dao.habits(), dao.focusSessions(),
+            // Not counted as items: tags, their links, habit logs, and single sets.
+            dao.tags(), dao.noteTags(), dao.habitLogs(), dao.workoutSets(),
         )
 
         suspend fun settingsMap(): Map<String, Any> = settings.data.first().asMap().mapKeys { it.key.name }
@@ -107,7 +114,7 @@ class RoomBackupServiceTest {
         val restored = iphone.backup.restore(file, PASSPHRASE)
 
         assertEquals(android.tables(), iphone.tables())
-        assertEquals(android.tables().dropLast(3).sumOf { it.size }, restored.itemCount)
+        assertEquals(android.tables().dropLast(4).sumOf { it.size }, restored.itemCount)
         // The search index is rebuilt with the notes: one word finds the saved link again.
         assertEquals(listOf(1L), iphone.database.noteDao().observe("kotlin*", null).first().map { it.id })
         assertEquals(listOf(2L), iphone.database.noteDao().observe("سياره*", "home").first().map { it.id })
@@ -313,6 +320,19 @@ class RoomBackupServiceTest {
             ),
         )
         dao.insertPrayerLogs(listOf(PrayerLogEntity(id = 1, date = 20_430, prayer = "Fajr", prayedAt = 17)))
+        dao.insertCapturedTransactions(
+            listOf(
+                CapturedTransactionEntity(
+                    id = 1, dedupeKey = "cib:1", provider = "CIB", merchant = "Starbucks",
+                    amountPiasters = 11_500, suggestedCategoryKey = "food", date = 20_430, capturedAt = 18,
+                ),
+            ),
+        )
+        dao.insertDailyTasks(listOf(DailyTaskEntity(id = 1, title = "Review deck", date = 20_430, anchorPrayer = "Dhuhr", createdAt = 19)))
+        dao.insertHabits(listOf(HabitEntity(id = 1, name = "Morning Adhkar", weeklyTarget = 7, createdAt = 20)))
+        dao.insertHabitLogs(listOf(HabitLogEntity(id = 1, habitId = 1, date = 20_430, loggedAt = 21)))
+        dao.insertFocusSessions(listOf(FocusSessionEntity(id = 1, label = "Deep work", durationMinutes = 25, date = 20_430, completedAt = 22)))
+        dao.insertWorkoutTemplates(listOf(WorkoutTemplateEntity(id = 1, name = "Push Day", exerciseIdsCsv = "1,2", createdAt = 23)))
         settings.edit {
             it[stringPreferencesKey("language")] = "Arabic"
             it[intPreferencesKey("water_goal_ml")] = 3_000

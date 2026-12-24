@@ -13,6 +13,8 @@ import app.daylo.core.database.book.BookDao
 import app.daylo.core.database.book.BookEntity
 import app.daylo.core.database.category.CategoryDao
 import app.daylo.core.database.category.CategoryEntity
+import app.daylo.core.database.expense.CapturedTransactionDao
+import app.daylo.core.database.expense.CapturedTransactionEntity
 import app.daylo.core.database.expense.ExpenseDao
 import app.daylo.core.database.expense.ExpenseEntity
 import app.daylo.core.database.medicine.DoseLogDao
@@ -29,6 +31,11 @@ import app.daylo.core.database.prayer.PrayerLogDao
 import app.daylo.core.database.prayer.PrayerLogEntity
 import app.daylo.core.database.reminder.ReminderSnoozeDao
 import app.daylo.core.database.reminder.ReminderSnoozeEntity
+import app.daylo.core.database.rituals.DailyTaskEntity
+import app.daylo.core.database.rituals.FocusSessionEntity
+import app.daylo.core.database.rituals.HabitEntity
+import app.daylo.core.database.rituals.HabitLogEntity
+import app.daylo.core.database.rituals.RitualsDao
 import app.daylo.core.database.savings.SavingsDao
 import app.daylo.core.database.savings.SavingsEntryEntity
 import app.daylo.core.database.savings.SavingsGoalEntity
@@ -38,6 +45,8 @@ import app.daylo.core.database.workout.ExerciseEntity
 import app.daylo.core.database.workout.WorkoutDao
 import app.daylo.core.database.workout.WorkoutEntity
 import app.daylo.core.database.workout.WorkoutSetEntity
+import app.daylo.core.database.workout.WorkoutTemplateDao
+import app.daylo.core.database.workout.WorkoutTemplateEntity
 import kotlin.coroutines.CoroutineContext
 
 /**
@@ -67,6 +76,12 @@ import kotlin.coroutines.CoroutineContext
         WorkoutEntity::class,
         WorkoutSetEntity::class,
         PrayerLogEntity::class,
+        CapturedTransactionEntity::class,
+        DailyTaskEntity::class,
+        HabitEntity::class,
+        HabitLogEntity::class,
+        FocusSessionEntity::class,
+        WorkoutTemplateEntity::class,
     ],
     version = DATABASE_VERSION,
     exportSchema = true,
@@ -85,6 +100,8 @@ import kotlin.coroutines.CoroutineContext
         AutoMigration(from = 6, to = 7),
         // Version 8 adds prayer_log for daily prayer tracking.
         AutoMigration(from = 7, to = 8),
+        // Version 9 adds captured_tx, daily_task, habit, habit_log, focus_session, and workout_template.
+        AutoMigration(from = 8, to = 9),
     ],
 )
 @ConstructedBy(AppDatabaseConstructor::class)
@@ -100,7 +117,10 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun bookDao(): BookDao
     abstract fun noteDao(): NoteDao
     abstract fun workoutDao(): WorkoutDao
+    abstract fun workoutTemplateDao(): WorkoutTemplateDao
     abstract fun prayerLogDao(): PrayerLogDao
+    abstract fun capturedTransactionDao(): CapturedTransactionDao
+    abstract fun ritualsDao(): RitualsDao
     abstract fun backupDao(): BackupDao
 }
 
@@ -113,7 +133,7 @@ expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {
 const val DATABASE_NAME = "daylo.db"
 
 /** Raise it with every schema change. Backup files remember it, so a newer backup is never loaded into older tables. */
-const val DATABASE_VERSION = 8
+const val DATABASE_VERSION = 9
 
 /** Same driver and threads on every platform: the bundled SQLite, queries off the main thread. */
 fun RoomDatabase.Builder<AppDatabase>.buildDayloDatabase(queryContext: CoroutineContext): AppDatabase =

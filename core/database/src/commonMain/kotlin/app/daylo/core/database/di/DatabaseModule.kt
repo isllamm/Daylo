@@ -22,6 +22,9 @@ val databaseModule = module {
     factory { get<AppDatabase>().bookDao() }
     factory { get<AppDatabase>().noteDao() }
     factory { get<AppDatabase>().workoutDao() }
+    factory { get<AppDatabase>().workoutTemplateDao() }
     factory { get<AppDatabase>().prayerLogDao() }
+    factory { get<AppDatabase>().capturedTransactionDao() }
+    factory { get<AppDatabase>().ritualsDao() }
     factory { get<AppDatabase>().backupDao() }
 }

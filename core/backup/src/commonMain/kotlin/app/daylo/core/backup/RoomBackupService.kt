@@ -69,6 +69,7 @@ class RoomBackupService(
                 waterEntries = dao.waterEntries(),
                 bills = dao.bills(),
                 expenses = dao.expenses(),
+                capturedTransactions = dao.capturedTransactions(),
                 savingsGoals = dao.savingsGoals(),
                 savingsEntries = dao.savingsEntries(),
                 books = dao.books(),
@@ -78,7 +79,12 @@ class RoomBackupService(
                 exercises = dao.exercises(),
                 workouts = dao.workouts(),
                 workoutSets = dao.workoutSets(),
+                workoutTemplates = dao.workoutTemplates(),
                 prayerLogs = dao.prayerLogs(),
+                dailyTasks = dao.dailyTasks(),
+                habits = dao.habits(),
+                habitLogs = dao.habitLogs(),
+                focusSessions = dao.focusSessions(),
             )
         }
         return tables.copy(settings = readSettings())
@@ -105,6 +111,7 @@ class RoomBackupService(
                 dao.clearMedicineSchedules()
                 dao.clearMedicines()
                 dao.clearWaterEntries()
+                dao.clearCapturedTransactions()
                 dao.clearExpenses()
                 dao.clearBills()
                 dao.clearSavingsEntries()
@@ -117,8 +124,13 @@ class RoomBackupService(
                 dao.clearTags()
                 dao.clearWorkoutSets()
                 dao.clearWorkouts()
+                dao.clearWorkoutTemplates()
                 dao.clearExercises()
                 dao.clearPrayerLogs()
+                dao.clearHabitLogs()
+                dao.clearHabits()
+                dao.clearDailyTasks()
+                dao.clearFocusSessions()
                 // Parents before children.
                 dao.insertCategories(snapshot.categories)
                 dao.insertMedicines(snapshot.medicines)
@@ -127,6 +139,7 @@ class RoomBackupService(
                 dao.insertWaterEntries(snapshot.waterEntries)
                 dao.insertBills(snapshot.bills)
                 dao.insertExpenses(snapshot.expenses)
+                dao.insertCapturedTransactions(snapshot.capturedTransactions)
                 dao.insertSavingsGoals(snapshot.savingsGoals)
                 dao.insertSavingsEntries(snapshot.savingsEntries)
                 dao.insertBooks(snapshot.books)
@@ -136,7 +149,12 @@ class RoomBackupService(
                 dao.insertExercises(snapshot.exercises)
                 dao.insertWorkouts(snapshot.workouts)
                 dao.insertWorkoutSets(snapshot.workoutSets)
+                dao.insertWorkoutTemplates(snapshot.workoutTemplates)
                 dao.insertPrayerLogs(snapshot.prayerLogs)
+                dao.insertDailyTasks(snapshot.dailyTasks)
+                dao.insertHabits(snapshot.habits)
+                dao.insertHabitLogs(snapshot.habitLogs)
+                dao.insertFocusSessions(snapshot.focusSessions)
                 // Rows the app needs (built-in categories) come back if the file had none.
                 seeders.forEach { it.seed() }
             }

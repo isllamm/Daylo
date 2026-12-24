@@ -6,9 +6,11 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import app.daylo.core.common.settings.AppLanguage
 import app.daylo.core.common.settings.AppSettings
 import app.daylo.core.common.settings.AppTheme
+import app.daylo.core.common.settings.HomeModule
 import app.daylo.core.common.settings.SettingsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -27,9 +29,14 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
     override val settings: Flow<AppSettings> = dataStore.data
         .catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error }
         .map { preferences ->
+            val hidden = preferences[HIDDEN_MODULES]
+                .orEmpty()
+                .mapNotNull { name -> HomeModule.entries.firstOrNull { it.name == name } }
+                .toSet()
             AppSettings(
                 language = preferences[LANGUAGE].toEnum(AppLanguage.System),
                 theme = preferences[THEME].toEnum(AppTheme.System),
+                hiddenModules = hidden,
             )
         }
         .distinctUntilChanged()
@@ -42,9 +49,17 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
         dataStore.edit { it[THEME] = theme.name }
     }
 
+    override suspend fun setModuleHidden(module: HomeModule, hidden: Boolean) {
+        dataStore.edit { prefs ->
+            val current = prefs[HIDDEN_MODULES].orEmpty()
+            prefs[HIDDEN_MODULES] = if (hidden) current + module.name else current - module.name
+        }
+    }
+
     private companion object {
         val LANGUAGE = stringPreferencesKey("language")
         val THEME = stringPreferencesKey("theme")
+        val HIDDEN_MODULES = stringSetPreferencesKey("hidden_modules")
     }
 }
 
