@@ -9,13 +9,16 @@ import app.daylo.feature.workout.domain.model.LoggedSet
 import app.daylo.feature.workout.domain.model.SetAmount
 import app.daylo.feature.workout.domain.model.Workout
 import app.daylo.feature.workout.domain.model.WorkoutSummary
+import app.daylo.feature.workout.domain.model.WorkoutTemplate
 import app.daylo.feature.workout.domain.repository.WorkoutRepository
+import app.daylo.feature.workout.domain.repository.WorkoutTemplateRepository
 import app.daylo.feature.workout.domain.rules.WorkoutRules
 import app.daylo.feature.workout.domain.usecase.DeleteSetUseCase
 import app.daylo.feature.workout.domain.usecase.FinishWorkoutUseCase
 import app.daylo.feature.workout.domain.usecase.GetLastSetUseCase
 import app.daylo.feature.workout.domain.usecase.GetOrCreateSuggestedExerciseUseCase
 import app.daylo.feature.workout.domain.usecase.GetWorkoutUseCase
+import app.daylo.feature.workout.domain.usecase.IsPersonalRecordUseCase
 import app.daylo.feature.workout.domain.usecase.LogSetUseCase
 import app.daylo.feature.workout.domain.usecase.ObserveExerciseSetsUseCase
 import app.daylo.feature.workout.domain.usecase.ObserveExercisesUseCase
@@ -23,7 +26,9 @@ import app.daylo.feature.workout.domain.usecase.ObserveOpenWorkoutUseCase
 import app.daylo.feature.workout.domain.usecase.ObserveRecentWorkoutsUseCase
 import app.daylo.feature.workout.domain.usecase.ObserveRestSecondsUseCase
 import app.daylo.feature.workout.domain.usecase.ObserveWorkoutSetsUseCase
+import app.daylo.feature.workout.domain.usecase.ObserveWorkoutTemplatesUseCase
 import app.daylo.feature.workout.domain.usecase.SetRestSecondsUseCase
+import app.daylo.feature.workout.domain.usecase.StartRoutinePresetUseCase
 import app.daylo.feature.workout.domain.usecase.StartWorkoutUseCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -37,6 +42,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDateTime
 
@@ -54,6 +60,7 @@ class WorkoutLogStoreTest {
             getLastSet = GetLastSetUseCase(repository),
             getOrCreateSuggestedExercise = GetOrCreateSuggestedExerciseUseCase(repository),
             logSet = LogSetUseCase(repository, clock),
+            isPersonalRecord = IsPersonalRecordUseCase(repository),
             deleteSetUseCase = DeleteSetUseCase(repository),
             finishWorkout = FinishWorkoutUseCase(repository, clock),
             observeRestSeconds = ObserveRestSecondsUseCase(repository),
@@ -179,7 +186,15 @@ class WorkoutLogStoreTest {
             observeOpenWorkout = ObserveOpenWorkoutUseCase(repository),
             observeWorkoutSets = ObserveWorkoutSetsUseCase(repository),
             observeExerciseSets = ObserveExerciseSetsUseCase(repository),
+            observeTemplates = ObserveWorkoutTemplatesUseCase(
+                object : WorkoutTemplateRepository {
+                    override fun observeTemplates(): Flow<List<WorkoutTemplate>> = flowOf(emptyList())
+                    override suspend fun saveTemplate(name: String, exerciseIds: List<Long>) = 1L
+                    override suspend fun deleteTemplate(id: Long) = Unit
+                },
+            ),
             startWorkout = StartWorkoutUseCase(repository, clock),
+            startRoutinePreset = StartRoutinePresetUseCase(repository, clock),
             clock = clock,
         ).apply { attach(backgroundScope) }
         assertEquals(bench, page.state.value.chartExerciseId)

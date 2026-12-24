@@ -7,6 +7,7 @@ import app.daylo.feature.workout.domain.model.LoggedSet
 import app.daylo.feature.workout.domain.model.SetAmount
 import app.daylo.feature.workout.domain.model.Workout
 import app.daylo.feature.workout.domain.model.WorkoutSummary
+import app.daylo.feature.workout.domain.model.WorkoutTemplate
 import app.daylo.feature.workout.domain.rules.WorkoutRules
 import kotlin.time.Instant
 
@@ -22,6 +23,7 @@ data class WorkoutState(
     /** Best set per week, oldest first (grams, reps or seconds, by the exercise type). */
     val chart: List<Int> = emptyList(),
     val recent: List<WorkoutSummary> = emptyList(),
+    val templates: List<WorkoutTemplate> = emptyList(),
     val starting: Boolean = false,
 ) {
     val chartExercise: Exercise? get() = exercises.firstOrNull { it.id == chartExerciseId }
@@ -35,6 +37,8 @@ data class WorkoutState(
 sealed interface WorkoutIntent {
     /** Starts a workout, or goes back to the open one. */
     data object Start : WorkoutIntent
+    data class StartPreset(val exercises: List<Pair<String, ExerciseType>>) : WorkoutIntent
+    data class StartTemplate(val templateId: Long) : WorkoutIntent
     data class ShowProgress(val exerciseId: Long) : WorkoutIntent
     data class OpenHistory(val workoutId: Long) : WorkoutIntent
     data object AddExercise : WorkoutIntent
@@ -69,6 +73,8 @@ data class WorkoutLogState(
     /** When the rest after the last set ends; null when no rest is running. */
     val restUntil: Instant? = null,
     val saving: Boolean = false,
+    val lastLoggedWasPr: Boolean = false,
+    val prPopToggle: Boolean = false,
     val confirmFinish: Boolean = false,
 ) {
     val selected: Exercise? get() = exercises.firstOrNull { it.id == selectedId }
@@ -116,6 +122,7 @@ sealed interface WorkoutLogIntent {
 
 sealed interface WorkoutLogEffect {
     data object SetLogged : WorkoutLogEffect
+    data object PersonalRecord : WorkoutLogEffect
     /** [kept] is false when the workout had no sets and was dropped. */
     data class Finished(val kept: Boolean) : WorkoutLogEffect
     data object NewExercise : WorkoutLogEffect

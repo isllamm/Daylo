@@ -119,4 +119,11 @@
         <item quantity="one">Its %1$s set is removed from your history too.</item>
         <item quantity="other">Its %1$s sets are removed from your history too.</item>
     </plurals>
+    <string name="workout_routines_title">Quick routines</string>
+    <string name="workout_routine_push">Push</string>
+    <string name="workout_routine_pull">Pull</string>
+    <string name="workout_routine_legs">Legs</string>
+    <string name="workout_routine_full_body">Full body</string>
+    <string name="workout_pr_badge">New PR!</string>
+    <string name="workout_pr_toast">New personal record!</string>
 </resources>

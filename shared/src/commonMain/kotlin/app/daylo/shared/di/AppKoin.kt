@@ -20,6 +20,7 @@ import app.daylo.feature.assistant.presentation.di.assistantPresentationModule
 import app.daylo.feature.bills.data.di.billsDataModule
 import app.daylo.feature.bills.presentation.di.billsPresentationModule
 import app.daylo.feature.expenses.data.di.expensesDataModule
+import app.daylo.feature.expenses.data.di.platformExpensesDataModule
 import app.daylo.feature.expenses.presentation.di.expensesPresentationModule
 import app.daylo.feature.medicine.data.di.medicineDataModule
 import app.daylo.feature.medicine.presentation.di.medicinePresentationModule
@@ -29,6 +30,8 @@ import app.daylo.feature.prayer.data.di.prayerDataModule
 import app.daylo.feature.prayer.presentation.di.prayerPresentationModule
 import app.daylo.feature.reading.data.di.readingDataModule
 import app.daylo.feature.reading.presentation.di.readingPresentationModule
+import app.daylo.feature.rituals.data.di.ritualsDataModule
+import app.daylo.feature.rituals.presentation.di.ritualsPresentationModule
 import app.daylo.feature.savings.data.di.savingsDataModule
 import app.daylo.feature.savings.presentation.di.savingsPresentationModule
 import app.daylo.feature.settings.data.di.settingsDataModule
@@ -46,7 +49,7 @@ import org.koin.dsl.module
 
 val sharedModule = module {
     single<ReminderSystemTexts> { AppReminderTexts(get()) }
-    single { TodaySummarySource(get(), get(), get(), get(), get(), get()) }
+    single { TodaySummarySource(get(), get(), get(), get(), get(), get(), get()) }
 }
 
 fun appModules(defaultAiApiKey: String? = null): List<Module> = listOf(
@@ -70,6 +73,7 @@ fun appModules(defaultAiApiKey: String? = null): List<Module> = listOf(
     waterPresentationModule,
     workoutDataModule,
     workoutPresentationModule,
+    platformExpensesDataModule,
     expensesDataModule,
     expensesPresentationModule,
     billsDataModule,
@@ -82,6 +86,8 @@ fun appModules(defaultAiApiKey: String? = null): List<Module> = listOf(
     notesPresentationModule,
     prayerDataModule,
     prayerPresentationModule,
+    ritualsDataModule,
+    ritualsPresentationModule,
     todayDataModule,
     todayPresentationModule,
     settingsDataModule,

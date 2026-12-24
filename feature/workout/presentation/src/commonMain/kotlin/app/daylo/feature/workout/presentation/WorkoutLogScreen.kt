@@ -36,6 +36,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.daylo.core.designsystem.component.DayloCard
+import app.daylo.core.designsystem.component.DayloChip
 import app.daylo.core.designsystem.component.DayloChoiceChip
 import app.daylo.core.designsystem.component.DayloIconButton
 import app.daylo.core.designsystem.component.DayloIcons
@@ -49,9 +50,11 @@ import app.daylo.core.designsystem.component.DayloTile
 import app.daylo.core.designsystem.component.DayloTopBar
 import app.daylo.core.designsystem.component.LocalDayloNumbers
 import app.daylo.core.designsystem.component.LocalDayloToast
+import app.daylo.core.designsystem.component.dayloPop
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
+import app.daylo.core.designsystem.theme.accent
 import app.daylo.core.ui.CollectEffects
 import app.daylo.core.ui.LocalAppLocale
 import app.daylo.feature.workout.domain.model.Exercise
@@ -74,6 +77,8 @@ import app.daylo.feature.workout.presentation.resources.workout_new_exercise
 import app.daylo.feature.workout.presentation.resources.workout_no_sets
 import app.daylo.feature.workout.presentation.resources.workout_open_started
 import app.daylo.feature.workout.presentation.resources.workout_pick
+import app.daylo.feature.workout.presentation.resources.workout_pr_badge
+import app.daylo.feature.workout.presentation.resources.workout_pr_toast
 import app.daylo.feature.workout.presentation.resources.workout_repeat
 import app.daylo.feature.workout.presentation.resources.workout_reps_label
 import app.daylo.feature.workout.presentation.resources.workout_rest
@@ -121,6 +126,7 @@ fun WorkoutLogRoute(
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             WorkoutLogEffect.SetLogged -> haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            WorkoutLogEffect.PersonalRecord -> toast.show(getString(Res.string.workout_pr_toast))
             is WorkoutLogEffect.Finished -> {
                 toast.show(getString(if (effect.kept) Res.string.workout_finished else Res.string.workout_dropped))
                 onDone()
@@ -187,6 +193,16 @@ fun WorkoutLogScreen(
             item { RestTile(secondsLeft = secondsLeft(until - now), onIntent = onIntent) }
         }
 
+        if (state.lastLoggedWasPr) {
+            item {
+                DayloChip(
+                    text = stringResource(Res.string.workout_pr_badge),
+                    color = Daylo.colors.amber,
+                    modifier = Modifier.dayloPop(state.prPopToggle, listOf(Daylo.colors.amber, Daylo.colors.sage)),
+                )
+            }
+        }
+
         item { DayloSectionLabel(stringResource(Res.string.workout_pick)) }
         item {
             if (state.exercises.isEmpty()) {
@@ -212,37 +228,37 @@ fun WorkoutLogScreen(
 private fun RestTile(secondsLeft: Int, onIntent: (WorkoutLogIntent) -> Unit) {
     val numbers = LocalDayloNumbers.current
     val step = numbers(WorkoutRules.REST_STEP.toLong())
-    DayloTile(color = DayloSection.Workout.color) {
-        DayloText(stringResource(Res.string.workout_rest), style = Daylo.type.label, color = DayloPalette.Ink)
+    DayloTile(color = DayloSection.Workout.accent()) {
+        DayloText(stringResource(Res.string.workout_rest), style = Daylo.type.label, color = Daylo.colors.textMuted)
         if (secondsLeft <= 0) {
-            DayloText(stringResource(Res.string.workout_rest_over), style = Daylo.type.title, color = DayloPalette.Ink)
+            DayloText(stringResource(Res.string.workout_rest_over), style = Daylo.type.title)
             DayloPillButton(
                 text = stringResource(Res.string.workout_rest_close),
                 onClick = { onIntent(WorkoutLogIntent.SkipRest) },
-                color = DayloPalette.White,
+                color = Daylo.colors.surfaceAlt,
                 compact = true,
                 modifier = Modifier.padding(top = 8.dp),
             )
             return@DayloTile
         }
-        DayloText(clockSeconds(secondsLeft), style = Daylo.type.display, color = DayloPalette.Ink, maxLines = 1)
+        DayloText(clockSeconds(secondsLeft), style = Daylo.type.display, maxLines = 1)
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             DayloIconButton(
                 icon = DayloIcons.Minus,
                 contentDescription = stringResource(Res.string.workout_rest_less, step),
                 onClick = { onIntent(WorkoutLogIntent.RestShorter) },
-                color = DayloPalette.White,
+                color = Daylo.colors.surfaceAlt,
             )
             DayloIconButton(
                 icon = DayloIcons.Plus,
                 contentDescription = stringResource(Res.string.workout_rest_more, step),
                 onClick = { onIntent(WorkoutLogIntent.RestLonger) },
-                color = DayloPalette.White,
+                color = Daylo.colors.surfaceAlt,
             )
             DayloPillButton(
                 text = stringResource(Res.string.workout_rest_skip),
                 onClick = { onIntent(WorkoutLogIntent.SkipRest) },
-                color = DayloPalette.White,
+                color = Daylo.colors.surfaceAlt,
                 compact = true,
             )
         }

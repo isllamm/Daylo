@@ -26,7 +26,7 @@ class ArchitectureTest {
     @Test
     fun rulesSeeTheWholeApp() {
         val prefixes = listOf(
-            "Today", "Prayer", "PrayerSettings", "Settings", "AiSettings", "Assistant", "Backup",
+            "Today", "Prayer", "PrayerSettings", "Rituals", "Settings", "AiSettings", "Assistant", "Backup",
             "Medicine", "MedicineDetail", "MedicineEdit",
             "Water", "WaterSettings",
             "Expenses", "ExpenseEdit",
@@ -45,7 +45,7 @@ class ArchitectureTest {
         kotlin.test.assertTrue(storeNames.containsAll(expectedStores), "Stores found: $storeNames")
 
         listOf(
-            "today", "prayer", "settings", "medicine", "water", "expenses",
+            "today", "prayer", "rituals", "settings", "medicine", "water", "expenses",
             "bills", "savings", "reading", "notes", "workout", "assistant",
         ).forEach { feature ->
             kotlin.test.assertTrue(
@@ -61,7 +61,7 @@ class ArchitectureTest {
                 "Presentation files of $feature not found",
             )
         }
-        listOf("prayer", "medicine", "water", "expenses", "bills", "reading", "notes", "savings", "workout", "assistant").forEach { feature ->
+        listOf("prayer", "rituals", "medicine", "water", "expenses", "bills", "reading", "notes", "savings", "workout", "assistant").forEach { feature ->
             kotlin.test.assertTrue(appFiles.any { "/feature/$feature/api/" in it.path }, "Api files of $feature not found")
         }
         kotlin.test.assertTrue(appFiles.any { "/core/backup/" in it.path }, "Backup files not found")

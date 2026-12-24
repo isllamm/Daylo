@@ -53,6 +53,8 @@ import app.daylo.feature.prayer.presentation.settings.PrayerSettingsViewModel
 import app.daylo.feature.reading.api.ReadingAssistantApi
 import app.daylo.feature.reading.presentation.BookEditViewModel
 import app.daylo.feature.reading.presentation.ReadingViewModel
+import app.daylo.feature.rituals.api.RitualsToday
+import app.daylo.feature.rituals.presentation.RitualsViewModel
 import app.daylo.feature.savings.api.SavingsAssistantApi
 import app.daylo.feature.savings.presentation.SavingsGoalEditViewModel
 import app.daylo.feature.savings.presentation.SavingsGoalViewModel
@@ -156,6 +158,7 @@ class KoinGraphTest {
             assertNotNull(koin.get<SavingsAssistantApi>())
             assertNotNull(koin.get<WorkoutAssistantApi>())
             assertNotNull(koin.get<PrayerToday>())
+            assertNotNull(koin.get<RitualsToday>())
 
             assertEquals(
                 setOf("medicine", "water", "bill", "backup", "prayer"),
@@ -167,6 +170,7 @@ class KoinGraphTest {
             resolveVm(TodayViewModel::class) { koin.get() }
             resolveVm(PrayerViewModel::class) { koin.get() }
             resolveVm(PrayerSettingsViewModel::class) { koin.get() }
+            resolveVm(RitualsViewModel::class) { koin.get() }
             resolveVm(SettingsViewModel::class) { koin.get() }
             resolveVm(AiSettingsViewModel::class) { koin.get() }
             resolveVm(BackupViewModel::class) { koin.get() }

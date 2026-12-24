@@ -143,4 +143,11 @@
         <item quantity="many">تُحذف مجموعاته الـ%1$s من السجل أيضًا.</item>
         <item quantity="other">تُحذف مجموعاته الـ%1$s من السجل أيضًا.</item>
     </plurals>
+    <string name="workout_routines_title">روتين سريع</string>
+    <string name="workout_routine_push">دفع</string>
+    <string name="workout_routine_pull">سحب</string>
+    <string name="workout_routine_legs">أرجل</string>
+    <string name="workout_routine_full_body">جسم كامل</string>
+    <string name="workout_pr_badge">رقم قياسي جديد!</string>
+    <string name="workout_pr_toast">مبروك! رقم قياسي جديد</string>
 </resources>

@@ -39,10 +39,11 @@ class TodaySummaryTest {
             prayedCount = 2,
             obligatoryCount = 5,
         )
-        val summary = TodaySummary.of(today, locked = false, medicine, water, bills = emptyList(), prayer = prayerSummary)
+        val summary = TodaySummary.of(today, locked = false, medicine, water, bills = emptyList(), prayer = prayerSummary, safeToday = Money.pounds(350))
         assertEquals(NextDose("Iron", LocalTime(14, 0)), summary.nextDose)
         assertEquals(1_250, summary.waterMl)
         assertEquals(PrayerName.Asr, summary.nextPrayer?.prayer)
+        assertEquals(Money.pounds(350), summary.safeToday)
     }
 
     @Test

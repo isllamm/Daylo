@@ -11,6 +11,7 @@ import app.daylo.feature.workout.domain.usecase.FinishWorkoutUseCase
 import app.daylo.feature.workout.domain.usecase.GetLastSetUseCase
 import app.daylo.feature.workout.domain.usecase.GetOrCreateSuggestedExerciseUseCase
 import app.daylo.feature.workout.domain.usecase.GetWorkoutUseCase
+import app.daylo.feature.workout.domain.usecase.IsPersonalRecordUseCase
 import app.daylo.feature.workout.domain.usecase.LogSetUseCase
 import app.daylo.feature.workout.domain.usecase.ObserveExercisesUseCase
 import app.daylo.feature.workout.domain.usecase.ObserveRestSecondsUseCase
@@ -32,6 +33,7 @@ class WorkoutLogStore(
     private val getLastSet: GetLastSetUseCase,
     private val getOrCreateSuggestedExercise: GetOrCreateSuggestedExerciseUseCase,
     private val logSet: LogSetUseCase,
+    private val isPersonalRecord: IsPersonalRecordUseCase,
     private val deleteSetUseCase: DeleteSetUseCase,
     private val finishWorkout: FinishWorkoutUseCase,
     private val observeRestSeconds: ObserveRestSecondsUseCase,
@@ -129,6 +131,7 @@ class WorkoutLogStore(
         val exercise = current.selected ?: return
         if (!current.canLog) return
         reduce { copy(saving = true) }
+        val isPr = isPersonalRecord(exercise.id, current.amount, exercise.type)
         val id = try {
             logSet(workoutId, exercise, current.amount)
         } finally {
@@ -136,8 +139,16 @@ class WorkoutLogStore(
         }
         if (id == null) return
         val last = getLastSet(exercise.id)
-        reduce { copy(lastSet = last, restUntil = clock.now() + restSeconds.seconds) }
+        reduce {
+            copy(
+                lastSet = last,
+                restUntil = clock.now() + restSeconds.seconds,
+                lastLoggedWasPr = isPr,
+                prPopToggle = if (isPr) !prPopToggle else prPopToggle,
+            )
+        }
         send(WorkoutLogEffect.SetLogged)
+        if (isPr) send(WorkoutLogEffect.PersonalRecord)
     }
 
     private suspend fun deleteSet(setId: Long) {

@@ -17,9 +17,8 @@ sealed interface AppKey {
     data object TodayRoot : AppKey { override val id = "today" }
     data object PrayerRoot : AppKey { override val id = "prayer" }
     data object PrayerSettings : AppKey { override val id = "prayer-settings" }
-    data object HealthRoot : AppKey { override val id = "health" }
     data object MoneyRoot : AppKey { override val id = "money" }
-    data object LibraryRoot : AppKey { override val id = "library" }
+    data object LifeRoot : AppKey { override val id = "life" }
     data object Settings : AppKey { override val id = "settings" }
     data object AiSettings : AppKey { override val id = "ai-settings" }
     data object Gallery : AppKey { override val id = "gallery" }
@@ -98,25 +97,32 @@ sealed interface AppKey {
         private const val ASSISTANT = "assistant/"
         private const val NEW = "new"
         private const val NEW_LINK = "new-link"
-        private val fixed by lazy { listOf(TodayRoot, PrayerRoot, PrayerSettings, HealthRoot, MoneyRoot, LibraryRoot, Settings, AiSettings, Gallery, WaterSettings, Backup) }
+        private const val LEGACY_HEALTH = "health"
+        private const val LEGACY_LIBRARY = "library"
+        private val fixed by lazy {
+            listOf(TodayRoot, PrayerRoot, PrayerSettings, MoneyRoot, LifeRoot, Settings, AiSettings, Gallery, WaterSettings, Backup)
+        }
 
-        fun fromId(id: String): AppKey? = fixed.firstOrNull { it.id == id } ?: when {
-            id.startsWith(MEDICINE) -> id.removePrefix(MEDICINE).toLongOrNull()?.let(::MedicineDetail)
-            id.startsWith(MEDICINE_EDIT) -> optionalId(id.removePrefix(MEDICINE_EDIT), ::MedicineEdit)
-            id.startsWith(EXPENSE_EDIT) -> optionalId(id.removePrefix(EXPENSE_EDIT), ::ExpenseEdit)
-            id.startsWith(BILL_EDIT) -> optionalId(id.removePrefix(BILL_EDIT), ::BillEdit)
-            id.startsWith(SAVINGS_GOAL) -> id.removePrefix(SAVINGS_GOAL).toLongOrNull()?.let(::SavingsGoal)
-            id.startsWith(SAVINGS_GOAL_EDIT) -> optionalId(id.removePrefix(SAVINGS_GOAL_EDIT), ::SavingsGoalEdit)
-            id.startsWith(BOOK_EDIT) -> optionalId(id.removePrefix(BOOK_EDIT), ::BookEdit)
-            id == NOTE_EDIT + NEW_LINK -> NoteEdit(null, startAsLink = true)
-            id.startsWith(NOTE_EDIT) -> optionalId(id.removePrefix(NOTE_EDIT)) { NoteEdit(it) }
-            id.startsWith(WORKOUT_LOG) -> id.removePrefix(WORKOUT_LOG).toLongOrNull()?.let(::WorkoutLog)
-            id.startsWith(WORKOUT) -> id.removePrefix(WORKOUT).toLongOrNull()?.let(::WorkoutDetail)
-            id.startsWith(EXERCISE_EDIT) -> optionalId(id.removePrefix(EXERCISE_EDIT), ::ExerciseEdit)
-            id.startsWith(ASSISTANT) -> AssistantOrigin.entries.firstOrNull {
-                it.name.equals(id.removePrefix(ASSISTANT), ignoreCase = true)
-            }?.let(::Assistant)
-            else -> null
+        fun fromId(id: String): AppKey? = when (id) {
+            LEGACY_HEALTH, LEGACY_LIBRARY -> LifeRoot
+            else -> fixed.firstOrNull { it.id == id } ?: when {
+                id.startsWith(MEDICINE) -> id.removePrefix(MEDICINE).toLongOrNull()?.let(::MedicineDetail)
+                id.startsWith(MEDICINE_EDIT) -> optionalId(id.removePrefix(MEDICINE_EDIT), ::MedicineEdit)
+                id.startsWith(EXPENSE_EDIT) -> optionalId(id.removePrefix(EXPENSE_EDIT), ::ExpenseEdit)
+                id.startsWith(BILL_EDIT) -> optionalId(id.removePrefix(BILL_EDIT), ::BillEdit)
+                id.startsWith(SAVINGS_GOAL) -> id.removePrefix(SAVINGS_GOAL).toLongOrNull()?.let(::SavingsGoal)
+                id.startsWith(SAVINGS_GOAL_EDIT) -> optionalId(id.removePrefix(SAVINGS_GOAL_EDIT), ::SavingsGoalEdit)
+                id.startsWith(BOOK_EDIT) -> optionalId(id.removePrefix(BOOK_EDIT), ::BookEdit)
+                id == NOTE_EDIT + NEW_LINK -> NoteEdit(null, startAsLink = true)
+                id.startsWith(NOTE_EDIT) -> optionalId(id.removePrefix(NOTE_EDIT)) { NoteEdit(it) }
+                id.startsWith(WORKOUT_LOG) -> id.removePrefix(WORKOUT_LOG).toLongOrNull()?.let(::WorkoutLog)
+                id.startsWith(WORKOUT) -> id.removePrefix(WORKOUT).toLongOrNull()?.let(::WorkoutDetail)
+                id.startsWith(EXERCISE_EDIT) -> optionalId(id.removePrefix(EXERCISE_EDIT), ::ExerciseEdit)
+                id.startsWith(ASSISTANT) -> AssistantOrigin.entries.firstOrNull {
+                    it.name.equals(id.removePrefix(ASSISTANT), ignoreCase = true)
+                }?.let(::Assistant)
+                else -> null
+            }
         }
 
         /** "new" means null; anything else must be a number. */
@@ -138,21 +144,23 @@ enum class AssistantOrigin {
     Notes,
 }
 
-/** The three parts of the Health tab. */
+/** The two pillars inside the unified Life tab. */
+enum class LifePillar { Body, Mind }
+
+/** The three parts of the Body pillar. */
 enum class HealthSegment { Medicine, Water, Workout }
 
-/** The three parts of the Money tab. */
+/** The three parts of the Wealth (Money) tab. */
 enum class MoneySegment { Expenses, Bills, Savings }
 
-/** The two parts of the Library tab. */
-enum class LibrarySegment { Reading, Notes }
+/** The three parts of the Mind pillar. */
+enum class LibrarySegment { Focus, Reading, Notes }
 
 enum class Tab(val root: AppKey) {
     Today(AppKey.TodayRoot),
     Prayer(AppKey.PrayerRoot),
-    Health(AppKey.HealthRoot),
     Money(AppKey.MoneyRoot),
-    Library(AppKey.LibraryRoot),
+    Life(AppKey.LifeRoot),
 }
 
 /**
@@ -164,12 +172,15 @@ enum class Tab(val root: AppKey) {
 class AppNavigator(
     initialTab: Tab = Tab.Today,
     initialStacks: Map<Tab, List<AppKey>> = emptyMap(),
+    initialLifePillar: LifePillar = LifePillar.Body,
     initialHealthSegment: HealthSegment = HealthSegment.Medicine,
     initialMoneySegment: MoneySegment = MoneySegment.Expenses,
     initialLibrarySegment: LibrarySegment = LibrarySegment.Reading,
 ) {
     var currentTab: Tab by mutableStateOf(initialTab)
         private set
+
+    var lifePillar: LifePillar by mutableStateOf(initialLifePillar)
 
     var healthSegment: HealthSegment by mutableStateOf(initialHealthSegment)
 
@@ -249,24 +260,33 @@ class AppNavigator(
             save = { navigator ->
                 listOf(navigator.currentTab.name) +
                     Tab.entries.map { tab -> navigator.stackOf(tab).joinToString(",") { it.id } } +
+                    navigator.lifePillar.name +
                     navigator.healthSegment.name +
                     navigator.moneySegment.name +
                     navigator.librarySegment.name
             },
             restore = { saved ->
-                val tab = Tab.entries.firstOrNull { it.name == saved.first() } ?: Tab.Today
+                val rawTab = saved.firstOrNull()
+                val tab = when (rawTab) {
+                    "Health", "Library" -> Tab.Life
+                    else -> Tab.entries.firstOrNull { it.name == rawTab } ?: Tab.Today
+                }
+                val base = Tab.entries.size
                 val stacks = Tab.entries.mapIndexed { index, each ->
                     each to saved.getOrNull(index + 1).orEmpty().split(",").mapNotNull(AppKey::fromId)
                 }.toMap()
-                val health = HealthSegment.entries.firstOrNull { it.name == saved.getOrNull(Tab.entries.size + 1) }
-                val money = MoneySegment.entries.firstOrNull { it.name == saved.getOrNull(Tab.entries.size + 2) }
-                val library = LibrarySegment.entries.firstOrNull { it.name == saved.getOrNull(Tab.entries.size + 3) }
+                val pillar = LifePillar.entries.firstOrNull { it.name == saved.getOrNull(base + 1) }
+                    ?: if (rawTab == "Library") LifePillar.Mind else LifePillar.Body
+                val health = HealthSegment.entries.firstOrNull { it.name == saved.getOrNull(base + 2) }
+                val money = MoneySegment.entries.firstOrNull { it.name == saved.getOrNull(base + 3) }
+                val library = LibrarySegment.entries.firstOrNull { it.name == saved.getOrNull(base + 4) }
                 AppNavigator(
-                    tab,
-                    stacks,
-                    health ?: HealthSegment.Medicine,
-                    money ?: MoneySegment.Expenses,
-                    library ?: LibrarySegment.Reading,
+                    initialTab = tab,
+                    initialStacks = stacks,
+                    initialLifePillar = pillar,
+                    initialHealthSegment = health ?: HealthSegment.Medicine,
+                    initialMoneySegment = money ?: MoneySegment.Expenses,
+                    initialLibrarySegment = library ?: LibrarySegment.Reading,
                 )
             },
         )

@@ -12,7 +12,7 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val workoutPresentationModule = module {
-    factory { WorkoutStore(get(), get(), get(), get(), get(), get(), get()) }
+    factory { WorkoutStore(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { WorkoutViewModel(get()) }
 
     viewModel { params ->
@@ -25,6 +25,7 @@ val workoutPresentationModule = module {
                 getLastSet = get(),
                 getOrCreateSuggestedExercise = get(),
                 logSet = get(),
+                isPersonalRecord = get(),
                 deleteSetUseCase = get(),
                 finishWorkout = get(),
                 observeRestSeconds = get(),

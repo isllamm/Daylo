@@ -25,6 +25,7 @@ kotlin {
             implementation(projects.feature.reading.api)
             implementation(projects.feature.notes.api)
             implementation(projects.feature.prayer.api)
+            implementation(projects.feature.rituals.api)
             implementation(projects.feature.savings.api)
             implementation(projects.feature.workout.api)
             implementation(projects.feature.assistant.api)
@@ -53,6 +54,9 @@ kotlin {
             implementation(projects.feature.workout.presentation)
             implementation(projects.feature.prayer.data)
             implementation(projects.feature.prayer.presentation)
+            implementation(projects.feature.rituals.domain)
+            implementation(projects.feature.rituals.data)
+            implementation(projects.feature.rituals.presentation)
             // api: the Android app hands the open screen to the reminders module (notification permission).
             api(projects.core.reminders)
             // api: the Android app connects the backup file screens to its activity.

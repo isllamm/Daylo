@@ -97,6 +97,10 @@ private fun TodayContent(texts: TodayWidgetTexts, modifier: GlanceModifier) {
             Spacer(GlanceModifier.defaultWeight())
             Text(texts.date, style = TextStyle(color = Muted, fontSize = 13.sp))
         }
+        if (!texts.locked && texts.hijriDate.isNotBlank()) {
+            Spacer(GlanceModifier.height(2.dp))
+            Text(texts.hijriDate, style = TextStyle(color = DayNight(LightDayloColors.sage, DarkDayloColors.sage), fontSize = 12.sp))
+        }
         Spacer(GlanceModifier.height(10.dp))
         if (texts.locked) {
             Text(texts.medicine, style = TextStyle(color = Muted, fontSize = 14.sp))
@@ -104,10 +108,14 @@ private fun TodayContent(texts: TodayWidgetTexts, modifier: GlanceModifier) {
         }
         if (texts.prayer.isNotBlank()) {
             Line(DayloSection.Prayer.color, texts.prayer)
-            Spacer(GlanceModifier.height(8.dp))
+            Spacer(GlanceModifier.height(6.dp))
+        }
+        if (texts.safeToday.isNotBlank()) {
+            Line(DayloSection.Expenses.color, texts.safeToday)
+            Spacer(GlanceModifier.height(6.dp))
         }
         Line(DayloSection.Medicine.color, texts.medicine)
-        Spacer(GlanceModifier.height(8.dp))
+        Spacer(GlanceModifier.height(6.dp))
         Line(DayloSection.Water.color, texts.water)
         Spacer(GlanceModifier.height(4.dp))
         LinearProgressIndicator(
@@ -116,7 +124,7 @@ private fun TodayContent(texts: TodayWidgetTexts, modifier: GlanceModifier) {
             color = DayNight(DayloSection.Water.color, DayloSection.Water.color),
             backgroundColor = Track,
         )
-        Spacer(GlanceModifier.height(8.dp))
+        Spacer(GlanceModifier.height(6.dp))
         Line(DayloSection.Bills.color, texts.bills)
     }
 }

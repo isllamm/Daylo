@@ -12,6 +12,8 @@ import app.daylo.feature.workout.domain.usecase.ObserveExercisesUseCase
 import app.daylo.feature.workout.domain.usecase.ObserveOpenWorkoutUseCase
 import app.daylo.feature.workout.domain.usecase.ObserveRecentWorkoutsUseCase
 import app.daylo.feature.workout.domain.usecase.ObserveWorkoutSetsUseCase
+import app.daylo.feature.workout.domain.usecase.ObserveWorkoutTemplatesUseCase
+import app.daylo.feature.workout.domain.usecase.StartRoutinePresetUseCase
 import app.daylo.feature.workout.domain.usecase.StartWorkoutUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -31,7 +33,9 @@ class WorkoutStore(
     private val observeOpenWorkout: ObserveOpenWorkoutUseCase,
     private val observeWorkoutSets: ObserveWorkoutSetsUseCase,
     private val observeExerciseSets: ObserveExerciseSetsUseCase,
+    private val observeTemplates: ObserveWorkoutTemplatesUseCase,
     private val startWorkout: StartWorkoutUseCase,
+    private val startRoutinePreset: StartRoutinePresetUseCase,
     private val clock: AppClock,
 ) : BaseUdfStore<WorkoutState, WorkoutIntent, WorkoutEffect>(WorkoutState()) {
 
@@ -42,6 +46,9 @@ class WorkoutStore(
             combine(observeExercises(), observeRecentWorkouts(WorkoutRules.RECENT_WORKOUTS), observeOpen()) { exercises, recent, open ->
                 { state: WorkoutState -> state.copy(loading = false, exercises = exercises, recent = recent, open = open) }
             }.collect { change -> reduce(change) }
+        }
+        scope.launch {
+            observeTemplates().collect { list -> reduce { copy(templates = list) } }
         }
         scope.launch {
             combine(chosen, observeExercises()) { id, exercises ->
@@ -79,6 +86,29 @@ class WorkoutStore(
                 reduce { copy(starting = true) }
                 val id = try {
                     startWorkout()
+                } finally {
+                    reduce { copy(starting = false) }
+                }
+                send(WorkoutEffect.OpenLog(id))
+            }
+            is WorkoutIntent.StartPreset -> {
+                if (state.value.starting) return
+                reduce { copy(starting = true) }
+                val id = try {
+                    startRoutinePreset(intent.exercises)
+                } finally {
+                    reduce { copy(starting = false) }
+                }
+                send(WorkoutEffect.OpenLog(id))
+            }
+            is WorkoutIntent.StartTemplate -> {
+                val template = state.value.templates.firstOrNull { it.id == intent.templateId } ?: return
+                val byId = state.value.exercises.associateBy { it.id }
+                val preset = template.exerciseIds.mapNotNull { byId[it]?.let { ex -> ex.name to ex.type } }
+                if (state.value.starting) return
+                reduce { copy(starting = true) }
+                val id = try {
+                    startRoutinePreset(preset)
                 } finally {
                     reduce { copy(starting = false) }
                 }

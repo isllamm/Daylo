@@ -12,6 +12,7 @@ class AppNavigatorTest {
         val navigator = AppNavigator()
         assertEquals(Tab.Today, navigator.currentTab)
         assertEquals(listOf<AppKey>(AppKey.TodayRoot), navigator.backStack)
+        assertEquals(listOf(Tab.Today, Tab.Prayer, Tab.Money, Tab.Life), Tab.entries)
     }
 
     @Test
@@ -28,11 +29,11 @@ class AppNavigatorTest {
     @Test
     fun backPopsTheTabThenGoesToTodayThenStops() {
         val navigator = AppNavigator()
-        navigator.selectTab(Tab.Health)
+        navigator.selectTab(Tab.Life)
         navigator.navigate(AppKey.Gallery)
 
         assertTrue(navigator.goBack())
-        assertEquals(listOf(AppKey.TodayRoot, AppKey.HealthRoot), navigator.backStack)
+        assertEquals(listOf(AppKey.TodayRoot, AppKey.LifeRoot), navigator.backStack)
 
         assertTrue(navigator.goBack())
         assertEquals(Tab.Today, navigator.currentTab)
@@ -61,7 +62,7 @@ class AppNavigatorTest {
     fun savedStateComesBack() {
         val navigator = AppNavigator()
         navigator.navigate(AppKey.Settings)
-        navigator.selectTab(Tab.Library)
+        navigator.selectTab(Tab.Life)
 
         val restored = AppNavigator(
             initialTab = navigator.currentTab,
@@ -79,7 +80,7 @@ class AppNavigatorTest {
     @Test
     fun screensWithAnIdSurviveTheTripThroughText() {
         val keys = listOf(
-            AppKey.PrayerRoot, AppKey.PrayerSettings,
+            AppKey.PrayerRoot, AppKey.PrayerSettings, AppKey.LifeRoot,
             AppKey.MedicineDetail(12), AppKey.MedicineEdit(null), AppKey.MedicineEdit(7), AppKey.WaterSettings, AppKey.AiSettings, AppKey.Gallery,
             AppKey.ExpenseEdit(null), AppKey.ExpenseEdit(3), AppKey.BillEdit(null), AppKey.BillEdit(4),
             AppKey.SavingsGoal(5), AppKey.SavingsGoalEdit(null), AppKey.SavingsGoalEdit(5), AppKey.Backup,
@@ -88,6 +89,8 @@ class AppNavigatorTest {
             AppKey.Assistant(AssistantOrigin.Today), AppKey.Assistant(AssistantOrigin.Medicine),
         )
         keys.forEach { assertEquals(it, AppKey.fromId(it.id)) }
+        assertEquals(AppKey.LifeRoot, AppKey.fromId("health"))
+        assertEquals(AppKey.LifeRoot, AppKey.fromId("library"))
         assertEquals(null, AppKey.fromId("medicine/abc"))
         assertEquals(null, AppKey.fromId("savings-goal/new"))
         assertEquals(null, AppKey.fromId("nothing"))
@@ -105,19 +108,21 @@ class AppNavigatorTest {
     }
 
     @Test
-    fun segmentsAndStacksSurviveTheSaver() {
+    fun pillarsSegmentsAndStacksSurviveTheSaver() {
         val navigator = AppNavigator(
+            initialLifePillar = LifePillar.Mind,
             initialHealthSegment = HealthSegment.Water,
             initialMoneySegment = MoneySegment.Savings,
             initialLibrarySegment = LibrarySegment.Notes,
         )
-        navigator.openInTab(Tab.Library, AppKey.NoteEdit(null, startAsLink = true))
+        navigator.openInTab(Tab.Life, AppKey.NoteEdit(null, startAsLink = true))
 
         val saved = with(AppNavigator.Saver) { SaverScope { true }.save(navigator) }
         val restored = AppNavigator.Saver.restore(saved!!)!!
 
-        assertEquals(Tab.Library, restored.currentTab)
-        assertEquals(listOf(AppKey.LibraryRoot, AppKey.NoteEdit(null, startAsLink = true)), restored.stackOf(Tab.Library))
+        assertEquals(Tab.Life, restored.currentTab)
+        assertEquals(LifePillar.Mind, restored.lifePillar)
+        assertEquals(listOf(AppKey.LifeRoot, AppKey.NoteEdit(null, startAsLink = true)), restored.stackOf(Tab.Life))
         assertEquals(HealthSegment.Water, restored.healthSegment)
         assertEquals(MoneySegment.Savings, restored.moneySegment)
         assertEquals(LibrarySegment.Notes, restored.librarySegment)
@@ -126,15 +131,15 @@ class AppNavigatorTest {
     @Test
     fun openInTabStartsTheTabFreshAndOpensTheScreen() {
         val navigator = AppNavigator()
-        navigator.selectTab(Tab.Health)
+        navigator.selectTab(Tab.Life)
         navigator.navigate(AppKey.MedicineDetail(1))
         navigator.selectTab(Tab.Today)
 
-        navigator.openInTab(Tab.Health, AppKey.MedicineEdit(null))
-        assertEquals(Tab.Health, navigator.currentTab)
-        assertEquals(listOf(AppKey.HealthRoot, AppKey.MedicineEdit(null)), navigator.stackOf(Tab.Health))
+        navigator.openInTab(Tab.Life, AppKey.MedicineEdit(null))
+        assertEquals(Tab.Life, navigator.currentTab)
+        assertEquals(listOf(AppKey.LifeRoot, AppKey.MedicineEdit(null)), navigator.stackOf(Tab.Life))
 
         assertTrue(navigator.goBack())
-        assertEquals(listOf<AppKey>(AppKey.HealthRoot), navigator.stackOf(Tab.Health))
+        assertEquals(listOf<AppKey>(AppKey.LifeRoot), navigator.stackOf(Tab.Life))
     }
 }
