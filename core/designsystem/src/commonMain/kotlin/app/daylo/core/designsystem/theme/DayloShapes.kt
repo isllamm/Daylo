@@ -6,8 +6,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
 object DayloShapes {
-    val tile: Shape = RoundedCornerShape(28.dp)
-    val card: Shape = RoundedCornerShape(24.dp)
+    val tile: Shape = RoundedCornerShape(24.dp)
+    val card: Shape = RoundedCornerShape(22.dp)
     val input: Shape = RoundedCornerShape(16.dp)
     val square: Shape = RoundedCornerShape(14.dp)
     val chip: Shape = RoundedCornerShape(12.dp)

@@ -1,0 +1,130 @@
+package app.daylo.core.designsystem.component
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
+import dev.glint.compose.background.AuroraDefaults
+import dev.glint.compose.background.OrbDefaults
+import dev.glint.compose.background.aurora
+import dev.glint.compose.background.orb
+import dev.glint.compose.interaction.PopDefaults
+import dev.glint.compose.interaction.pop
+import dev.glint.compose.interaction.shake
+import dev.glint.compose.particles.ConfettiState
+import dev.glint.compose.particles.confetti
+import dev.glint.compose.particles.rememberConfettiState
+import dev.glint.compose.surface.GlassState
+import dev.glint.compose.surface.GlowDefaults
+import dev.glint.compose.surface.LiquidGlassDefaults
+import dev.glint.compose.surface.behindGlass
+import dev.glint.compose.surface.glowBorder
+import dev.glint.compose.surface.liquidGlass
+import dev.glint.compose.surface.rememberGlassState
+import dev.glint.compose.text.RollingNumber
+import dev.glint.compose.text.RollingNumberDefaults
+import dev.glint.compose.text.textShine
+import kotlin.time.Duration.Companion.seconds
+
+@Stable
+actual class DayloGlassState internal constructor(internal val glass: GlassState)
+
+@Composable
+actual fun rememberDayloGlassState(): DayloGlassState {
+    val glass = rememberGlassState()
+    return remember(glass) { DayloGlassState(glass) }
+}
+
+actual fun Modifier.dayloGlassSource(state: DayloGlassState): Modifier = behindGlass(state.glass)
+
+actual fun Modifier.dayloLiquidGlass(state: DayloGlassState, shape: Shape, tint: Color): Modifier = composed {
+    val spec = remember(tint) { LiquidGlassDefaults.Frosted.copy(tint = tint) }
+    liquidGlass(state.glass, shape, spec = spec)
+}
+
+actual fun Modifier.dayloAurora(colors: List<Color>, background: Color, intensity: Float): Modifier = composed {
+    val spec = remember(colors, background, intensity) {
+        AuroraDefaults.Spec.copy(
+            colors = colors,
+            background = background,
+            intensity = intensity,
+            softness = 0.35f,
+            period = 20.seconds,
+        )
+    }
+    aurora(spec = spec)
+}
+
+@Composable
+actual fun DayloRollingNumber(
+    value: Long,
+    style: TextStyle,
+    color: Color,
+    format: (Long) -> String,
+    modifier: Modifier,
+) {
+    RollingNumber(
+        value = value,
+        style = style.merge(color = color),
+        format = format,
+        spec = RollingNumberDefaults.Quick,
+        modifier = modifier,
+    )
+}
+
+actual fun Modifier.dayloGlowBorder(shape: Shape, colors: List<Color>, enabled: Boolean): Modifier = composed {
+    val spec = remember(colors) {
+        GlowDefaults.Spec.copy(
+            colors = colors,
+            strokeWidth = 2.dp,
+            intensity = 0.7f,
+        )
+    }
+    glowBorder(shape = shape, spec = spec, enabled = enabled)
+}
+
+actual fun Modifier.dayloTextShine(enabled: Boolean): Modifier = textShine(enabled = enabled)
+
+@Composable
+actual fun DayloAiOrb(
+    colors: List<Color>,
+    modifier: Modifier,
+    active: Boolean,
+) {
+    val spec = remember(colors) {
+        OrbDefaults.Spec.copy(colors = colors, glow = 0.65f)
+    }
+    Box(modifier.orb(level = { if (active) 0.55f else 0.15f }, spec = spec))
+}
+
+actual fun Modifier.dayloPop(trigger: Boolean, colors: List<Color>): Modifier = composed {
+    val spec = remember(colors) { PopDefaults.Spec.copy(colors = colors) }
+    pop(trigger, spec = spec)
+}
+
+actual fun Modifier.dayloShake(trigger: Any?): Modifier = shake(trigger = trigger)
+
+@Stable
+actual class DayloConfettiState internal constructor(internal val state: ConfettiState) {
+    actual fun celebrate() {
+        state.celebrate()
+    }
+
+    actual fun burst() {
+        state.burst()
+    }
+}
+
+@Composable
+actual fun rememberDayloConfettiState(): DayloConfettiState {
+    val state = rememberConfettiState()
+    return remember(state) { DayloConfettiState(state) }
+}
+
+actual fun Modifier.dayloConfetti(state: DayloConfettiState): Modifier = confetti(state.state)

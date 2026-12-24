@@ -15,7 +15,7 @@ import org.jetbrains.compose.resources.Font
 
 @Immutable
 data class DayloTypography(
-    /** Big numbers and the hero line on Today. */
+    /** Big hero numbers and totals (uses tabular numerals so ticking digits never jitter). */
     val display: TextStyle,
     /** Screen titles. */
     val title: TextStyle,
@@ -24,6 +24,9 @@ data class DayloTypography(
     val label: TextStyle,
     val caption: TextStyle,
 )
+
+/** Forces equal-width numerals for countdowns, clocks, and money readouts. */
+val TextStyle.tabular: TextStyle get() = merge(fontFeatureSettings = "tnum")
 
 /**
  * Readex Pro is one variable font file that covers English and Arabic.
@@ -41,12 +44,46 @@ internal fun rememberDayloTypography(tightTracking: Boolean): DayloTypography {
     return remember(family, tightTracking) {
         fun tracking(value: Double): TextUnit = if (tightTracking) value.sp else 0.sp
         DayloTypography(
-            display = TextStyle(fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 40.sp, lineHeight = 44.sp, letterSpacing = tracking(-1.2)),
-            title = TextStyle(fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 38.sp, letterSpacing = tracking(-0.8)),
-            heading = TextStyle(fontFamily = family, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 22.sp, letterSpacing = tracking(-0.2)),
-            body = TextStyle(fontFamily = family, fontWeight = FontWeight.Normal, fontSize = 15.sp, lineHeight = 21.sp),
-            label = TextStyle(fontFamily = family, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 18.sp),
-            caption = TextStyle(fontFamily = family, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 16.sp),
+            display = TextStyle(
+                fontFamily = family,
+                fontWeight = FontWeight.Bold,
+                fontSize = 36.sp,
+                lineHeight = 42.sp,
+                letterSpacing = tracking(-1.0),
+                fontFeatureSettings = "tnum",
+            ),
+            title = TextStyle(
+                fontFamily = family,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 28.sp,
+                lineHeight = 34.sp,
+                letterSpacing = tracking(-0.6),
+            ),
+            heading = TextStyle(
+                fontFamily = family,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 16.sp,
+                lineHeight = 22.sp,
+                letterSpacing = tracking(-0.15),
+            ),
+            body = TextStyle(
+                fontFamily = family,
+                fontWeight = FontWeight.Normal,
+                fontSize = 15.sp,
+                lineHeight = 22.sp,
+            ),
+            label = TextStyle(
+                fontFamily = family,
+                fontWeight = FontWeight.Medium,
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
+            ),
+            caption = TextStyle(
+                fontFamily = family,
+                fontWeight = FontWeight.Medium,
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+            ),
         )
     }
 }

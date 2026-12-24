@@ -22,7 +22,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.daylo.core.designsystem.theme.DayloPalette
+import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloShapes
 
 /** A rounded bar that fills from the start side (right side in Arabic). */
@@ -30,9 +30,9 @@ import app.daylo.core.designsystem.theme.DayloShapes
 fun DayloProgressBar(
     progress: Float,
     modifier: Modifier = Modifier,
-    color: Color = DayloPalette.Ink,
-    trackColor: Color = color.copy(alpha = 0.18f),
-    height: Dp = 10.dp,
+    color: Color = Daylo.colors.text,
+    trackColor: Color = color.copy(alpha = 0.16f),
+    height: Dp = 7.dp,
 ) {
     val value by animateFloatAsState(progress.coerceIn(0f, 1f))
     Box(

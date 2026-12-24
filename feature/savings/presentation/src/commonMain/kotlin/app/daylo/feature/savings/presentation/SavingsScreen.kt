@@ -30,8 +30,8 @@ import app.daylo.core.designsystem.component.DayloTile
 import app.daylo.core.designsystem.component.LocalDayloToast
 import app.daylo.core.designsystem.component.LocalTabBarInset
 import app.daylo.core.designsystem.theme.Daylo
-import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
+import app.daylo.core.designsystem.theme.accent
 import app.daylo.core.ui.CollectEffects
 import app.daylo.core.ui.moneyText
 import app.daylo.core.ui.moneyTextShort
@@ -115,29 +115,30 @@ fun SavingsScreen(
 
 @Composable
 private fun GoalTile(goal: SavingsGoal, adding: Boolean, onIntent: (SavingsIntent) -> Unit) {
+    val accent = DayloSection.Savings.accent()
     DayloTile(
-        color = DayloSection.Savings.color,
+        color = accent,
         onClick = { onIntent(SavingsIntent.Open(goal.id)) },
         onClickLabel = stringResource(Res.string.savings_open, goal.name),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            DayloText(goal.name, style = Daylo.type.label, color = DayloPalette.Ink, maxLines = 1, modifier = Modifier.weight(1f))
-            DayloText(percentText(goal), style = Daylo.type.label, color = DayloPalette.Ink)
+            DayloText(goal.name, style = Daylo.type.label, color = Daylo.colors.textMuted, maxLines = 1, modifier = Modifier.weight(1f))
+            DayloText(percentText(goal), style = Daylo.type.label, color = accent)
         }
-        DayloText(moneyText(goal.saved, showPiasters = false), style = Daylo.type.display, color = DayloPalette.Ink, maxLines = 1)
-        DayloText(ofTargetText(goal), style = Daylo.type.label, color = DayloPalette.Ink)
-        DayloProgressBar(goal.progress, Modifier.padding(top = 8.dp, bottom = 4.dp))
+        DayloText(moneyText(goal.saved, showPiasters = false), style = Daylo.type.display, maxLines = 1)
+        DayloText(ofTargetText(goal), style = Daylo.type.label, color = Daylo.colors.textMuted)
+        DayloProgressBar(goal.progress, Modifier.padding(top = 8.dp, bottom = 4.dp), color = accent)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val deadline = goal.deadline
             DayloText(
                 if (deadline != null) byDateText(deadline) else "",
                 style = Daylo.type.caption,
-                color = DayloPalette.Ink,
+                color = Daylo.colors.textMuted,
                 maxLines = 1,
                 modifier = Modifier.weight(1f),
             )
             if (goal.reached) {
-                DayloChip(stringResource(Res.string.savings_reached), DayloPalette.White)
+                DayloChip(stringResource(Res.string.savings_reached), accent)
             } else {
                 val amount = moneyTextShort(SavingsMath.QUICK_ADD)
                 val label = stringResource(Res.string.savings_quick_add_label, amount, goal.name)
@@ -145,7 +146,7 @@ private fun GoalTile(goal: SavingsGoal, adding: Boolean, onIntent: (SavingsInten
                     text = "+ $amount",
                     onClick = { onIntent(SavingsIntent.QuickAdd(goal.id)) },
                     enabled = !adding,
-                    color = DayloPalette.White,
+                    color = Daylo.colors.surfaceAlt,
                     compact = true,
                     modifier = Modifier.semantics { contentDescription = label },
                 )

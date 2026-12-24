@@ -35,6 +35,7 @@ import app.daylo.core.designsystem.component.LocalTabBarInset
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
+import app.daylo.core.designsystem.theme.accent
 import app.daylo.core.ui.CollectEffects
 import app.daylo.core.ui.moneyText
 import app.daylo.core.ui.moneyTextShort
@@ -109,13 +110,13 @@ fun BillsScreen(
         }
 
         item {
-            DayloTile(color = DayloSection.Bills.color) {
-                DayloText(stringResource(Res.string.bills_per_month), style = Daylo.type.label, color = DayloPalette.Ink)
-                DayloText(moneyText(state.perMonth, showPiasters = false), style = Daylo.type.display, color = DayloPalette.Ink, maxLines = 1)
+            DayloTile(color = DayloSection.Bills.accent()) {
+                DayloText(stringResource(Res.string.bills_per_month), style = Daylo.type.label, color = Daylo.colors.textMuted)
+                DayloText(moneyText(state.perMonth, showPiasters = false), style = Daylo.type.display, maxLines = 1)
                 DayloText(
                     stringResource(Res.string.bills_active_count, numbers(state.active.size.toLong())),
                     style = Daylo.type.label,
-                    color = DayloPalette.Ink,
+                    color = Daylo.colors.textMuted,
                 )
             }
         }

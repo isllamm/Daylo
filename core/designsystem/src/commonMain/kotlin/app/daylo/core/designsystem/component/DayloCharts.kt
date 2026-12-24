@@ -13,6 +13,11 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -94,5 +99,75 @@ fun DayloBarChart(
             }
             drawRoundRect(fill, topLeft = Offset(left, size.height - barHeight), size = Size(barWidth, barHeight), cornerRadius = radius)
         }
+    }
+}
+
+/**
+ * Spend velocity line comparing cumulative spending against a linear ideal budget pace (dashed).
+ * Values are strictly integer [Long] piasters (no floating-point money types).
+ */
+@Composable
+fun DayloVelocityChart(
+    dailyCumulative: List<Long>,
+    budgetCapPiasters: Long,
+    totalDays: Int,
+    color: Color,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+    height: Dp = 84.dp,
+) {
+    val lineColor = Daylo.colors.line
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    Canvas(
+        modifier
+            .fillMaxWidth()
+            .height(height)
+            .semantics { this.contentDescription = contentDescription },
+    ) {
+        val safeTotalDays = totalDays.coerceAtLeast(2)
+        val maxY = maxOf(budgetCapPiasters, dailyCumulative.maxOrNull() ?: 0L, 1L)
+        val pad = 6.dp.toPx()
+        val w = (size.width - pad * 2).coerceAtLeast(1f)
+        val h = (size.height - pad * 2).coerceAtLeast(1f)
+
+        fun xFor(dayIndex: Int): Float {
+            val fraction = dayIndex.toFloat() / (safeTotalDays - 1).toFloat()
+            val norm = if (rtl) 1f - fraction else fraction
+            return pad + norm * w
+        }
+
+        fun yFor(value: Long): Float {
+            val ratio = (value.toDouble() / maxY.toDouble()).toFloat().coerceIn(0f, 1f)
+            return pad + h * (1f - ratio)
+        }
+
+        // Dashed ideal linear pace
+        drawLine(
+            color = lineColor,
+            start = Offset(xFor(0), yFor(0L)),
+            end = Offset(xFor(safeTotalDays - 1), yFor(budgetCapPiasters)),
+            strokeWidth = 2.dp.toPx(),
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f)),
+            cap = StrokeCap.Round,
+        )
+
+        if (dailyCumulative.isEmpty()) return@Canvas
+        val path = Path()
+        dailyCumulative.forEachIndexed { index, value ->
+            val x = xFor(index.coerceAtMost(safeTotalDays - 1))
+            val y = yFor(value)
+            if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        drawPath(
+            path = path,
+            color = color,
+            style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+        )
+        val lastIdx = dailyCumulative.lastIndex.coerceAtMost(safeTotalDays - 1)
+        drawCircle(
+            color = color,
+            radius = 5.dp.toPx(),
+            center = Offset(xFor(lastIdx), yFor(dailyCumulative.last())),
+        )
     }
 }

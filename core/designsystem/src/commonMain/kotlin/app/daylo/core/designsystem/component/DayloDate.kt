@@ -41,8 +41,8 @@ import app.daylo.core.designsystem.resources.ds_next_month
 import app.daylo.core.designsystem.resources.ds_previous_month
 import app.daylo.core.designsystem.resources.ds_today
 import app.daylo.core.designsystem.theme.Daylo
-import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloShapes
+import app.daylo.core.designsystem.theme.onAccentColor
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
@@ -93,7 +93,7 @@ fun DayloDatePicker(
     today: LocalDate? = null,
     min: LocalDate? = null,
     max: LocalDate? = null,
-    color: Color = DayloPalette.Ink,
+    color: Color = Daylo.colors.button,
 ) {
     val dates = LocalDayloDates.current
     val numbers = LocalDayloNumbers.current
@@ -184,7 +184,7 @@ private fun DayCell(
     onClick: () -> Unit,
 ) {
     val textColor = when {
-        isSelected -> if (color == DayloPalette.Ink) DayloPalette.White else DayloPalette.Ink
+        isSelected -> color.onAccentColor()
         !enabled -> Daylo.colors.textMuted.copy(alpha = 0.4f)
         else -> Daylo.colors.text
     }
@@ -223,7 +223,7 @@ fun DayloDateField(
     today: LocalDate? = null,
     min: LocalDate? = null,
     max: LocalDate? = null,
-    color: Color = DayloPalette.Ink,
+    color: Color = Daylo.colors.button,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val dates = LocalDayloDates.current

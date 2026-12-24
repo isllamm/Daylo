@@ -43,6 +43,7 @@ import app.daylo.core.designsystem.component.LocalTabBarInset
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
+import app.daylo.core.designsystem.theme.accent
 import app.daylo.core.ui.CollectEffects
 import app.daylo.feature.notes.domain.model.Note
 import app.daylo.feature.notes.domain.model.NoteKind
@@ -167,22 +168,23 @@ private fun TagChips(tags: List<String>, chosen: String?, onIntent: (NotesIntent
 @Composable
 private fun NoteCard(note: Note, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val title = note.title.ifEmpty { note.body.lineSequence().firstOrNull().orEmpty() }.ifEmpty { stringResource(Res.string.notes_untitled) }
+    val accent = note.tags.firstOrNull()?.let { tagColor(it) } ?: DayloSection.Notes.accent()
     DayloTile(
-        color = note.tags.firstOrNull()?.let { tagColor(it) } ?: DayloSection.Notes.color,
+        color = accent,
         onClick = onClick,
         onClickLabel = stringResource(Res.string.notes_open, title),
         modifier = modifier,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            DayloIcon(if (note.kind == NoteKind.Link) DayloIcons.Link else DayloIcons.Note, contentDescription = null, tint = DayloPalette.Ink, size = 20.dp)
+            DayloIcon(if (note.kind == NoteKind.Link) DayloIcons.Link else DayloIcons.Note, contentDescription = null, tint = accent, size = 20.dp)
             Spacer(Modifier.weight(1f))
-            if (note.pinned) DayloIcon(DayloIcons.Pin, contentDescription = stringResource(Res.string.notes_pinned), tint = DayloPalette.Ink, size = 18.dp)
+            if (note.pinned) DayloIcon(DayloIcons.Pin, contentDescription = stringResource(Res.string.notes_pinned), tint = accent, size = 18.dp)
         }
-        DayloText(title, style = Daylo.type.heading, color = DayloPalette.Ink, maxLines = 3)
+        DayloText(title, style = Daylo.type.heading, maxLines = 3)
         val detail = if (note.kind == NoteKind.Link) note.host else note.body.takeIf { note.title.isNotEmpty() }.orEmpty()
-        if (detail.isNotEmpty()) DayloText(detail, style = Daylo.type.caption, color = DayloPalette.Ink, maxLines = 3)
+        if (detail.isNotEmpty()) DayloText(detail, style = Daylo.type.caption, color = Daylo.colors.textMuted, maxLines = 3)
         if (note.tags.isNotEmpty()) {
-            DayloText(note.tags.joinToString(" ") { "#$it" }, style = Daylo.type.caption, color = DayloPalette.Ink, maxLines = 1)
+            DayloText(note.tags.joinToString(" ") { "#$it" }, style = Daylo.type.caption, color = accent, maxLines = 1)
         }
     }
 }

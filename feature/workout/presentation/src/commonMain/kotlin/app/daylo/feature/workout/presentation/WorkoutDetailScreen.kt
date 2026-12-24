@@ -26,8 +26,8 @@ import app.daylo.core.designsystem.component.DayloTopBar
 import app.daylo.core.designsystem.component.LocalDayloNumbers
 import app.daylo.core.designsystem.component.LocalDayloToast
 import app.daylo.core.designsystem.theme.Daylo
-import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
+import app.daylo.core.designsystem.theme.accent
 import app.daylo.core.ui.CollectEffects
 import app.daylo.core.ui.DayloFormat
 import app.daylo.core.ui.LocalAppLocale
@@ -99,10 +99,10 @@ fun WorkoutDetailScreen(
         if (state.loading || workout == null) return@LazyColumn
 
         item {
-            DayloTile(color = DayloSection.Workout.color) {
-                DayloText(stringResource(Res.string.workout_log_title), style = Daylo.type.label, color = DayloPalette.Ink)
+            DayloTile(color = DayloSection.Workout.accent()) {
+                DayloText(stringResource(Res.string.workout_log_title), style = Daylo.type.label, color = Daylo.colors.textMuted)
                 val end = workout.endedAt ?: workout.startedAt
-                DayloText(minutesText(workout.startedAt, end), style = Daylo.type.display, color = DayloPalette.Ink, maxLines = 1)
+                DayloText(minutesText(workout.startedAt, end), style = Daylo.type.display, maxLines = 1)
                 DayloText(
                     listOf(
                         stringResource(Res.string.workout_time_range, timeOfDay(workout.startedAt), timeOfDay(end)),
@@ -110,7 +110,7 @@ fun WorkoutDetailScreen(
                         pluralStringResource(Res.plurals.workout_sets, state.setCount, numbers(state.setCount.toLong())),
                     ).joinToString(" · "),
                     style = Daylo.type.caption,
-                    color = DayloPalette.Ink,
+                    color = Daylo.colors.textMuted,
                 )
             }
         }
@@ -136,7 +136,7 @@ fun WorkoutDetailScreen(
                         DayloPillButton(
                             text = stringResource(Res.string.workout_delete_yes),
                             onClick = { onIntent(WorkoutDetailIntent.ConfirmDelete) },
-                            color = DayloPalette.Coral,
+                            color = Daylo.colors.rose,
                             modifier = Modifier.weight(1f),
                         )
                         DayloPillButton(

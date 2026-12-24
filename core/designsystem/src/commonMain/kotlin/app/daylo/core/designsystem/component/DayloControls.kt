@@ -29,8 +29,8 @@ import app.daylo.core.designsystem.resources.Res
 import app.daylo.core.designsystem.resources.ds_decrease
 import app.daylo.core.designsystem.resources.ds_increase
 import app.daylo.core.designsystem.theme.Daylo
-import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloShapes
+import app.daylo.core.designsystem.theme.onAccentColor
 import org.jetbrains.compose.resources.stringResource
 
 /** − value + for small whole numbers, such as a water goal or pills per dose. */
@@ -75,7 +75,7 @@ fun DayloStepper(
 
 /** An on/off switch drawn in Daylo's style. Use [DayloSwitchRow] for a labelled one. */
 @Composable
-fun DayloSwitch(checked: Boolean, modifier: Modifier = Modifier, color: Color = DayloPalette.Green) {
+fun DayloSwitch(checked: Boolean, modifier: Modifier = Modifier, color: Color = Daylo.colors.sage) {
     val track by animateColorAsState(if (checked) color else Daylo.colors.line)
     val offset by animateDpAsState(if (checked) 22.dp else 2.dp)
     Box(
@@ -103,7 +103,7 @@ fun DayloSwitchRow(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    color: Color = DayloPalette.Green,
+    color: Color = Daylo.colors.sage,
 ) {
     Row(
         modifier
@@ -130,7 +130,7 @@ fun DayloToggleChip(
     onSelectedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
-    color: Color = DayloPalette.Green,
+    color: Color = Daylo.colors.sage,
 ) {
     val background by animateColorAsState(if (selected) color else Daylo.colors.surfaceAlt)
     Box(
@@ -142,6 +142,6 @@ fun DayloToggleChip(
             .then(if (contentDescription != null) Modifier.semantics { this.contentDescription = contentDescription } else Modifier),
         contentAlignment = Alignment.Center,
     ) {
-        DayloText(text, style = Daylo.type.label, color = if (selected) DayloPalette.Ink else Daylo.colors.text, maxLines = 1)
+        DayloText(text, style = Daylo.type.label, color = if (selected) color.onAccentColor() else Daylo.colors.text, maxLines = 1)
     }
 }

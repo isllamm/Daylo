@@ -14,7 +14,7 @@ okio = "3.18.2"
 kotlinx-coroutines = "1.11.0"
 kotlinx-datetime = "0.8.0"
 koin = "4.2.2"
-haze = "2.2.0"
+glint = "0.1.1"
 konsist = "0.18.1"
 turbine = "1.2.1"
 kotlinx-serialization = "1.13.0"
@@ -75,9 +75,8 @@ glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = 
 cryptography-core = { module = "dev.whyoleg.cryptography:cryptography-core", version.ref = "cryptography" }
 cryptography-provider-optimal = { module = "dev.whyoleg.cryptography:cryptography-provider-optimal", version.ref = "cryptography" }
 
-# Glass tab bar
-haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
-haze-glass = { module = "dev.chrisbanes.haze:haze-glass", version.ref = "haze" }
+# Visual effects & liquid glass (Android + iOS)
+glint = { module = "io.github.isllamm:glint", version.ref = "glint" }
 
 # Tests
 konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist" }

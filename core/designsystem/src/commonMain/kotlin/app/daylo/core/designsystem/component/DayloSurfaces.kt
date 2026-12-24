@@ -1,6 +1,7 @@
 package app.daylo.core.designsystem.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,13 +13,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.daylo.core.designsystem.theme.Daylo
-import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloShapes
 import app.daylo.core.designsystem.theme.ProvideContentColor
 
@@ -26,7 +27,10 @@ import app.daylo.core.designsystem.theme.ProvideContentColor
 internal fun Modifier.pressable(onClick: (() -> Unit)?, onClickLabel: String? = null, role: Role = Role.Button): Modifier =
     if (onClick == null) this else clickable(onClickLabel = onClickLabel, role = role, onClick = onClick)
 
-/** A big bright block, as on the Today screen. Text on it is always Ink. */
+/**
+ * Calm editorial tinted surface block (replaces the old full-bleed neon slabs).
+ * Text inside uses [Daylo.colors.text] for high contrast in both light and dark modes.
+ */
 @Composable
 fun DayloTile(
     color: Color,
@@ -35,19 +39,29 @@ fun DayloTile(
     onClickLabel: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val colors = Daylo.colors
+    val tintAlpha = if (colors.isDark) 0.18f else 0.12f
+    val borderColor = color.copy(alpha = if (colors.isDark) 0.30f else 0.24f)
     Column(
         modifier
             .pressable(onClick, onClickLabel)
             .clip(DayloShapes.tile)
-            .background(color)
+            .background(colors.surface)
+            .background(
+                Brush.verticalGradient(
+                    0f to color.copy(alpha = tintAlpha),
+                    0.78f to Color.Transparent,
+                ),
+            )
+            .border(1.dp, borderColor, DayloShapes.tile)
             .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        ProvideContentColor(DayloPalette.Ink) { content() }
+        ProvideContentColor(colors.text) { content() }
     }
 }
 
-/** A plain white (or dark) card for lists and forms. */
+/** A calm bordered surface card for lists and forms. */
 @Composable
 fun DayloCard(
     modifier: Modifier = Modifier,
@@ -55,18 +69,20 @@ fun DayloCard(
     onClickLabel: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val colors = Daylo.colors
     Column(
         modifier
             .pressable(onClick, onClickLabel)
             .clip(DayloShapes.card)
-            .background(Daylo.colors.surface)
+            .background(colors.surface)
+            .border(1.dp, colors.line, DayloShapes.card)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
         content = content,
     )
 }
 
-/** A colored rounded square with an icon, used at the start of list rows. */
+/** A softly tinted rounded icon badge with matching accent icon. */
 @Composable
 fun DayloIconSquare(
     icon: ImageVector,
@@ -75,10 +91,17 @@ fun DayloIconSquare(
     size: Dp = 44.dp,
     iconSize: Dp = 22.dp,
 ) {
+    val isDark = Daylo.colors.isDark
+    val fill = color.copy(alpha = if (isDark) 0.18f else 0.13f)
+    val border = color.copy(alpha = 0.22f)
     Box(
-        modifier.size(size).clip(DayloShapes.square).background(color),
+        modifier
+            .size(size)
+            .clip(DayloShapes.square)
+            .background(fill)
+            .border(1.dp, border, DayloShapes.square),
         contentAlignment = Alignment.Center,
     ) {
-        DayloIcon(icon, contentDescription = null, tint = DayloPalette.Ink, size = iconSize)
+        DayloIcon(icon, contentDescription = null, tint = color, size = iconSize)
     }
 }

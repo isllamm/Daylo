@@ -1,6 +1,7 @@
 package app.daylo.core.designsystem.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,13 +21,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.daylo.core.designsystem.theme.Daylo
-import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloShapes
 import app.daylo.core.designsystem.theme.ProvideContentColor
+import app.daylo.core.designsystem.theme.onAccentColor
 
 /**
- * A pill button. With no [color] it is the solid black (white in dark mode) main button.
- * With a [color] it is a bright button with Ink text.
+ * A pill button. With no [color] it uses the primary button color.
+ * With a surface color (`surface` / `surfaceAlt`) it uses normal text color;
+ * otherwise it selects a luminance-aware foreground automatically.
  */
 @Composable
 fun DayloPillButton(
@@ -38,8 +40,13 @@ fun DayloPillButton(
     enabled: Boolean = true,
     compact: Boolean = false,
 ) {
-    val background = color ?: Daylo.colors.button
-    val content = if (color == null) Daylo.colors.onButton else DayloPalette.Ink
+    val colors = Daylo.colors
+    val background = color ?: colors.button
+    val content = when (color) {
+        null -> colors.onButton
+        colors.surfaceAlt, colors.surface -> colors.text
+        else -> color.onAccentColor()
+    }
     Row(
         modifier
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
@@ -78,7 +85,7 @@ fun DayloAddButton(
     }
 }
 
-/** A round icon-only button, such as Back or Settings. */
+/** A round icon-only button, such as Back or Settings, framed with a calm hairline border. */
 @Composable
 fun DayloIconButton(
     icon: ImageVector,
@@ -92,7 +99,8 @@ fun DayloIconButton(
             .clickable(role = Role.Button, onClick = onClick)
             .defaultMinSize(48.dp, 48.dp)
             .clip(DayloShapes.pill)
-            .background(color),
+            .background(color)
+            .border(1.dp, Daylo.colors.line, DayloShapes.pill),
         contentAlignment = Alignment.Center,
     ) {
         DayloIcon(icon, contentDescription)

@@ -45,6 +45,7 @@ import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
 import app.daylo.core.designsystem.theme.DayloShapes
+import app.daylo.core.designsystem.theme.onAccentColor
 import app.daylo.core.ui.CollectEffects
 import app.daylo.feature.medicine.domain.model.DoseState
 import app.daylo.feature.medicine.presentation.resources.Res
@@ -233,7 +234,7 @@ private fun DoseMark(state: DoseState) {
         Modifier.size(44.dp).clip(DayloShapes.square).background(background),
         contentAlignment = Alignment.Center,
     ) {
-        val tint = if (background == Daylo.colors.surfaceAlt) Daylo.colors.text else DayloPalette.Ink
+        val tint = if (background == Daylo.colors.surfaceAlt) Daylo.colors.text else background.onAccentColor()
         DayloIcon(icon, contentDescription = null, tint = tint)
     }
 }
@@ -292,11 +293,11 @@ private fun WeekDayMark(day: WeekDay) {
             contentAlignment = Alignment.Center,
         ) {
             when {
-                done -> DayloIcon(DayloIcons.Check, contentDescription = null, tint = DayloPalette.Ink, size = 18.dp)
+                done -> DayloIcon(DayloIcons.Check, contentDescription = null, tint = background.onAccentColor(), size = 18.dp)
                 day.states.isNotEmpty() -> DayloText(
                     numbers(taken.toLong()),
                     style = Daylo.type.caption,
-                    color = if (missed) DayloPalette.Ink else Daylo.colors.text,
+                    color = if (missed) background.onAccentColor() else Daylo.colors.text,
                 )
             }
         }

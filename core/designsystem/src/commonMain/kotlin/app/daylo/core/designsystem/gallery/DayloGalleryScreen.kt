@@ -30,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import app.daylo.core.designsystem.component.DayloAddButton
+import app.daylo.core.designsystem.component.DayloAiOrb
 import app.daylo.core.designsystem.component.DayloCard
 import app.daylo.core.designsystem.component.DayloChip
 import app.daylo.core.designsystem.component.DayloEmptyState
@@ -39,6 +40,7 @@ import app.daylo.core.designsystem.component.DayloListRow
 import app.daylo.core.designsystem.component.DayloPillButton
 import app.daylo.core.designsystem.component.DayloProgressBar
 import app.daylo.core.designsystem.component.DayloProgressRing
+import app.daylo.core.designsystem.component.DayloRollingNumber
 import app.daylo.core.designsystem.component.DayloSectionLabel
 import app.daylo.core.designsystem.component.DayloStepper
 import app.daylo.core.designsystem.component.DayloSwitchRow
@@ -51,11 +53,13 @@ import app.daylo.core.designsystem.component.DayloTile
 import app.daylo.core.designsystem.component.DayloToastHost
 import app.daylo.core.designsystem.component.DayloTopBar
 import app.daylo.core.designsystem.component.LocalTabBarInset
+import app.daylo.core.designsystem.component.dayloTextShine
 import app.daylo.core.designsystem.component.rememberDayloToastState
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
 import app.daylo.core.designsystem.theme.DayloShapes
+import app.daylo.core.designsystem.theme.accent
 
 /**
  * Every Daylo component on one screen, for checking the look in light, dark, English and Arabic.
@@ -111,14 +115,14 @@ fun DayloGalleryScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             item { DayloSectionLabel("Tiles") }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    DayloTile(DayloSection.Water.color, Modifier.weight(1f), onClick = { toast.show("Water tile") }) {
+                    DayloTile(DayloSection.Water.accent(), Modifier.weight(1f), onClick = { toast.show("Water tile") }) {
                         DayloText("Water", style = Daylo.type.label)
                         DayloText("1,250 ml", style = Daylo.type.title)
-                        DayloProgressBar(progress)
+                        DayloProgressBar(progress, color = DayloSection.Water.accent())
                     }
-                    DayloTile(DayloSection.Medicine.color, Modifier.weight(1f), onClick = { toast.show("Medicine tile") }) {
+                    DayloTile(DayloSection.Medicine.accent(), Modifier.weight(1f), onClick = { toast.show("Medicine tile") }) {
                         DayloText("Medicine", style = Daylo.type.label)
-                        DayloProgressRing(progress, DayloPalette.Ink, size = 72.dp, stroke = 8.dp) {
+                        DayloProgressRing(progress, DayloSection.Medicine.accent(), size = 72.dp, stroke = 8.dp) {
                             DayloText("2/3", style = Daylo.type.heading)
                         }
                     }
@@ -182,6 +186,29 @@ fun DayloGalleryScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     listOf("S", "M", "T", "W", "T", "F", "S").forEachIndexed { index, letter ->
                         DayloToggleChip(letter, selected = index in days, onSelectedChange = { on -> days = if (on) days + index else days - index })
+                    }
+                }
+            }
+
+            item { DayloSectionLabel("Glint effects") }
+            item {
+                val orbColors = listOf(Daylo.colors.sage, Daylo.colors.cobalt, Daylo.colors.iris)
+                DayloCard {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        DayloAiOrb(colors = orbColors, modifier = Modifier.size(36.dp), active = true)
+                        Column(Modifier.weight(1f)) {
+                            DayloText("Thinking…", style = Daylo.type.heading, modifier = Modifier.dayloTextShine(enabled = true))
+                            DayloRollingNumber(
+                                value = glasses.toLong(),
+                                style = Daylo.type.title,
+                                color = Daylo.colors.cobalt,
+                                format = { "$it ml" },
+                            )
+                        }
                     }
                 }
             }

@@ -2,6 +2,7 @@ package app.daylo.core.designsystem.component
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -25,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloShapes
+import app.daylo.core.designsystem.theme.onAccentColor
 
 /** Pick one of a few options, such as Theme: System / Light / Dark. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -60,26 +62,32 @@ fun <T> DayloSegments(
     }
 }
 
-/** A small bright label, such as "Refill soon". */
+/** A calm tinted label badge, such as "Refill soon" or "Done". */
 @Composable
 fun DayloChip(
     text: String,
     color: Color,
     modifier: Modifier = Modifier,
 ) {
+    val colors = Daylo.colors
+    val isNeutral = color == DayloPalette.White || color == colors.surfaceAlt || color == colors.surface
+    val background = if (isNeutral) colors.surfaceAlt else color.copy(alpha = if (colors.isDark) 0.20f else 0.14f)
+    val borderColor = if (isNeutral) colors.line else color.copy(alpha = 0.28f)
+    val textColor = if (isNeutral) colors.text else color
     Box(
         modifier
             .clip(DayloShapes.chip)
-            .background(color)
+            .background(background)
+            .border(1.dp, borderColor, DayloShapes.chip)
             .padding(horizontal = 10.dp, vertical = 3.dp),
     ) {
-        DayloText(text, style = Daylo.type.caption, color = DayloPalette.Ink, maxLines = 1)
+        DayloText(text, style = Daylo.type.caption, color = textColor, maxLines = 1)
     }
 }
 
 /**
  * A pill you pick one of (a category, a cycle). Unpicked chips show a dot in [color];
- * the picked one fills with it.
+ * the picked one fills with it using luminance-aware text color.
  */
 @Composable
 fun DayloChoiceChip(
@@ -87,15 +95,11 @@ fun DayloChoiceChip(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    color: Color = DayloPalette.Ink,
+    color: Color = Daylo.colors.button,
     showDot: Boolean = true,
 ) {
     val background by animateColorAsState(if (selected) color else Daylo.colors.surfaceAlt)
-    val textColor = when {
-        !selected -> Daylo.colors.text
-        color == DayloPalette.Ink -> DayloPalette.White
-        else -> DayloPalette.Ink
-    }
+    val textColor = if (selected) color.onAccentColor() else Daylo.colors.text
     Row(
         modifier
             .heightIn(min = 40.dp)

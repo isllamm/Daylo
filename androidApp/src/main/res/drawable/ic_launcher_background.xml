@@ -12,8 +12,8 @@
                 android:centerX="37.8"
                 android:centerY="27.0"
                 android:gradientRadius="86.4"
-                android:startColor="#FF1B1D26"
-                android:endColor="#FF0B0C10" />
+                android:startColor="#FF141920"
+                android:endColor="#FF0B0E11" />
         </aapt:attr>
     </path>
 </vector>

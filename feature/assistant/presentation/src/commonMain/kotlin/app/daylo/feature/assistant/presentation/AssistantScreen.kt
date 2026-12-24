@@ -38,6 +38,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.daylo.core.designsystem.component.DayloAiOrb
 import app.daylo.core.designsystem.component.DayloCard
 import app.daylo.core.designsystem.component.DayloChip
 import app.daylo.core.designsystem.component.DayloChoiceChip
@@ -52,6 +53,8 @@ import app.daylo.core.designsystem.component.DayloTopBar
 import app.daylo.core.designsystem.component.LocalDayloNumbers
 import app.daylo.core.designsystem.component.LocalDayloToast
 import app.daylo.core.designsystem.component.LocalTabBarInset
+import app.daylo.core.designsystem.component.dayloGlowBorder
+import app.daylo.core.designsystem.component.dayloTextShine
 import app.daylo.core.designsystem.component.dayloTimeText
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
@@ -195,7 +198,7 @@ fun AssistantScreen(
                         trailing = {
                             DayloChip(
                                 text = stringResource(state.context.labelRes()),
-                                color = DayloPalette.Aqua,
+                                color = Daylo.colors.sage,
                             )
                         },
                     )
@@ -208,7 +211,7 @@ fun AssistantScreen(
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                DayloIconSquare(DayloIcons.Sparkle, DayloPalette.Aqua)
+                                DayloIconSquare(DayloIcons.Sparkle, Daylo.colors.sage)
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     DayloText(stringResource(Res.string.assistant_setup_title), style = Daylo.type.heading)
                                     DayloText(stringResource(Res.string.assistant_setup_body), color = Daylo.colors.textMuted)
@@ -218,7 +221,7 @@ fun AssistantScreen(
                                 DayloPillButton(
                                     text = stringResource(Res.string.assistant_open_settings),
                                     onClick = { onIntent(AssistantIntent.OpenAiSettings) },
-                                    color = DayloPalette.Aqua,
+                                    color = Daylo.colors.sage,
                                     compact = true,
                                 )
                             }
@@ -238,13 +241,22 @@ fun AssistantScreen(
 
                 if (state.sending) {
                     item {
+                        val orbColors = listOf(Daylo.colors.sage, Daylo.colors.cobalt, Daylo.colors.iris)
                         DayloCard {
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                DayloIcon(DayloIcons.Sparkle, contentDescription = null, tint = DayloPalette.Aqua, size = 18.dp)
-                                DayloText(stringResource(Res.string.assistant_thinking), color = Daylo.colors.textMuted)
+                                DayloAiOrb(
+                                    colors = orbColors,
+                                    modifier = Modifier.size(28.dp),
+                                    active = true,
+                                )
+                                DayloText(
+                                    text = stringResource(Res.string.assistant_thinking),
+                                    color = Daylo.colors.textMuted,
+                                    modifier = Modifier.dayloTextShine(enabled = true),
+                                )
                             }
                         }
                     }
@@ -599,7 +611,7 @@ private fun ComposerBar(
             DayloPillButton(
                 text = stringResource(Res.string.assistant_camera),
                 onClick = { onIntent(AssistantIntent.PickPhoto(fromCamera = true)) },
-                color = DayloPalette.Aqua,
+                color = Daylo.colors.cobalt,
                 compact = true,
                 enabled = !state.photoBusy && !state.sending,
             )
@@ -616,13 +628,24 @@ private fun ComposerBar(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            DayloTextField(
-                state = inputState,
-                placeholder = stringResource(Res.string.assistant_input_placeholder),
-                modifier = Modifier.weight(1f),
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
-                onKeyboardAction = { onIntent(AssistantIntent.Send(locale)) },
-            )
+            val glowColors = listOf(Daylo.colors.sage, Daylo.colors.cobalt, Daylo.colors.iris)
+            Box(
+                Modifier
+                    .weight(1f)
+                    .dayloGlowBorder(
+                        shape = DayloShapes.input,
+                        colors = glowColors,
+                        enabled = state.sending,
+                    ),
+            ) {
+                DayloTextField(
+                    state = inputState,
+                    placeholder = stringResource(Res.string.assistant_input_placeholder),
+                    modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
+                    onKeyboardAction = { onIntent(AssistantIntent.Send(locale)) },
+                )
+            }
             DayloIconButton(
                 icon = DayloIcons.Send,
                 contentDescription = stringResource(Res.string.assistant_send),

@@ -34,8 +34,8 @@ import app.daylo.core.designsystem.component.LocalDayloNumbers
 import app.daylo.core.designsystem.component.LocalDayloToast
 import app.daylo.core.designsystem.component.LocalTabBarInset
 import app.daylo.core.designsystem.theme.Daylo
-import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
+import app.daylo.core.designsystem.theme.accent
 import app.daylo.core.ui.CollectEffects
 import app.daylo.feature.reading.domain.model.Book
 import app.daylo.feature.reading.domain.rules.ReadingRules
@@ -145,23 +145,24 @@ fun ReadingScreen(
 
 @Composable
 private fun ReadingTile(book: Book, busy: Boolean, onIntent: (ReadingIntent) -> Unit) {
+    val accent = DayloSection.Reading.accent()
     DayloTile(
-        color = DayloSection.Reading.color,
+        color = accent,
         onClick = { onIntent(ReadingIntent.Open(book.id)) },
         onClickLabel = stringResource(Res.string.reading_open, book.title),
     ) {
-        DayloText(book.title, style = Daylo.type.title, color = DayloPalette.Ink, maxLines = 2)
-        if (book.author.isNotEmpty()) DayloText(book.author, style = Daylo.type.label, color = DayloPalette.Ink, maxLines = 1)
-        DayloProgressBar(book.progress, Modifier.padding(top = 10.dp, bottom = 4.dp))
+        DayloText(book.title, style = Daylo.type.title, maxLines = 2)
+        if (book.author.isNotEmpty()) DayloText(book.author, style = Daylo.type.label, color = Daylo.colors.textMuted, maxLines = 1)
+        DayloProgressBar(book.progress, Modifier.padding(top = 10.dp, bottom = 4.dp), color = accent)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            DayloText(pageText(book), style = Daylo.type.caption, color = DayloPalette.Ink, maxLines = 1, modifier = Modifier.weight(1f))
+            DayloText(pageText(book), style = Daylo.type.caption, color = Daylo.colors.textMuted, maxLines = 1, modifier = Modifier.weight(1f))
             if (book.atEnd) {
                 val label = stringResource(Res.string.reading_mark_finished_label, book.title)
                 DayloPillButton(
                     text = stringResource(Res.string.reading_mark_finished),
                     onClick = { onIntent(ReadingIntent.Finish(book.id)) },
                     enabled = !busy,
-                    color = DayloPalette.White,
+                    color = Daylo.colors.surfaceAlt,
                     icon = DayloIcons.Check,
                     compact = true,
                     modifier = Modifier.semantics { contentDescription = label },
@@ -173,7 +174,7 @@ private fun ReadingTile(book: Book, busy: Boolean, onIntent: (ReadingIntent) -> 
                     text = stringResource(Res.string.reading_more_pages, pages),
                     onClick = { onIntent(ReadingIntent.ReadMore(book.id)) },
                     enabled = !busy,
-                    color = DayloPalette.White,
+                    color = Daylo.colors.surfaceAlt,
                     compact = true,
                     modifier = Modifier.semantics { contentDescription = label },
                 )

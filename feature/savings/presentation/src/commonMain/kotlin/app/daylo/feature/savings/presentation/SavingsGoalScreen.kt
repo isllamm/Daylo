@@ -40,6 +40,7 @@ import app.daylo.core.designsystem.component.LocalDayloToast
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
+import app.daylo.core.designsystem.theme.accent
 import app.daylo.core.ui.CollectEffects
 import app.daylo.core.ui.DayloFormat
 import app.daylo.core.ui.LocalAppLocale
@@ -186,21 +187,22 @@ fun SavingsGoalScreen(
 
 @Composable
 private fun ProgressTile(goal: SavingsGoal, today: LocalDate) {
-    DayloTile(color = DayloSection.Savings.color) {
+    val accent = DayloSection.Savings.accent()
+    DayloTile(color = accent) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            DayloText(percentText(goal), style = Daylo.type.label, color = DayloPalette.Ink, modifier = Modifier.weight(1f))
-            if (goal.reached) DayloChip(stringResource(Res.string.savings_reached), DayloPalette.White)
+            DayloText(percentText(goal), style = Daylo.type.label, color = accent, modifier = Modifier.weight(1f))
+            if (goal.reached) DayloChip(stringResource(Res.string.savings_reached), accent)
         }
-        DayloText(moneyText(goal.saved, showPiasters = false), style = Daylo.type.display, color = DayloPalette.Ink, maxLines = 1)
-        DayloText(ofTargetText(goal), style = Daylo.type.label, color = DayloPalette.Ink)
-        DayloProgressBar(goal.progress, Modifier.padding(top = 8.dp, bottom = 4.dp))
+        DayloText(moneyText(goal.saved, showPiasters = false), style = Daylo.type.display, maxLines = 1)
+        DayloText(ofTargetText(goal), style = Daylo.type.label, color = Daylo.colors.textMuted)
+        DayloProgressBar(goal.progress, Modifier.padding(top = 8.dp, bottom = 4.dp), color = accent)
         val deadline = goal.deadline
         if (deadline != null) {
-            DayloText(byDateText(deadline), style = Daylo.type.label, color = DayloPalette.Ink)
+            DayloText(byDateText(deadline), style = Daylo.type.label, color = Daylo.colors.textMuted)
             val perMonth = SavingsMath.perMonth(goal, today)
             when {
-                perMonth != null -> DayloText(stringResource(Res.string.savings_per_month, moneyTextShort(perMonth)), color = DayloPalette.Ink)
-                !goal.reached && deadline < today -> DayloText(stringResource(Res.string.savings_date_passed), color = DayloPalette.Ink)
+                perMonth != null -> DayloText(stringResource(Res.string.savings_per_month, moneyTextShort(perMonth)))
+                !goal.reached && deadline < today -> DayloText(stringResource(Res.string.savings_date_passed), color = Daylo.colors.rose)
             }
         }
     }

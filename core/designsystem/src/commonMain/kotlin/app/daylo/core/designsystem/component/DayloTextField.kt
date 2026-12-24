@@ -1,6 +1,7 @@
 package app.daylo.core.designsystem.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -45,6 +46,7 @@ fun DayloTextField(
                 Modifier
                     .clip(DayloShapes.input)
                     .background(colors.surfaceAlt)
+                    .border(1.dp, colors.line, DayloShapes.input)
                     .padding(horizontal = 16.dp, vertical = 14.dp),
             ) {
                 if (state.text.isEmpty()) DayloText(placeholder, color = colors.textMuted, maxLines = 1)
