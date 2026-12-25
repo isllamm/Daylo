@@ -6,7 +6,6 @@ import app.daylo.core.common.udf.BaseUdfStore
 import app.daylo.core.ui.UdfViewModel
 import app.daylo.feature.expenses.domain.rules.MonthMath
 import app.daylo.feature.expenses.domain.rules.SafeToSpendCalculator
-import app.daylo.feature.expenses.domain.usecase.CheckCaptureAccessUseCase
 import app.daylo.feature.expenses.domain.usecase.ConfirmCapturedTransactionUseCase
 import app.daylo.feature.expenses.domain.usecase.DismissCapturedTransactionUseCase
 import app.daylo.feature.expenses.domain.usecase.ObserveBudgetSettingsUseCase
@@ -14,9 +13,8 @@ import app.daylo.feature.expenses.domain.usecase.ObserveCategoriesUseCase
 import app.daylo.feature.expenses.domain.usecase.ObserveMonthExpensesUseCase
 import app.daylo.feature.expenses.domain.usecase.ObservePendingCapturesUseCase
 import app.daylo.feature.expenses.domain.usecase.ObserveSafeToSpendUseCase
-import app.daylo.feature.expenses.domain.usecase.OpenCaptureSettingsUseCase
+import app.daylo.feature.expenses.domain.usecase.ParseAndQueueBankMessageUseCase
 import app.daylo.feature.expenses.domain.usecase.SaveBudgetSettingsUseCase
-import app.daylo.feature.expenses.domain.usecase.SetAutoCaptureEnabledUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,21 +33,17 @@ class ExpensesStore(
     private val observeCategories: ObserveCategoriesUseCase,
     private val observeBudgetSettings: ObserveBudgetSettingsUseCase,
     private val saveBudgetSettings: SaveBudgetSettingsUseCase,
-    private val setAutoCaptureEnabled: SetAutoCaptureEnabledUseCase,
     private val observeSafeToSpend: ObserveSafeToSpendUseCase,
     private val observePendingCaptures: ObservePendingCapturesUseCase,
+    private val parseBankMessage: ParseAndQueueBankMessageUseCase,
     private val confirmCaptured: ConfirmCapturedTransactionUseCase,
     private val dismissCaptured: DismissCapturedTransactionUseCase,
-    private val checkCaptureAccess: CheckCaptureAccessUseCase,
-    private val openCaptureSettings: OpenCaptureSettingsUseCase,
     private val clock: AppClock,
 ) : BaseUdfStore<ExpensesState, ExpensesIntent, ExpensesEffect>(
     clock.today().let {
         ExpensesState(
             today = it,
             month = it.yearMonth,
-            captureSupported = checkCaptureAccess.isSupported,
-            capturePermissionGranted = checkCaptureAccess(),
         )
     },
 ) {
@@ -110,13 +104,17 @@ class ExpensesStore(
                 reduce { copy(budgetEditorOpen = false) }
                 send(ExpensesEffect.BudgetSaved)
             }
-            is ExpensesIntent.ToggleAutoCapture -> {
-                setAutoCaptureEnabled(intent.enabled)
-                if (intent.enabled && !checkCaptureAccess()) {
-                    openCaptureSettings()
+            is ExpensesIntent.PasteInputChanged -> reduce { copy(pasteInput = intent.text) }
+            ExpensesIntent.ParsePastedInput -> {
+                val raw = state.value.pasteInput.trim()
+                if (raw.isEmpty()) return
+                if (parseBankMessage(raw)) {
+                    reduce { copy(pasteInput = "", pasteFormVersion = pasteFormVersion + 1) }
+                    send(ExpensesEffect.MessageCaptured)
+                } else {
+                    send(ExpensesEffect.MessageNotRecognized)
                 }
             }
-            ExpensesIntent.OpenCaptureAccessSettings -> openCaptureSettings()
             is ExpensesIntent.ConfirmCapture -> {
                 if (confirmCaptured(intent.id)) {
                     send(ExpensesEffect.CaptureConfirmed)
@@ -126,14 +124,7 @@ class ExpensesStore(
             ExpensesIntent.Refresh -> {
                 val today = clock.today()
                 val previous = state.value.today
-                val permission = checkCaptureAccess()
-                reduce {
-                    copy(
-                        today = today,
-                        captureSupported = checkCaptureAccess.isSupported,
-                        capturePermissionGranted = permission,
-                    )
-                }
+                reduce { copy(today = today) }
                 if (today != previous) {
                     todayFlow.value = today
                     if (state.value.month == previous.yearMonth) show(today.yearMonth)

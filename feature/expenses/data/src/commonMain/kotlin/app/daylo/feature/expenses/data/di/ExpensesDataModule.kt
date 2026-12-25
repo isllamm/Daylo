@@ -17,7 +17,6 @@ import app.daylo.feature.expenses.domain.repository.CapturedTransactionRepositor
 import app.daylo.feature.expenses.domain.repository.ExpenseRepository
 import app.daylo.feature.expenses.domain.repository.ReceiptPhotos
 import app.daylo.feature.expenses.domain.usecase.AddCategoryUseCase
-import app.daylo.feature.expenses.domain.usecase.CheckCaptureAccessUseCase
 import app.daylo.feature.expenses.domain.usecase.ConfirmCapturedTransactionUseCase
 import app.daylo.feature.expenses.domain.usecase.DeleteExpenseUseCase
 import app.daylo.feature.expenses.domain.usecase.DeleteReceiptPhotoUseCase
@@ -31,18 +30,15 @@ import app.daylo.feature.expenses.domain.usecase.ObserveMonthExpensesUseCase
 import app.daylo.feature.expenses.domain.usecase.ObservePendingCapturesUseCase
 import app.daylo.feature.expenses.domain.usecase.ObserveReceiptScanReadyUseCase
 import app.daylo.feature.expenses.domain.usecase.ObserveSafeToSpendUseCase
-import app.daylo.feature.expenses.domain.usecase.OpenCaptureSettingsUseCase
+import app.daylo.feature.expenses.domain.usecase.ParseAndQueueBankMessageUseCase
 import app.daylo.feature.expenses.domain.usecase.SaveBudgetSettingsUseCase
 import app.daylo.feature.expenses.domain.usecase.SaveExpenseUseCase
 import app.daylo.feature.expenses.domain.usecase.SaveReceiptPhotoUseCase
 import app.daylo.feature.expenses.domain.usecase.ScanReceiptUseCase
 import app.daylo.feature.expenses.domain.usecase.SetAutoCaptureEnabledUseCase
 import app.daylo.feature.expenses.domain.usecase.TakeReceiptPhotoUseCase
-import org.koin.core.module.Module
 import org.koin.dsl.bind
 import org.koin.dsl.module
-
-expect val platformExpensesDataModule: Module
 
 val expensesDataModule = module {
     single { BuiltInCategorySeeder(get()) } bind DatabaseSeeder::class
@@ -50,7 +46,7 @@ val expensesDataModule = module {
     single<ExpenseRepository> { RoomExpenseRepository(get(), get(), get(), get(), get()) }
     single<BudgetRepository> { DataStoreBudgetRepository(get()) }
     single<CapturedTransactionRepository> { RoomCapturedTransactionRepository(get(), get(), get(), get(), get()) }
-    factory<ExpensesToday> { ExpensesTodayProvider(get(), get(), get()) }
+    factory<ExpensesToday> { ExpensesTodayProvider(get(), get(), get(), get()) }
     factory<ExpenseRecorder> { RepositoryExpenseRecorder(get()) }
     factory<ExpensesAssistantApi> { ExpensesAssistantApiImpl(get()) }
 
@@ -75,6 +71,5 @@ val expensesDataModule = module {
     factory { ObservePendingCapturesUseCase(get()) }
     factory { ConfirmCapturedTransactionUseCase(get()) }
     factory { DismissCapturedTransactionUseCase(get()) }
-    factory { CheckCaptureAccessUseCase(get()) }
-    factory { OpenCaptureSettingsUseCase(get()) }
+    factory { ParseAndQueueBankMessageUseCase(get(), get()) }
 }

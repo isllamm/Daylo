@@ -48,8 +48,8 @@ import app.daylo.core.designsystem.component.DayloRollingNumber
 import app.daylo.core.designsystem.component.DayloSectionLabel
 import app.daylo.core.designsystem.component.DayloStackedBar
 import app.daylo.core.designsystem.component.DayloStepper
-import app.daylo.core.designsystem.component.DayloSwitchRow
 import app.daylo.core.designsystem.component.DayloText
+import app.daylo.core.designsystem.component.DayloTextField
 import app.daylo.core.designsystem.component.DayloTile
 import app.daylo.core.designsystem.component.DayloVelocityChart
 import app.daylo.core.designsystem.component.LocalDayloNumbers
@@ -73,13 +73,16 @@ import app.daylo.feature.expenses.domain.rules.MonthMath
 import app.daylo.feature.expenses.domain.rules.SafeToSpendCalculator
 import app.daylo.feature.expenses.presentation.resources.Res
 import app.daylo.feature.expenses.presentation.resources.expenses_add
-import app.daylo.feature.expenses.presentation.resources.expenses_auto_capture_body
 import app.daylo.feature.expenses.presentation.resources.expenses_auto_capture_confirm
 import app.daylo.feature.expenses.presentation.resources.expenses_auto_capture_confirmed
-import app.daylo.feature.expenses.presentation.resources.expenses_auto_capture_grant
 import app.daylo.feature.expenses.presentation.resources.expenses_auto_capture_ignore
 import app.daylo.feature.expenses.presentation.resources.expenses_auto_capture_inbox
-import app.daylo.feature.expenses.presentation.resources.expenses_auto_capture_title
+import app.daylo.feature.expenses.presentation.resources.expenses_paste_action
+import app.daylo.feature.expenses.presentation.resources.expenses_paste_body
+import app.daylo.feature.expenses.presentation.resources.expenses_paste_captured
+import app.daylo.feature.expenses.presentation.resources.expenses_paste_hint
+import app.daylo.feature.expenses.presentation.resources.expenses_paste_not_found
+import app.daylo.feature.expenses.presentation.resources.expenses_paste_title
 import app.daylo.feature.expenses.presentation.resources.expenses_budget_cycle_day
 import app.daylo.feature.expenses.presentation.resources.expenses_budget_edit
 import app.daylo.feature.expenses.presentation.resources.expenses_budget_monthly
@@ -122,6 +125,8 @@ fun ExpensesRoute(
             is ExpensesEffect.Open -> onOpenExpense(effect.expenseId)
             ExpensesEffect.BudgetSaved -> toast.show(getString(Res.string.expenses_budget_saved))
             ExpensesEffect.CaptureConfirmed -> toast.show(getString(Res.string.expenses_auto_capture_confirmed))
+            ExpensesEffect.MessageCaptured -> toast.show(getString(Res.string.expenses_paste_captured))
+            ExpensesEffect.MessageNotRecognized -> toast.show(getString(Res.string.expenses_paste_not_found))
         }
     }
     ExpensesScreen(state, viewModel::onIntent, header)
@@ -162,8 +167,8 @@ fun ExpensesScreen(
             item { PendingCapturesCard(state.pendingCaptures, onIntent) }
         }
 
-        if (state.captureSupported) {
-            item { AutoCaptureCard(state, onIntent) }
+        if (state.isCurrentMonth) {
+            item { PasteBankAlertCard(state, onIntent) }
         }
 
         if (summary.days.isEmpty()) {
@@ -353,24 +358,32 @@ private fun PendingCapturesCard(items: List<CapturedTransaction>, onIntent: (Exp
 }
 
 @Composable
-private fun AutoCaptureCard(state: ExpensesState, onIntent: (ExpensesIntent) -> Unit) {
+private fun PasteBankAlertCard(state: ExpensesState, onIntent: (ExpensesIntent) -> Unit) {
+    val fieldState = remember(state.pasteFormVersion) { TextFieldState(state.pasteInput) }
+    LaunchedEffect(fieldState) {
+        snapshotFlow { fieldState.text.toString() }.collect { raw ->
+            onIntent(ExpensesIntent.PasteInputChanged(raw))
+        }
+    }
     DayloCard {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            DayloSwitchRow(
-                title = stringResource(Res.string.expenses_auto_capture_title),
-                subtitle = stringResource(Res.string.expenses_auto_capture_body),
-                checked = state.budgetSettings.autoCaptureEnabled,
-                onCheckedChange = { onIntent(ExpensesIntent.ToggleAutoCapture(it)) },
-                color = Daylo.colors.amber,
+            DayloText(stringResource(Res.string.expenses_paste_title), style = Daylo.type.heading)
+            DayloText(
+                stringResource(Res.string.expenses_paste_body),
+                style = Daylo.type.caption,
+                color = Daylo.colors.textMuted,
             )
-            if (state.budgetSettings.autoCaptureEnabled && !state.capturePermissionGranted) {
-                DayloPillButton(
-                    text = stringResource(Res.string.expenses_auto_capture_grant),
-                    onClick = { onIntent(ExpensesIntent.OpenCaptureAccessSettings) },
-                    color = Daylo.colors.amber,
-                    compact = true,
-                )
-            }
+            DayloTextField(
+                state = fieldState,
+                placeholder = stringResource(Res.string.expenses_paste_hint),
+            )
+            DayloPillButton(
+                text = stringResource(Res.string.expenses_paste_action),
+                onClick = { onIntent(ExpensesIntent.ParsePastedInput) },
+                enabled = state.pasteInput.isNotBlank(),
+                color = Daylo.colors.amber,
+                compact = true,
+            )
         }
     }
 }

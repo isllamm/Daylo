@@ -136,6 +136,7 @@ import app.daylo.shared.resources.quick_preset_coffee_note
 import app.daylo.shared.resources.quick_preset_fuel
 import app.daylo.shared.resources.quick_preset_fuel_note
 import app.daylo.shared.resources.quick_preset_water
+import app.daylo.shared.resources.share_bank_captured
 import app.daylo.shared.resources.share_known
 import app.daylo.shared.resources.share_saved
 import app.daylo.shared.resources.tab_deen
@@ -167,9 +168,17 @@ internal fun AppShell(
     val toast = rememberDayloToastState()
     var showQuickAdd by remember { mutableStateOf(false) }
 
-    ReceiveShares(navigator, shares, onShareHandled, onSaved = { isNew ->
-        toast.show(getString(if (isNew) Res.string.share_saved else Res.string.share_known))
-    })
+    ReceiveShares(
+        navigator = navigator,
+        shares = shares,
+        onShareHandled = onShareHandled,
+        onSaved = { isNew ->
+            toast.show(getString(if (isNew) Res.string.share_saved else Res.string.share_known))
+        },
+        onBankCaptured = {
+            toast.show(getString(Res.string.share_bank_captured))
+        },
+    )
     val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val tabBarInset = GlassTabBarDefaults.Height + GlassTabBarDefaults.Margin + navigationBar
     val isRootTab = navigator.backStack.lastOrNull() in setOf(
@@ -618,12 +627,21 @@ private fun ReceiveShares(
     shares: StateFlow<SharedText?>,
     onShareHandled: () -> Unit,
     onSaved: suspend (isNew: Boolean) -> Unit,
+    onBankCaptured: suspend () -> Unit,
+    expensesToday: ExpensesToday = koinInject(),
     viewModel: ShareViewModel = koinViewModel(),
 ) {
     LaunchedEffect(shares) {
         shares.filterNotNull().collect { shared ->
             onShareHandled()
-            viewModel.onIntent(ShareIntent.Receive(shared.text, shared.subject))
+            val captured = expensesToday.captureSharedBankText(shared.subject.orEmpty(), shared.text)
+            if (captured) {
+                navigator.moneySegment = MoneySegment.Expenses
+                navigator.openInTab(Tab.Money)
+                onBankCaptured()
+            } else {
+                viewModel.onIntent(ShareIntent.Receive(shared.text, shared.subject))
+            }
         }
     }
     CollectEffects(viewModel.effects) { effect ->

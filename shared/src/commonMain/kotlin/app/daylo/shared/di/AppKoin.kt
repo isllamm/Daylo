@@ -20,7 +20,6 @@ import app.daylo.feature.assistant.presentation.di.assistantPresentationModule
 import app.daylo.feature.bills.data.di.billsDataModule
 import app.daylo.feature.bills.presentation.di.billsPresentationModule
 import app.daylo.feature.expenses.data.di.expensesDataModule
-import app.daylo.feature.expenses.data.di.platformExpensesDataModule
 import app.daylo.feature.expenses.presentation.di.expensesPresentationModule
 import app.daylo.feature.medicine.data.di.medicineDataModule
 import app.daylo.feature.medicine.presentation.di.medicinePresentationModule
@@ -73,7 +72,6 @@ fun appModules(defaultAiApiKey: String? = null): List<Module> = listOf(
     waterPresentationModule,
     workoutDataModule,
     workoutPresentationModule,
-    platformExpensesDataModule,
     expensesDataModule,
     expensesPresentationModule,
     billsDataModule,

@@ -76,4 +76,10 @@
     <string name="expenses_auto_capture_confirm">تأكيد</string>
     <string name="expenses_auto_capture_ignore">تجاهل</string>
     <string name="expenses_auto_capture_confirmed">تم إضافة المصروف</string>
+    <string name="expenses_paste_title">لصق أو مشاركة رسالة بنك / InstaPay</string>
+    <string name="expenses_paste_body">الصق أي رسالة خصم من بنك أو محفظة أو InstaPay — أو اعمل لها Share لـ Daylo. التحليل يتم محليًا بدون أي صلاحيات حساسة.</string>
+    <string name="expenses_paste_hint">الصق رسالة الخصم هنا…</string>
+    <string name="expenses_paste_action">اقرأ الرسالة</string>
+    <string name="expenses_paste_captured">تم رصد العملية للمراجعة فوق</string>
+    <string name="expenses_paste_not_found">مش لاقي عملية خصم أو مبلغ واضح في النص ده</string>
 </resources>

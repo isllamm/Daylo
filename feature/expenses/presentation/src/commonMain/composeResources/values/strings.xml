@@ -76,4 +76,10 @@
     <string name="expenses_auto_capture_confirm">Confirm</string>
     <string name="expenses_auto_capture_ignore">Ignore</string>
     <string name="expenses_auto_capture_confirmed">Expense added</string>
+    <string name="expenses_paste_title">Paste or share bank alert</string>
+    <string name="expenses_paste_body">Paste any Egyptian bank, wallet, or InstaPay SMS — or share it straight to Daylo. Parsed 100% offline with zero special permissions.</string>
+    <string name="expenses_paste_hint">Paste purchase SMS here…</string>
+    <string name="expenses_paste_action">Read alert</string>
+    <string name="expenses_paste_captured">Bank alert added for confirmation</string>
+    <string name="expenses_paste_not_found">Couldn’t find a purchase amount in that text</string>
 </resources>

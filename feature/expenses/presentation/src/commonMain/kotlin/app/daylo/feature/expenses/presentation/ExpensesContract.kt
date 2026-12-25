@@ -25,8 +25,8 @@ data class ExpensesState(
     val budgetFormVersion: Int = 0,
     val budgetInput: Money? = null,
     val cycleDayInput: Int = 1,
-    val captureSupported: Boolean = false,
-    val capturePermissionGranted: Boolean = false,
+    val pasteInput: String = "",
+    val pasteFormVersion: Int = 0,
 ) {
     /** You can't look at months that haven't started yet. */
     val canGoForward: Boolean get() = month < today.yearMonth
@@ -42,12 +42,12 @@ sealed interface ExpensesIntent {
     data class BudgetAmountInput(val amount: Money?) : ExpensesIntent
     data class CycleDayInput(val day: Int) : ExpensesIntent
     data object SaveBudget : ExpensesIntent
-    data class ToggleAutoCapture(val enabled: Boolean) : ExpensesIntent
-    data object OpenCaptureAccessSettings : ExpensesIntent
+    data class PasteInputChanged(val text: String) : ExpensesIntent
+    data object ParsePastedInput : ExpensesIntent
     data class ConfirmCapture(val id: Long) : ExpensesIntent
     data class DismissCapture(val id: Long) : ExpensesIntent
 
-    /** The screen came back: the day or notification-listener status may have changed. */
+    /** The screen came back: the day may have changed. */
     data object Refresh : ExpensesIntent
 }
 
@@ -56,6 +56,8 @@ sealed interface ExpensesEffect {
     data class Open(val expenseId: Long) : ExpensesEffect
     data object BudgetSaved : ExpensesEffect
     data object CaptureConfirmed : ExpensesEffect
+    data object MessageCaptured : ExpensesEffect
+    data object MessageNotRecognized : ExpensesEffect
 }
 
 data class ExpenseEditState(

@@ -110,18 +110,46 @@ object BankNotificationParser {
 
         // 2. Must match a known Egyptian bank, wallet, or InstaPay provider.
         val provider = detectProvider(pkgLower, lower) ?: return null
+        return parseWithProvider(normalized, lower, provider, timestampMillis)
+    }
 
-        // 3. Reject incoming deposits/credits unless an explicit debit/purchase marker exists.
+    /**
+     * Parses manually pasted bank/card/wallet SMS or notification text.
+     * Applies the exact same OTP, declined, and deposit filters, falling back to `"Card / Bank"`
+     * when the sender name is not included in the pasted message body.
+     */
+    fun parsePastedText(
+        text: String,
+        timestampMillis: Long,
+    ): ParsedBankNotification? {
+        val raw = text.trim()
+        if (raw.isEmpty()) return null
+
+        val normalized = normalizeDigits(raw)
+        val lower = normalized.lowercase()
+        if (NEGATIVE_KEYWORDS.any { it in lower }) return null
+
+        val provider = detectProvider("", lower) ?: "Card / Bank"
+        return parseWithProvider(normalized, lower, provider, timestampMillis)
+    }
+
+    private fun parseWithProvider(
+        normalized: String,
+        lower: String,
+        provider: String,
+        timestampMillis: Long,
+    ): ParsedBankNotification? {
+        // Reject incoming deposits/credits unless an explicit debit/purchase marker exists.
         val isDebit = DEBIT_KEYWORDS.any { it in lower }
         val isCredit = CREDIT_ONLY_KEYWORDS.any { it in lower }
         if (isCredit && !isDebit) return null
         if (!isDebit) return null
 
-        // 4. Extract amount strictly into Long piasters (no Double/Float arithmetic).
+        // Extract amount strictly into Long piasters (no Double/Float arithmetic).
         val piasters = extractPiasters(normalized) ?: return null
         if (piasters <= 0L) return null
 
-        // 5. Extract clean merchant name and infer category.
+        // Extract clean merchant name and infer category.
         val merchant = extractMerchant(normalized) ?: provider
         val categoryKey = inferCategory(merchant, lower)
         // Dedupe within 2-minute buckets to ignore duplicate stacked push notifications.

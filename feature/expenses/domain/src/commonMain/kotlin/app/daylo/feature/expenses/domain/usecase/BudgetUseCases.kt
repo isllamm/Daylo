@@ -1,13 +1,15 @@
 package app.daylo.feature.expenses.domain.usecase
 
+import app.daylo.core.common.AppClock
 import app.daylo.core.common.Money
+import app.daylo.core.common.today
 import app.daylo.feature.expenses.domain.model.BudgetSettings
 import app.daylo.feature.expenses.domain.model.CapturedTransaction
 import app.daylo.feature.expenses.domain.model.SafeToSpendSummary
 import app.daylo.feature.expenses.domain.repository.BudgetRepository
 import app.daylo.feature.expenses.domain.repository.CapturedTransactionRepository
 import app.daylo.feature.expenses.domain.repository.ExpenseRepository
-import app.daylo.feature.expenses.domain.repository.NotificationListenerAccess
+import app.daylo.feature.expenses.domain.rules.BankNotificationParser
 import app.daylo.feature.expenses.domain.rules.SafeToSpendCalculator
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -74,11 +76,13 @@ class DismissCapturedTransactionUseCase(private val repository: CapturedTransact
     suspend operator fun invoke(id: Long) = repository.dismiss(id)
 }
 
-class CheckCaptureAccessUseCase(private val access: NotificationListenerAccess) {
-    val isSupported: Boolean get() = access.isSupported
-    operator fun invoke(): Boolean = access.isEnabled()
-}
-
-class OpenCaptureSettingsUseCase(private val access: NotificationListenerAccess) {
-    operator fun invoke() = access.openSettings()
+class ParseAndQueueBankMessageUseCase(
+    private val repository: CapturedTransactionRepository,
+    private val clock: AppClock,
+) {
+    suspend operator fun invoke(text: String): Boolean {
+        val parsed = BankNotificationParser.parsePastedText(text, clock.now().toEpochMilliseconds()) ?: return false
+        repository.enqueue(parsed, clock.today())
+        return true
+    }
 }

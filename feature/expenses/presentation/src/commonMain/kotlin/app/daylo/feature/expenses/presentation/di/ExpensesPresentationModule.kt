@@ -14,13 +14,11 @@ val expensesPresentationModule = module {
             observeCategories = get(),
             observeBudgetSettings = get(),
             saveBudgetSettings = get(),
-            setAutoCaptureEnabled = get(),
             observeSafeToSpend = get(),
             observePendingCaptures = get(),
+            parseBankMessage = get(),
             confirmCaptured = get(),
             dismissCaptured = get(),
-            checkCaptureAccess = get(),
-            openCaptureSettings = get(),
             clock = get(),
         )
     }

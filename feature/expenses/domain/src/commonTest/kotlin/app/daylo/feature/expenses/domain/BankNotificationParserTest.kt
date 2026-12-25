@@ -70,4 +70,26 @@ class BankNotificationParserTest {
         assertNull(BankNotificationParser.parse("com.nbe", "NBE", "تم إيداع 10000 ج.م في حسابك", 1000L))
         assertNull(BankNotificationParser.parse("com.whatsapp", "WhatsApp", "Meet me at Starbucks for 115 EGP", 1000L))
     }
+
+    @Test
+    fun parsesPastedGenericAndBankSmsWhileDroppingOtps() {
+        val generic = BankNotificationParser.parsePastedText(
+            "Purchase of EGP 275.00 at Costa Coffee using card ending 4321.",
+            1000L,
+        )
+        assertNotNull(generic)
+        assertEquals("Card / Bank", generic.provider)
+        assertEquals(Money(27_500), generic.amount)
+        assertEquals("Costa Coffee", generic.merchant)
+        assertEquals(BuiltInCategories.FOOD, generic.suggestedCategoryKey)
+
+        val cib = BankNotificationParser.parsePastedText("CIB: Debited EGP 180 at Uber", 1000L)
+        assertNotNull(cib)
+        assertEquals("CIB", cib.provider)
+        assertEquals(Money(18_000), cib.amount)
+        assertEquals(BuiltInCategories.TRANSPORT, cib.suggestedCategoryKey)
+
+        assertNull(BankNotificationParser.parsePastedText("Your OTP for EGP 500 is 123456", 1000L))
+        assertNull(BankNotificationParser.parsePastedText("Salary credited EGP 15,000", 1000L))
+    }
 }

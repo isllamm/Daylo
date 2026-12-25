@@ -43,6 +43,9 @@ interface ExpensesToday {
 
     /** Adds a quick expense (used by Smart Quick-Capture presets and offline parsing). */
     suspend fun addQuickExpense(amount: Money, note: String, date: LocalDate): Long = 0L
+
+    /** Parses a shared Egyptian bank / wallet / InstaPay alert and queues it for 1-tap review. */
+    suspend fun captureSharedBankText(subject: String, text: String): Boolean = false
 }
 
 /** Lets Bills write an expense when a bill is marked paid. */

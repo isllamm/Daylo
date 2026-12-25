@@ -46,6 +46,7 @@
     <string name="library_notes">Notes</string>
     <string name="share_saved">Saved to Daylo</string>
     <string name="share_known">You saved this link before</string>
+    <string name="share_bank_captured">Bank alert ready to confirm</string>
     <string name="alert_due_now">Dose due</string>
     <string name="alert_take">Take</string>
     <string name="alert_dismiss">Dismiss alert</string>

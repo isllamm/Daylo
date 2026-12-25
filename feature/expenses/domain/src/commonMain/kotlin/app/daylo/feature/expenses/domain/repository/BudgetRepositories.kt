@@ -18,9 +18,3 @@ interface CapturedTransactionRepository {
     suspend fun confirm(id: Long): Boolean
     suspend fun dismiss(id: Long)
 }
-
-interface NotificationListenerAccess {
-    val isSupported: Boolean
-    fun isEnabled(): Boolean
-    fun openSettings()
-}
