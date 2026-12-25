@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Top-Left: Sage Emerald (Dark) -->
+    <path
+        android:fillColor="#EB3CC89E"
+        android:pathData="M32.5,44.5A12,12 0 1,0 56.5,44.5A12,12 0 1,0 32.5,44.5Z" />
+    <!-- Top-Right: Warm Amber (Dark) -->
+    <path
+        android:fillColor="#DBEC9A49"
+        android:pathData="M51.5,44.5A12,12 0 1,0 75.5,44.5A12,12 0 1,0 51.5,44.5Z" />
+    <!-- Bottom-Left: Calm Cobalt (Dark) -->
+    <path
+        android:fillColor="#DB5EA8F0"
+        android:pathData="M32.5,63.5A12,12 0 1,0 56.5,63.5A12,12 0 1,0 32.5,63.5Z" />
+    <!-- Bottom-Right: Muted Iris (Dark) -->
+    <path
+        android:fillColor="#D19588F4"
+        android:pathData="M51.5,63.5A12,12 0 1,0 75.5,63.5A12,12 0 1,0 51.5,63.5Z" />
+</vector>
