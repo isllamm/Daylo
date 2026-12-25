@@ -41,6 +41,7 @@ import app.daylo.core.designsystem.component.DayloTextField
 import app.daylo.core.designsystem.component.DayloTimeField
 import app.daylo.core.designsystem.component.DayloTopBar
 import app.daylo.core.designsystem.component.LocalDayloToast
+import app.daylo.core.designsystem.component.dayloShake
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
@@ -137,7 +138,7 @@ fun BillEditScreen(
 
         item { DayloSectionLabel(stringResource(Res.string.bills_name)) }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.dayloShake(BillError.NameMissing.takeIf { it in state.errors }), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 DayloTextField(
                     state = name,
                     placeholder = stringResource(Res.string.bills_name_hint),
@@ -150,7 +151,7 @@ fun BillEditScreen(
 
         item { DayloSectionLabel(stringResource(Res.string.bills_amount)) }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.dayloShake(BillError.AmountMissing.takeIf { it in state.errors }), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 DayloAmountField(state = amount, currency = currencySymbol(), imeAction = ImeAction.Done)
                 ErrorText(BillError.AmountMissing in state.errors, stringResource(Res.string.bills_error_amount))
             }

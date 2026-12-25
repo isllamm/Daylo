@@ -3,6 +3,7 @@ package app.daylo.core.designsystem.component
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -47,9 +49,11 @@ fun DayloPillButton(
         colors.surfaceAlt, colors.surface -> colors.text
         else -> color.onAccentColor()
     }
+    val interactionSource = remember { MutableInteractionSource() }
     Row(
         modifier
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .dayloPressScale(interactionSource, pressedScale = 0.95f, enabled = enabled)
+            .clickable(interactionSource = interactionSource, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
             .alpha(if (enabled) 1f else 0.4f)
             .height(if (compact) 40.dp else 48.dp)
             .clip(DayloShapes.pill)
@@ -72,9 +76,12 @@ fun DayloAddButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier
-            .clickable(role = Role.Button, onClick = onClick)
+            .dayloPressScale(interactionSource, pressedScale = 0.92f)
+            .dayloBreathing()
+            .clickable(interactionSource = interactionSource, indication = null, role = Role.Button, onClick = onClick)
             .size(56.dp)
             .shadow(10.dp, DayloShapes.pill, clip = false)
             .clip(DayloShapes.pill)
@@ -94,9 +101,11 @@ fun DayloIconButton(
     modifier: Modifier = Modifier,
     color: Color = Daylo.colors.surface,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier
-            .clickable(role = Role.Button, onClick = onClick)
+            .dayloPressScale(interactionSource, pressedScale = 0.92f)
+            .clickable(interactionSource = interactionSource, indication = null, role = Role.Button, onClick = onClick)
             .defaultMinSize(48.dp, 48.dp)
             .clip(DayloShapes.pill)
             .background(color)

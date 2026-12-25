@@ -3,6 +3,7 @@ package app.daylo.core.designsystem.component
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -17,6 +18,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,9 +49,17 @@ fun <T> DayloSegments(
             val isSelected = option == selected
             val background by animateColorAsState(if (isSelected) Daylo.colors.button else Daylo.colors.surfaceAlt)
             val content by animateColorAsState(if (isSelected) Daylo.colors.onButton else Daylo.colors.text)
+            val interactionSource = remember { MutableInteractionSource() }
             Box(
                 Modifier
-                    .selectable(selected = isSelected, role = Role.RadioButton, onClick = { onSelect(option) })
+                    .dayloPressScale(interactionSource, pressedScale = 0.95f)
+                    .selectable(
+                        selected = isSelected,
+                        interactionSource = interactionSource,
+                        indication = null,
+                        role = Role.RadioButton,
+                        onClick = { onSelect(option) },
+                    )
                     .height(40.dp)
                     .clip(DayloShapes.pill)
                     .background(background)
@@ -100,12 +110,20 @@ fun DayloChoiceChip(
 ) {
     val background by animateColorAsState(if (selected) color else Daylo.colors.surfaceAlt)
     val textColor = if (selected) color.onAccentColor() else Daylo.colors.text
+    val interactionSource = remember { MutableInteractionSource() }
     Row(
         modifier
+            .dayloPressScale(interactionSource, pressedScale = 0.95f)
             .heightIn(min = 40.dp)
             .clip(DayloShapes.pill)
             .background(background)
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .selectable(
+                selected = selected,
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.RadioButton,
+                onClick = onClick,
+            )
             .padding(horizontal = 14.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,

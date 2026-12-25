@@ -36,6 +36,7 @@ import app.daylo.core.designsystem.component.DayloTextField
 import app.daylo.core.designsystem.component.DayloTopBar
 import app.daylo.core.designsystem.component.LocalDayloNumbers
 import app.daylo.core.designsystem.component.LocalDayloToast
+import app.daylo.core.designsystem.component.dayloShake
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
@@ -122,7 +123,7 @@ fun ExerciseEditScreen(
 
         item { DayloSectionLabel(stringResource(Res.string.exercise_name)) }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.dayloShake(state.errors.takeIf { it.isNotEmpty() }), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 DayloTextField(
                     state = name,
                     placeholder = stringResource(Res.string.exercise_name_hint),

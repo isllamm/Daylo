@@ -1,5 +1,7 @@
 package app.daylo.feature.today.presentation
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,7 +24,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -39,6 +46,7 @@ import app.daylo.core.common.Money
 import app.daylo.core.common.settings.HomeModule
 import app.daylo.core.designsystem.component.DayloCard
 import app.daylo.core.designsystem.component.DayloChip
+import app.daylo.core.designsystem.component.DayloFoilStyle
 import app.daylo.core.designsystem.component.DayloIcon
 import app.daylo.core.designsystem.component.DayloIconButton
 import app.daylo.core.designsystem.component.DayloIconSquare
@@ -47,14 +55,21 @@ import app.daylo.core.designsystem.component.DayloPillButton
 import app.daylo.core.designsystem.component.DayloProgressBar
 import app.daylo.core.designsystem.component.DayloProgressRing
 import app.daylo.core.designsystem.component.DayloRollingNumber
-import app.daylo.core.designsystem.component.DayloScreenHeader
 import app.daylo.core.designsystem.component.DayloText
 import app.daylo.core.designsystem.component.DayloTile
+import app.daylo.core.designsystem.component.DayloTypewriterText
 import app.daylo.core.designsystem.component.LocalDayloNumbers
 import app.daylo.core.designsystem.component.LocalDayloToast
 import app.daylo.core.designsystem.component.LocalTabBarInset
+import app.daylo.core.designsystem.component.dayloBreathing
+import app.daylo.core.designsystem.component.dayloConfetti
+import app.daylo.core.designsystem.component.dayloDisintegrate
+import app.daylo.core.designsystem.component.dayloFoil
 import app.daylo.core.designsystem.component.dayloPop
 import app.daylo.core.designsystem.component.dayloTimeText
+import app.daylo.core.designsystem.component.rememberDayloConfettiState
+import app.daylo.core.designsystem.component.rememberDayloTiltState
+import app.daylo.core.designsystem.component.dayloTilt
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
@@ -133,6 +148,7 @@ import app.daylo.feature.today.presentation.resources.today_vis_read
 import app.daylo.feature.today.presentation.resources.today_water
 import app.daylo.feature.today.presentation.resources.today_water_added
 import app.daylo.feature.today.presentation.resources.today_water_progress
+import kotlinx.coroutines.launch
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
@@ -193,32 +209,50 @@ fun TodayScreen(
     val numbers = LocalDayloNumbers.current
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val today = state.date
+    val confetti = rememberDayloConfettiState()
+    val eqPercent = state.equilibrium?.percent ?: 0
+    var lastPercent by remember { mutableIntStateOf(eqPercent) }
+    LaunchedEffect(eqPercent) {
+        if (eqPercent == 100 && lastPercent in 1..99) confetti.celebrate()
+        lastPercent = eqPercent
+    }
 
+    Box(modifier.fillMaxSize().dayloConfetti(confetti)) {
     LazyColumn(
-        modifier.fillMaxSize(),
+        Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = top + 8.dp, bottom = LocalTabBarInset.current + 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                DayloScreenHeader(
-                    title = stringResource(state.greeting.text()),
-                    overline = state.date?.let { DayloFormat.longDate(it, language) },
-                    trailing = {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            DayloIconButton(
-                                icon = DayloIcons.Sparkle,
-                                contentDescription = stringResource(Res.string.today_assistant),
-                                onClick = { onIntent(TodayIntent.OpenAssistant) },
-                            )
-                            DayloIconButton(
-                                icon = DayloIcons.Settings,
-                                contentDescription = stringResource(Res.string.today_settings),
-                                onClick = { onIntent(TodayIntent.OpenSettings) },
-                            )
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        state.date?.let {
+                            DayloText(DayloFormat.longDate(it, language), style = Daylo.type.label, color = Daylo.colors.textMuted)
                         }
-                    },
-                )
+                        DayloTypewriterText(
+                            text = stringResource(state.greeting.text()),
+                            style = Daylo.type.title,
+                            color = Daylo.colors.text,
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        DayloIconButton(
+                            icon = DayloIcons.Sparkle,
+                            contentDescription = stringResource(Res.string.today_assistant),
+                            onClick = { onIntent(TodayIntent.OpenAssistant) },
+                        )
+                        DayloIconButton(
+                            icon = DayloIcons.Settings,
+                            contentDescription = stringResource(Res.string.today_settings),
+                            onClick = { onIntent(TodayIntent.OpenSettings) },
+                        )
+                    }
+                }
                 state.hijriDate?.let { hijri ->
                     DayloText(
                         text = if (isArabic) hijri.formatAr(numbers) else hijri.formatEn(),
@@ -359,6 +393,7 @@ fun TodayScreen(
             }
         }
     }
+    }
 }
 
 @Composable
@@ -372,7 +407,15 @@ private fun HeroAnchorCard(
     val isArabic = language.lowercase().startsWith("ar")
     val city = if (isArabic) prayer.cityNameAr else prayer.cityNameEn
     val accent = DayloSection.Prayer.accent()
-    DayloTile(color = accent, onClick = onOpen) {
+    val tilt = rememberDayloTiltState()
+    val perfect = equilibrium?.percent == 100
+    DayloTile(
+        color = accent,
+        onClick = onOpen,
+        modifier = Modifier
+            .dayloTilt(tilt, subtle = true)
+            .dayloFoil(tilt, style = DayloFoilStyle.Prism, intensity = 0.28f, enabled = perfect),
+    ) {
         Row(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -516,9 +559,12 @@ private fun WaterBentoCard(
 private fun CaptureBannerCard(item: PendingCaptureItem, onIntent: (TodayIntent) -> Unit) {
     val accent = Daylo.colors.amber
     val colors = Daylo.colors
+    val dissolve = remember(item.id) { Animatable(0f) }
+    val scope = rememberCoroutineScope()
     Column(
         Modifier
             .fillMaxWidth()
+            .dayloDisintegrate { dissolve.value }
             .clip(DayloShapes.card)
             .background(accent.copy(alpha = if (colors.isDark) 0.15f else 0.10f))
             .border(1.dp, accent.copy(alpha = 0.35f), DayloShapes.card)
@@ -541,7 +587,12 @@ private fun CaptureBannerCard(item: PendingCaptureItem, onIntent: (TodayIntent) 
             }
             DayloPillButton(
                 text = stringResource(Res.string.today_capture_ignore),
-                onClick = { onIntent(TodayIntent.DismissCapture(item.id)) },
+                onClick = {
+                    scope.launch {
+                        dissolve.animateTo(1f, tween(550))
+                        onIntent(TodayIntent.DismissCapture(item.id))
+                    }
+                },
                 color = colors.surfaceAlt,
                 compact = true,
             )
@@ -628,6 +679,7 @@ private fun TimelineRow(
                 Modifier
                     .padding(top = 16.dp)
                     .size(if (highlight) 12.dp else 10.dp)
+                    .dayloBreathing(enabled = highlight)
                     .clip(CircleShape)
                     .background(if (entry.completed || highlight) dotColor else Color.Transparent)
                     .border(2.dp, dotColor, CircleShape),
@@ -660,6 +712,7 @@ private fun TimelineRow(
                     Box(
                         Modifier
                             .size(28.dp)
+                            .dayloPop(entry.prayed, listOf(dotColor, Daylo.colors.amber))
                             .clip(CircleShape)
                             .background(if (entry.prayed) dotColor else Color.Transparent)
                             .border(1.5.dp, if (entry.prayed) dotColor else Daylo.colors.textMuted, CircleShape)

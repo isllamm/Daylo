@@ -31,7 +31,7 @@ fun DayloEmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        DayloIconSquare(icon, color, size = 72.dp, iconSize = 34.dp)
+        DayloIconSquare(icon, color, modifier = Modifier.dayloFloating(), size = 72.dp, iconSize = 34.dp)
         Spacer(Modifier.height(8.dp))
         DayloText(title, style = Daylo.type.heading, textAlign = TextAlign.Center)
         DayloText(body, color = Daylo.colors.textMuted, textAlign = TextAlign.Center)

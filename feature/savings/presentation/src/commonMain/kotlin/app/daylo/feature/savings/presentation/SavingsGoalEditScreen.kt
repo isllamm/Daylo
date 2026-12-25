@@ -36,6 +36,7 @@ import app.daylo.core.designsystem.component.DayloText
 import app.daylo.core.designsystem.component.DayloTextField
 import app.daylo.core.designsystem.component.DayloTopBar
 import app.daylo.core.designsystem.component.LocalDayloToast
+import app.daylo.core.designsystem.component.dayloShake
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
@@ -125,7 +126,7 @@ fun SavingsGoalEditScreen(
 
         item { DayloSectionLabel(stringResource(Res.string.savings_name)) }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.dayloShake(GoalError.NameMissing.takeIf { it in state.errors }), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 DayloTextField(
                     state = name,
                     placeholder = stringResource(Res.string.savings_name_hint),
@@ -138,7 +139,7 @@ fun SavingsGoalEditScreen(
 
         item { DayloSectionLabel(stringResource(Res.string.savings_target)) }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.dayloShake(GoalError.TargetMissing.takeIf { it in state.errors }), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 DayloAmountField(state = target, currency = currencySymbol(), imeAction = ImeAction.Done)
                 ErrorText(GoalError.TargetMissing in state.errors, stringResource(Res.string.savings_error_target))
             }

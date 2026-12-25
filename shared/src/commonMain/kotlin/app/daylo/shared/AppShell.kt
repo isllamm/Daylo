@@ -7,6 +7,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -49,6 +50,7 @@ import app.daylo.core.common.localNow
 import app.daylo.core.common.today
 import app.daylo.core.designsystem.component.DayloCard
 import app.daylo.core.designsystem.component.DayloChip
+import app.daylo.core.designsystem.component.DayloGlassState
 import app.daylo.core.designsystem.component.DayloIconButton
 import app.daylo.core.designsystem.component.DayloIconSquare
 import app.daylo.core.designsystem.component.DayloIcons
@@ -65,6 +67,8 @@ import app.daylo.core.designsystem.component.LocalDayloToast
 import app.daylo.core.designsystem.component.LocalTabBarInset
 import app.daylo.core.designsystem.component.SkyPeriod
 import app.daylo.core.designsystem.component.dayloGlassSource
+import app.daylo.core.designsystem.component.dayloGlowBorder
+import app.daylo.core.designsystem.component.dayloLiquidGlass
 import app.daylo.core.designsystem.component.rememberDayloGlassState
 import app.daylo.core.designsystem.component.rememberDayloToastState
 import app.daylo.core.designsystem.gallery.DayloGalleryScreen
@@ -347,6 +351,7 @@ internal fun AppShell(
 
         DueDoseBannerHost(
             visible = isRootTab && !showQuickAdd,
+            glass = glass,
             onOpenMedicine = {
                 navigator.lifePillar = LifePillar.Body
                 navigator.healthSegment = HealthSegment.Medicine
@@ -383,6 +388,7 @@ internal fun AppShell(
 
         QuickAddOverlay(
             visible = showQuickAdd,
+            glass = glass,
             bottomInset = navigationBar + 16.dp,
             onDismiss = { showQuickAdd = false },
             onAddExpense = {
@@ -424,6 +430,7 @@ internal fun AppShell(
 @Composable
 private fun QuickAddOverlay(
     visible: Boolean,
+    glass: DayloGlassState,
     bottomInset: androidx.compose.ui.unit.Dp,
     onDismiss: () -> Unit,
     onAddExpense: () -> Unit,
@@ -494,15 +501,25 @@ private fun QuickAddOverlay(
                 .padding(bottom = bottomInset),
             contentAlignment = Alignment.BottomCenter,
         ) {
-            DayloCard(
+            val sheetTint = Daylo.colors.surface.copy(alpha = if (Daylo.colors.isDark) 0.72f else 0.84f)
+            Column(
                 modifier = Modifier
                     .widthIn(max = TabBarMaxWidth)
                     .fillMaxWidth()
+                    .dayloGlowBorder(
+                        shape = DayloShapes.card,
+                        colors = listOf(Daylo.colors.sage, Daylo.colors.cobalt, Daylo.colors.iris),
+                        enabled = parsedDrafts.isNotEmpty(),
+                    )
+                    .dayloLiquidGlass(glass, DayloShapes.card, tint = sheetTint)
+                    .border(1.dp, Daylo.colors.line, DayloShapes.card)
+                    .clip(DayloShapes.card)
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
                         onClick = {},
-                    ),
+                    )
+                    .padding(16.dp),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Box(

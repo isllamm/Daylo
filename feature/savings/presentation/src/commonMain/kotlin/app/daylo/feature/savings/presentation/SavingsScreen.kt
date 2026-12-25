@@ -13,6 +13,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -22,13 +25,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.daylo.core.designsystem.component.DayloCard
 import app.daylo.core.designsystem.component.DayloChip
 import app.daylo.core.designsystem.component.DayloEmptyState
+import app.daylo.core.designsystem.component.DayloFoilStyle
 import app.daylo.core.designsystem.component.DayloIcons
+import app.daylo.core.designsystem.component.DayloLoadingCards
 import app.daylo.core.designsystem.component.DayloPillButton
 import app.daylo.core.designsystem.component.DayloProgressBar
 import app.daylo.core.designsystem.component.DayloText
 import app.daylo.core.designsystem.component.DayloTile
 import app.daylo.core.designsystem.component.LocalDayloToast
 import app.daylo.core.designsystem.component.LocalTabBarInset
+import app.daylo.core.designsystem.component.dayloFoil
+import app.daylo.core.designsystem.component.dayloPop
+import app.daylo.core.designsystem.component.dayloTextShine
+import app.daylo.core.designsystem.component.dayloTilt
+import app.daylo.core.designsystem.component.rememberDayloTiltState
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloSection
 import app.daylo.core.designsystem.theme.accent
@@ -83,7 +93,10 @@ fun SavingsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item { header() }
-        if (state.loading) return@LazyColumn
+        if (state.loading) {
+            item { DayloLoadingCards(count = 3) }
+            return@LazyColumn
+        }
         if (state.goals.isEmpty()) {
             item {
                 DayloCard {
@@ -116,8 +129,13 @@ fun SavingsScreen(
 @Composable
 private fun GoalTile(goal: SavingsGoal, adding: Boolean, onIntent: (SavingsIntent) -> Unit) {
     val accent = DayloSection.Savings.accent()
+    val tilt = rememberDayloTiltState()
+    var popToggle by remember { mutableStateOf(false) }
     DayloTile(
         color = accent,
+        modifier = Modifier
+            .dayloTilt(tilt)
+            .dayloFoil(tilt, style = DayloFoilStyle.Glitter, enabled = goal.reached),
         onClick = { onIntent(SavingsIntent.Open(goal.id)) },
         onClickLabel = stringResource(Res.string.savings_open, goal.name),
     ) {
@@ -138,17 +156,26 @@ private fun GoalTile(goal: SavingsGoal, adding: Boolean, onIntent: (SavingsInten
                 modifier = Modifier.weight(1f),
             )
             if (goal.reached) {
-                DayloChip(stringResource(Res.string.savings_reached), accent)
+                DayloChip(
+                    stringResource(Res.string.savings_reached),
+                    accent,
+                    modifier = Modifier.dayloTextShine(enabled = true),
+                )
             } else {
                 val amount = moneyTextShort(SavingsMath.QUICK_ADD)
                 val label = stringResource(Res.string.savings_quick_add_label, amount, goal.name)
                 DayloPillButton(
                     text = "+ $amount",
-                    onClick = { onIntent(SavingsIntent.QuickAdd(goal.id)) },
+                    onClick = {
+                        popToggle = !popToggle
+                        onIntent(SavingsIntent.QuickAdd(goal.id))
+                    },
                     enabled = !adding,
                     color = Daylo.colors.surfaceAlt,
                     compact = true,
-                    modifier = Modifier.semantics { contentDescription = label },
+                    modifier = Modifier
+                        .dayloPop(popToggle, listOf(accent, Daylo.colors.sage))
+                        .semantics { contentDescription = label },
                 )
             }
         }

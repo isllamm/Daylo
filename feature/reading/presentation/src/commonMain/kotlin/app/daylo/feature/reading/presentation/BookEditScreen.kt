@@ -38,6 +38,7 @@ import app.daylo.core.designsystem.component.DayloTextField
 import app.daylo.core.designsystem.component.DayloTopBar
 import app.daylo.core.designsystem.component.LocalDayloNumbers
 import app.daylo.core.designsystem.component.LocalDayloToast
+import app.daylo.core.designsystem.component.dayloShake
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
@@ -150,7 +151,7 @@ fun BookEditScreen(
 
         item { DayloSectionLabel(stringResource(Res.string.book_title)) }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.dayloShake(BookError.TitleMissing.takeIf { it in state.errors }), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 DayloTextField(
                     state = title,
                     placeholder = stringResource(Res.string.book_title_hint),
@@ -187,7 +188,7 @@ fun BookEditScreen(
 
         item { DayloSectionLabel(stringResource(Res.string.book_pages)) }
         item {
-            DayloCard {
+            DayloCard(Modifier.dayloShake(BookError.PageAfterEnd.takeIf { it in state.errors })) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     DayloText(stringResource(Res.string.book_total_pages), style = Daylo.type.caption, color = Daylo.colors.textMuted)
                     DayloTextField(

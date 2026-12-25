@@ -1,6 +1,7 @@
 package app.daylo.feature.water.presentation
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -12,7 +13,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -27,8 +32,10 @@ import app.daylo.core.designsystem.component.DayloIconButton
 import app.daylo.core.designsystem.component.DayloIconSquare
 import app.daylo.core.designsystem.component.DayloIcons
 import app.daylo.core.designsystem.component.DayloListRow
+import app.daylo.core.designsystem.component.DayloLoadingCards
 import app.daylo.core.designsystem.component.DayloPillButton
 import app.daylo.core.designsystem.component.DayloProgressRing
+import app.daylo.core.designsystem.component.DayloRollingNumber
 import app.daylo.core.designsystem.component.DayloSectionLabel
 import app.daylo.core.designsystem.component.DayloSegments
 import app.daylo.core.designsystem.component.DayloStepper
@@ -39,7 +46,13 @@ import app.daylo.core.designsystem.component.DayloTopBar
 import app.daylo.core.designsystem.component.LocalDayloNumbers
 import app.daylo.core.designsystem.component.LocalDayloToast
 import app.daylo.core.designsystem.component.LocalTabBarInset
+import app.daylo.core.designsystem.component.dayloConfetti
+import app.daylo.core.designsystem.component.dayloPop
+import app.daylo.core.designsystem.component.dayloShockwave
+import app.daylo.core.designsystem.component.dayloTextShine
 import app.daylo.core.designsystem.component.dayloTimeText
+import app.daylo.core.designsystem.component.rememberDayloConfettiState
+import app.daylo.core.designsystem.component.rememberDayloShockwaveState
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
@@ -107,16 +120,30 @@ fun WaterScreen(
 ) {
     val numbers = LocalDayloNumbers.current
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val confetti = rememberDayloConfettiState()
+    val shockwave = rememberDayloShockwaveState()
+    var popToggle by remember { mutableStateOf(false) }
+    val goalMet = state.goalMl > 0 && state.totalMl >= state.goalMl
+    var wasMet by remember { mutableStateOf(goalMet) }
+    LaunchedEffect(goalMet, state.loading) {
+        if (!state.loading && goalMet && !wasMet) confetti.celebrate()
+        wasMet = goalMet
+    }
+
+    Box(modifier.fillMaxSize().dayloConfetti(confetti)) {
     LazyColumn(
-        modifier.fillMaxSize(),
+        Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = top + 8.dp, bottom = LocalTabBarInset.current + 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item { header() }
-        if (state.loading) return@LazyColumn
+        if (state.loading) {
+            item { DayloLoadingCards(count = 3) }
+            return@LazyColumn
+        }
 
         item {
-            DayloCard {
+            DayloCard(Modifier.dayloShockwave(shockwave)) {
                 val progressText = stringResource(
                     Res.string.water_progress,
                     numbers(state.totalMl.toLong()),
@@ -135,7 +162,12 @@ fun WaterScreen(
                         modifier = Modifier.semantics { contentDescription = progressText },
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            DayloText(numbers(state.totalMl.toLong()), style = Daylo.type.title)
+                            DayloRollingNumber(
+                                value = state.totalMl.toLong(),
+                                style = Daylo.type.title,
+                                color = Daylo.colors.text,
+                                format = { numbers(it) },
+                            )
                             DayloText(
                                 stringResource(Res.string.water_of_goal, numbers(state.goalMl.toLong())),
                                 style = Daylo.type.caption,
@@ -151,15 +183,22 @@ fun WaterScreen(
                             stringResource(Res.string.water_left, numbers(left.toLong()))
                         },
                         style = Daylo.type.heading,
+                        modifier = Modifier.dayloTextShine(enabled = left <= 0),
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         listOf(WaterAmounts.GLASS, WaterAmounts.BOTTLE).forEach { amount ->
                             val label = stringResource(Res.string.water_add_label, numbers(amount.toLong()))
                             DayloPillButton(
                                 text = stringResource(Res.string.water_add_glass, numbers(amount.toLong())),
-                                onClick = { onIntent(WaterIntent.Add(amount)) },
+                                onClick = {
+                                    shockwave.trigger()
+                                    popToggle = !popToggle
+                                    onIntent(WaterIntent.Add(amount))
+                                },
                                 color = DayloSection.Water.color,
-                                modifier = Modifier.semantics { contentDescription = label },
+                                modifier = Modifier
+                                    .dayloPop(popToggle, listOf(DayloSection.Water.color, Daylo.colors.sage))
+                                    .semantics { contentDescription = label },
                             )
                         }
                     }
@@ -207,6 +246,7 @@ fun WaterScreen(
                 }
             }
         }
+    }
     }
 }
 

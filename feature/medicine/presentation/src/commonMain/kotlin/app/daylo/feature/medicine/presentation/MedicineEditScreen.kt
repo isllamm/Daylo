@@ -41,6 +41,7 @@ import app.daylo.core.designsystem.component.DayloTimeField
 import app.daylo.core.designsystem.component.DayloToggleChip
 import app.daylo.core.designsystem.component.DayloTopBar
 import app.daylo.core.designsystem.component.LocalDayloNumbers
+import app.daylo.core.designsystem.component.dayloShake
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
@@ -140,7 +141,7 @@ fun MedicineEditScreen(
 
         item { DayloSectionLabel(stringResource(Res.string.medicine_name)) }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.dayloShake(MedicineError.NameMissing.takeIf { it in state.errors }), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 DayloTextField(
                     state = name,
                     placeholder = stringResource(Res.string.medicine_name_hint),
@@ -184,7 +185,7 @@ fun MedicineEditScreen(
             )
         }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.dayloShake(MedicineError.NoTimes.takeIf { it in state.errors }), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 DayloPillButton(
                     text = stringResource(Res.string.medicine_add_time),
                     onClick = { onIntent(MedicineEditIntent.AddTime) },
@@ -198,7 +199,7 @@ fun MedicineEditScreen(
 
         item { DayloSectionLabel(stringResource(Res.string.medicine_days)) }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.dayloShake(MedicineError.NoDays.takeIf { it in state.errors }), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     weekDays.forEach { day ->
                         DayloToggleChip(
@@ -230,7 +231,7 @@ fun MedicineEditScreen(
 
         item { DayloSectionLabel(stringResource(Res.string.medicine_stock)) }
         item {
-            DayloCard {
+            DayloCard(Modifier.dayloShake(MedicineError.StockMissing.takeIf { it in state.errors })) {
                 DayloSwitchRow(
                     title = stringResource(Res.string.medicine_track_stock),
                     subtitle = stringResource(Res.string.medicine_track_stock_hint),

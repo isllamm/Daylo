@@ -25,6 +25,9 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,6 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.daylo.core.designsystem.component.DayloAiOrb
 import app.daylo.core.designsystem.component.DayloCard
 import app.daylo.core.designsystem.component.DayloChip
 import app.daylo.core.designsystem.component.DayloChoiceChip
@@ -48,7 +52,15 @@ import app.daylo.core.designsystem.component.DayloTile
 import app.daylo.core.designsystem.component.LocalDayloNumbers
 import app.daylo.core.designsystem.component.LocalDayloToast
 import app.daylo.core.designsystem.component.LocalTabBarInset
+import app.daylo.core.designsystem.component.dayloBreathing
+import app.daylo.core.designsystem.component.dayloConfetti
+import app.daylo.core.designsystem.component.dayloGlowBorder
+import app.daylo.core.designsystem.component.dayloMeshGradient
 import app.daylo.core.designsystem.component.dayloPop
+import app.daylo.core.designsystem.component.dayloShockwave
+import app.daylo.core.designsystem.component.rememberDayloConfettiState
+import app.daylo.core.designsystem.component.rememberDayloShockwaveState
+import app.daylo.core.designsystem.theme.DayloShapes
 import app.daylo.core.designsystem.theme.rememberDayloHaptics
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
@@ -93,14 +105,18 @@ fun RitualsRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val toast = LocalDayloToast.current
+    var focusDoneTick by remember { mutableIntStateOf(0) }
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
-            RitualsEffect.FocusCompleted -> toast.show(getString(Res.string.rituals_focus_done_toast))
+            RitualsEffect.FocusCompleted -> {
+                focusDoneTick++
+                toast.show(getString(Res.string.rituals_focus_done_toast))
+            }
             RitualsEffect.TaskAdded -> Unit
             RitualsEffect.HabitAdded -> Unit
         }
     }
-    RitualsScreen(state, viewModel::onIntent, header)
+    RitualsScreen(state, viewModel::onIntent, header, focusDoneTick = focusDoneTick)
 }
 
 @Composable
@@ -109,10 +125,15 @@ fun RitualsScreen(
     onIntent: (RitualsIntent) -> Unit,
     header: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    focusDoneTick: Int = 0,
 ) {
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val numbers = LocalDayloNumbers.current
     val haptics = rememberDayloHaptics()
+    val confetti = rememberDayloConfettiState()
+    LaunchedEffect(focusDoneTick) {
+        if (focusDoneTick > 0) confetti.burst()
+    }
 
     val taskField = rememberTextFieldState(state.newTaskTitle)
     LaunchedEffect(taskField) {
@@ -138,8 +159,9 @@ fun RitualsScreen(
         if (state.focusLabel.isEmpty() && focusLabelField.text.isNotEmpty()) focusLabelField.setTextAndPlaceCursorAtEnd("")
     }
 
+    Box(modifier.fillMaxSize().dayloConfetti(confetti)) {
     LazyColumn(
-        modifier.fillMaxSize(),
+        Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = top + 8.dp, bottom = LocalTabBarInset.current + 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -307,6 +329,7 @@ fun RitualsScreen(
             }
         }
     }
+    }
 }
 
 @Composable
@@ -318,13 +341,40 @@ private fun FocusTimerCard(
     val numbers = LocalDayloNumbers.current
     val haptics = rememberDayloHaptics()
     val accent = Daylo.colors.iris
+    val shockwave = rememberDayloShockwaveState()
     val minutes = (state.focusRemainingSeconds / 60).toLong()
     val seconds = (state.focusRemainingSeconds % 60).toLong()
 
-    DayloTile(color = accent) {
+    DayloTile(
+        color = accent,
+        modifier = Modifier
+            .dayloShockwave(shockwave)
+            .dayloGlowBorder(
+                shape = DayloShapes.tile,
+                colors = listOf(accent, Daylo.colors.cobalt, Daylo.colors.sage),
+                enabled = state.focusRunning,
+            )
+            .dayloMeshGradient(
+                colors = listOf(
+                    Daylo.colors.surface,
+                    accent.copy(alpha = if (Daylo.colors.isDark) 0.28f else 0.14f),
+                    Daylo.colors.cobalt.copy(alpha = if (Daylo.colors.isDark) 0.22f else 0.10f),
+                ),
+                enabled = state.focusRunning,
+            ),
+    ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                DayloText(stringResource(Res.string.rituals_focus_title), style = Daylo.type.label, color = Daylo.colors.textMuted)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (state.focusRunning) {
+                        DayloAiOrb(
+                            colors = listOf(accent, Daylo.colors.cobalt, Daylo.colors.sage),
+                            modifier = Modifier.size(18.dp).dayloBreathing(),
+                            active = true,
+                        )
+                    }
+                    DayloText(stringResource(Res.string.rituals_focus_title), style = Daylo.type.label, color = Daylo.colors.textMuted)
+                }
                 DayloChip(
                     text = stringResource(
                         Res.string.rituals_focus_today_week,
@@ -382,6 +432,7 @@ private fun FocusTimerCard(
                     text = stringResource(if (state.focusRunning) Res.string.rituals_focus_pause else Res.string.rituals_focus_start),
                     onClick = {
                         haptics.confirm()
+                        shockwave.trigger()
                         onIntent(RitualsIntent.ToggleFocusTimer)
                     },
                     color = accent,
@@ -397,6 +448,7 @@ private fun FocusTimerCard(
                     text = stringResource(Res.string.rituals_focus_log_now),
                     onClick = {
                         haptics.confirm()
+                        shockwave.trigger()
                         onIntent(RitualsIntent.CompleteFocusNow)
                     },
                     color = Daylo.colors.sage,

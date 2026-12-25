@@ -3,6 +3,7 @@ package app.daylo.core.designsystem.component
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -23,9 +25,15 @@ import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloShapes
 import app.daylo.core.designsystem.theme.ProvideContentColor
 
-/** Click support that scales the whole thing on press (the indication comes from DayloTheme). */
-internal fun Modifier.pressable(onClick: (() -> Unit)?, onClickLabel: String? = null, role: Role = Role.Button): Modifier =
-    if (onClick == null) this else clickable(onClickLabel = onClickLabel, role = role, onClick = onClick)
+/** Click support powered by Glint's spring `pressScale` modifier. */
+@Composable
+internal fun Modifier.pressable(onClick: (() -> Unit)?, onClickLabel: String? = null, role: Role = Role.Button): Modifier {
+    if (onClick == null) return this
+    val interactionSource = remember { MutableInteractionSource() }
+    return this
+        .dayloPressScale(interactionSource, pressedScale = 0.98f)
+        .clickable(interactionSource = interactionSource, indication = null, onClickLabel = onClickLabel, role = role, onClick = onClick)
+}
 
 /**
  * Calm editorial tinted surface block (replaces the old full-bleed neon slabs).

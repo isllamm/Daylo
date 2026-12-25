@@ -33,12 +33,14 @@ import app.daylo.core.designsystem.component.DayloIcon
 import app.daylo.core.designsystem.component.DayloIconSquare
 import app.daylo.core.designsystem.component.DayloIcons
 import app.daylo.core.designsystem.component.DayloListRow
+import app.daylo.core.designsystem.component.DayloLoadingCards
 import app.daylo.core.designsystem.component.DayloPillButton
 import app.daylo.core.designsystem.component.DayloSectionLabel
 import app.daylo.core.designsystem.component.DayloText
 import app.daylo.core.designsystem.component.DayloTile
 import app.daylo.core.designsystem.component.LocalDayloNumbers
 import app.daylo.core.designsystem.component.LocalTabBarInset
+import app.daylo.core.designsystem.component.dayloBreathing
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloSection
 import app.daylo.core.designsystem.theme.accent
@@ -112,7 +114,10 @@ fun WorkoutScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item { header() }
-        if (state.loading) return@LazyColumn
+        if (state.loading) {
+            item { DayloLoadingCards(count = 3) }
+            return@LazyColumn
+        }
         if (state.isEmpty) {
             item {
                 DayloCard {
@@ -198,7 +203,9 @@ private fun OpenWorkoutCard(open: OpenWorkout, now: Instant, onContinue: () -> U
     val numbers = LocalDayloNumbers.current
     DayloCard {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            DayloIconSquare(DayloIcons.Lift, DayloSection.Workout.color)
+            Box(Modifier.dayloBreathing()) {
+                DayloIconSquare(DayloIcons.Lift, DayloSection.Workout.color)
+            }
             Column(Modifier.weight(1f)) {
                 DayloText(stringResource(Res.string.workout_open_title), style = Daylo.type.heading)
                 DayloText(

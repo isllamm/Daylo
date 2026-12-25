@@ -1,6 +1,7 @@
 package app.daylo.feature.reading.presentation
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -12,7 +13,12 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -25,14 +31,19 @@ import app.daylo.core.designsystem.component.DayloIcon
 import app.daylo.core.designsystem.component.DayloIconSquare
 import app.daylo.core.designsystem.component.DayloIcons
 import app.daylo.core.designsystem.component.DayloListRow
+import app.daylo.core.designsystem.component.DayloLoadingCards
 import app.daylo.core.designsystem.component.DayloPillButton
 import app.daylo.core.designsystem.component.DayloProgressBar
+import app.daylo.core.designsystem.component.DayloRollingNumber
 import app.daylo.core.designsystem.component.DayloSectionLabel
 import app.daylo.core.designsystem.component.DayloText
 import app.daylo.core.designsystem.component.DayloTile
 import app.daylo.core.designsystem.component.LocalDayloNumbers
 import app.daylo.core.designsystem.component.LocalDayloToast
 import app.daylo.core.designsystem.component.LocalTabBarInset
+import app.daylo.core.designsystem.component.dayloConfetti
+import app.daylo.core.designsystem.component.dayloPop
+import app.daylo.core.designsystem.component.rememberDayloConfettiState
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloSection
 import app.daylo.core.designsystem.theme.accent
@@ -67,14 +78,18 @@ fun ReadingRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val toast = LocalDayloToast.current
+    var finishedTick by remember { mutableIntStateOf(0) }
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             ReadingEffect.Add -> onAddBook()
             is ReadingEffect.Open -> onOpenBook(effect.bookId)
-            is ReadingEffect.Finished -> toast.show(getString(Res.string.reading_finished_toast, effect.title))
+            is ReadingEffect.Finished -> {
+                finishedTick++
+                toast.show(getString(Res.string.reading_finished_toast, effect.title))
+            }
         }
     }
-    ReadingScreen(state, viewModel::onIntent, header)
+    ReadingScreen(state, viewModel::onIntent, header, finishedTick = finishedTick)
 }
 
 @Composable
@@ -83,62 +98,72 @@ fun ReadingScreen(
     onIntent: (ReadingIntent) -> Unit,
     header: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    finishedTick: Int = 0,
 ) {
     val numbers = LocalDayloNumbers.current
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    LazyColumn(
-        modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = top + 8.dp, bottom = LocalTabBarInset.current + 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item { header() }
-        if (state.loading) return@LazyColumn
-        if (state.isEmpty) {
-            item {
-                DayloCard {
-                    DayloEmptyState(
-                        icon = DayloIcons.Book,
-                        color = DayloSection.Reading.color,
-                        title = stringResource(Res.string.reading_empty_title),
-                        body = stringResource(Res.string.reading_empty_body),
-                        actionText = stringResource(Res.string.reading_add),
-                        onAction = { onIntent(ReadingIntent.Add) },
-                    )
+    val confetti = rememberDayloConfettiState()
+    LaunchedEffect(finishedTick) {
+        if (finishedTick > 0) confetti.celebrate()
+    }
+    Box(modifier.fillMaxSize().dayloConfetti(confetti)) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = top + 8.dp, bottom = LocalTabBarInset.current + 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item { header() }
+            if (state.loading) {
+                item { DayloLoadingCards(count = 3) }
+                return@LazyColumn
+            }
+            if (state.isEmpty) {
+                item {
+                    DayloCard {
+                        DayloEmptyState(
+                            icon = DayloIcons.Book,
+                            color = DayloSection.Reading.color,
+                            title = stringResource(Res.string.reading_empty_title),
+                            body = stringResource(Res.string.reading_empty_body),
+                            actionText = stringResource(Res.string.reading_add),
+                            onAction = { onIntent(ReadingIntent.Add) },
+                        )
+                    }
+                }
+                return@LazyColumn
+            }
+
+            if (state.reading.isNotEmpty()) {
+                item { DayloSectionLabel(stringResource(Res.string.reading_now)) }
+                items(state.reading, key = { it.id }) { book ->
+                    ReadingTile(book, busy = book.id in state.busy, onIntent = onIntent)
                 }
             }
-            return@LazyColumn
-        }
 
-        if (state.reading.isNotEmpty()) {
-            item { DayloSectionLabel(stringResource(Res.string.reading_now)) }
-            items(state.reading, key = { it.id }) { book ->
-                ReadingTile(book, busy = book.id in state.busy, onIntent = onIntent)
+            if (state.want.isNotEmpty()) {
+                item { DayloSectionLabel(stringResource(Res.string.reading_want)) }
+                item { BookList(state.want, onIntent) }
             }
-        }
 
-        if (state.want.isNotEmpty()) {
-            item { DayloSectionLabel(stringResource(Res.string.reading_want)) }
-            item { BookList(state.want, onIntent) }
-        }
+            if (state.finished.isNotEmpty()) {
+                item { DayloSectionLabel(stringResource(Res.string.reading_finished)) }
+                item {
+                    DayloText(
+                        pluralStringResource(Res.plurals.reading_finished_this_year, state.finishedThisYear, numbers(state.finishedThisYear.toLong())),
+                        color = Daylo.colors.textMuted,
+                    )
+                }
+                item { BookList(state.finished, onIntent) }
+            }
 
-        if (state.finished.isNotEmpty()) {
-            item { DayloSectionLabel(stringResource(Res.string.reading_finished)) }
             item {
-                DayloText(
-                    pluralStringResource(Res.plurals.reading_finished_this_year, state.finishedThisYear, numbers(state.finishedThisYear.toLong())),
-                    color = Daylo.colors.textMuted,
+                DayloPillButton(
+                    text = stringResource(Res.string.reading_add),
+                    onClick = { onIntent(ReadingIntent.Add) },
+                    icon = DayloIcons.Plus,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
-            item { BookList(state.finished, onIntent) }
-        }
-
-        item {
-            DayloPillButton(
-                text = stringResource(Res.string.reading_add),
-                onClick = { onIntent(ReadingIntent.Add) },
-                icon = DayloIcons.Plus,
-                modifier = Modifier.fillMaxWidth(),
-            )
         }
     }
 }
@@ -146,6 +171,8 @@ fun ReadingScreen(
 @Composable
 private fun ReadingTile(book: Book, busy: Boolean, onIntent: (ReadingIntent) -> Unit) {
     val accent = DayloSection.Reading.accent()
+    val numbers = LocalDayloNumbers.current
+    var popToggle by remember { mutableStateOf(false) }
     DayloTile(
         color = accent,
         onClick = { onIntent(ReadingIntent.Open(book.id)) },
@@ -155,7 +182,26 @@ private fun ReadingTile(book: Book, busy: Boolean, onIntent: (ReadingIntent) -> 
         if (book.author.isNotEmpty()) DayloText(book.author, style = Daylo.type.label, color = Daylo.colors.textMuted, maxLines = 1)
         DayloProgressBar(book.progress, Modifier.padding(top = 10.dp, bottom = 4.dp), color = accent)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            DayloText(pageText(book), style = Daylo.type.caption, color = Daylo.colors.textMuted, maxLines = 1, modifier = Modifier.weight(1f))
+            val pageDescription = pageText(book)
+            Row(
+                Modifier.weight(1f).semantics { contentDescription = pageDescription },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                DayloRollingNumber(
+                    value = book.currentPage.toLong(),
+                    style = Daylo.type.heading,
+                    color = Daylo.colors.text,
+                    format = { numbers(it) },
+                )
+                val total = book.totalPages
+                DayloText(
+                    if (total != null) "/ ${numbers(total.toLong())}" else "",
+                    style = Daylo.type.caption,
+                    color = Daylo.colors.textMuted,
+                    maxLines = 1,
+                )
+            }
             if (book.atEnd) {
                 val label = stringResource(Res.string.reading_mark_finished_label, book.title)
                 DayloPillButton(
@@ -172,11 +218,16 @@ private fun ReadingTile(book: Book, busy: Boolean, onIntent: (ReadingIntent) -> 
                 val label = stringResource(Res.string.reading_more_pages_label, pages, book.title)
                 DayloPillButton(
                     text = stringResource(Res.string.reading_more_pages, pages),
-                    onClick = { onIntent(ReadingIntent.ReadMore(book.id)) },
+                    onClick = {
+                        popToggle = !popToggle
+                        onIntent(ReadingIntent.ReadMore(book.id))
+                    },
                     enabled = !busy,
                     color = Daylo.colors.surfaceAlt,
                     compact = true,
-                    modifier = Modifier.semantics { contentDescription = label },
+                    modifier = Modifier
+                        .dayloPop(popToggle, listOf(accent, Daylo.colors.sage))
+                        .semantics { contentDescription = label },
                 )
             }
         }

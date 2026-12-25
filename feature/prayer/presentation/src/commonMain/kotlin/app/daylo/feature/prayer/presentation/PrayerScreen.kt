@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -19,8 +20,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -41,8 +45,10 @@ import app.daylo.core.designsystem.component.DayloChoiceChip
 import app.daylo.core.designsystem.component.DayloIconButton
 import app.daylo.core.designsystem.component.DayloIconSquare
 import app.daylo.core.designsystem.component.DayloIcons
+import app.daylo.core.designsystem.component.DayloLoadingCards
 import app.daylo.core.designsystem.component.DayloPillButton
 import app.daylo.core.designsystem.component.DayloProgressBar
+import app.daylo.core.designsystem.component.DayloRollingNumber
 import app.daylo.core.designsystem.component.DayloScreenHeader
 import app.daylo.core.designsystem.component.DayloSectionLabel
 import app.daylo.core.designsystem.component.DayloText
@@ -50,11 +56,19 @@ import app.daylo.core.designsystem.component.DayloTile
 import app.daylo.core.designsystem.component.LocalDayloNumbers
 import app.daylo.core.designsystem.component.LocalDayloToast
 import app.daylo.core.designsystem.component.LocalTabBarInset
+import app.daylo.core.designsystem.component.dayloBreathing
+import app.daylo.core.designsystem.component.dayloConfetti
+import app.daylo.core.designsystem.component.dayloGlowBorder
 import app.daylo.core.designsystem.component.dayloPop
+import app.daylo.core.designsystem.component.dayloShockwave
+import app.daylo.core.designsystem.component.dayloTextShine
 import app.daylo.core.designsystem.component.dayloTimeText
+import app.daylo.core.designsystem.component.rememberDayloConfettiState
+import app.daylo.core.designsystem.component.rememberDayloShockwaveState
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
+import app.daylo.core.designsystem.theme.DayloShapes
 import app.daylo.core.designsystem.theme.accent
 import app.daylo.core.designsystem.theme.rememberDayloHaptics
 import app.daylo.core.ui.CollectEffects
@@ -155,9 +169,21 @@ fun PrayerScreen(
     val testTitle = stringResource(Res.string.prayer_test_title)
     val testBody = stringResource(Res.string.prayer_test_body)
     val stopLabel = stringResource(Res.string.prayer_action_stop)
+    val confetti = rememberDayloConfettiState()
+    val heroWave = rememberDayloShockwaveState()
+    val prayedCount = summary?.prayedCount ?: 0
+    val obligatoryCount = summary?.obligatoryCount ?: 5
+    var prevPrayed by remember { mutableIntStateOf(prayedCount) }
+    LaunchedEffect(prayedCount, obligatoryCount) {
+        if (prayedCount > prevPrayed && prayedCount >= obligatoryCount && obligatoryCount > 0) {
+            confetti.celebrate()
+        }
+        prevPrayed = prayedCount
+    }
 
+    Box(modifier.fillMaxSize().dayloConfetti(confetti)) {
     LazyColumn(
-        modifier.fillMaxSize(),
+        Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = top + 8.dp, bottom = LocalTabBarInset.current + 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -212,13 +238,16 @@ fun PrayerScreen(
             }
         }
 
-        if (summary != null) {
+        if (state.loading && summary == null) {
+            item { DayloLoadingCards(count = 3) }
+        } else if (summary != null) {
             item {
                 PrayerHeroTile(
                     summary = summary,
-                    countdown = numbers.padTwo(state.countdownHours) + ":" +
-                        numbers.padTwo(state.countdownMinutes) + ":" +
-                        numbers.padTwo(state.countdownSeconds),
+                    hours = state.countdownHours,
+                    minutes = state.countdownMinutes,
+                    seconds = state.countdownSeconds,
+                    shockwave = heroWave,
                     testing = state.testingAlert,
                     silentReadyNote = if (alarmStatus?.isRingerSilent == true && alarmStatus.alarmVolumePercent > 0) {
                         stringResource(Res.string.prayer_silent_ready_note, numbers(alarmStatus.alarmVolumePercent.toLong()))
@@ -250,7 +279,10 @@ fun PrayerScreen(
                     slot = slot,
                     mode = state.settings.alertModeFor(slot.prayer),
                     isNext = isUpcoming,
-                    onTogglePrayed = { onIntent(PrayerIntent.TogglePrayed(slot.prayer)) },
+                    onTogglePrayed = {
+                        heroWave.trigger()
+                        onIntent(PrayerIntent.TogglePrayed(slot.prayer))
+                    },
                     onCycleAlert = { onIntent(PrayerIntent.CycleAlertMode(slot.prayer)) },
                 )
             }
@@ -273,12 +305,16 @@ fun PrayerScreen(
             }
         }
     }
+    }
 }
 
 @Composable
 private fun PrayerHeroTile(
     summary: PrayerDaySummary,
-    countdown: String,
+    hours: Int,
+    minutes: Int,
+    seconds: Int,
+    shockwave: app.daylo.core.designsystem.component.DayloShockwaveState,
     testing: Boolean,
     silentReadyNote: String?,
     onTest: () -> Unit,
@@ -286,7 +322,19 @@ private fun PrayerHeroTile(
 ) {
     val numbers = LocalDayloNumbers.current
     val next = summary.next
-    DayloTile(color = DayloSection.Prayer.accent()) {
+    val accent = DayloSection.Prayer.accent()
+    val allPrayed = summary.prayedCount >= summary.obligatoryCount && summary.obligatoryCount > 0
+    val formatTwo: (Long) -> String = { v -> numbers.padTwo(v.toInt()) }
+    DayloTile(
+        color = accent,
+        modifier = Modifier
+            .dayloShockwave(shockwave)
+            .dayloGlowBorder(
+                shape = DayloShapes.tile,
+                colors = listOf(accent, Daylo.colors.amber, accent),
+                enabled = allPrayed || testing,
+            ),
+    ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             DayloText(stringResource(Res.string.prayer_next_label), style = Daylo.type.label, color = Daylo.colors.textMuted)
             DayloChip(
@@ -295,7 +343,7 @@ private fun PrayerHeroTile(
                     numbers(summary.prayedCount.toLong()),
                     numbers(summary.obligatoryCount.toLong()),
                 ),
-                color = DayloSection.Prayer.accent(),
+                color = accent,
             )
         }
         if (next != null) {
@@ -310,14 +358,24 @@ private fun PrayerHeroTile(
                 verticalAlignment = Alignment.Bottom,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                DayloText(title, style = Daylo.type.display, maxLines = 1)
+                DayloText(title, style = Daylo.type.display, maxLines = 1, modifier = Modifier.dayloTextShine(enabled = true))
                 DayloText(dayloTimeText(next.time.hour, next.time.minute), style = Daylo.type.title, maxLines = 1)
             }
-            DayloText(
-                text = stringResource(Res.string.prayer_remaining_in, countdown),
-                style = Daylo.type.heading,
-                modifier = Modifier.padding(top = 2.dp),
-            )
+            Row(
+                Modifier.padding(top = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(1.dp),
+            ) {
+                DayloText(
+                    text = stringResource(Res.string.prayer_remaining_in, "").trimEnd() + " ",
+                    style = Daylo.type.heading,
+                )
+                DayloRollingNumber(value = hours.toLong(), style = Daylo.type.heading, color = Daylo.colors.text, format = formatTwo)
+                DayloText(":", style = Daylo.type.heading)
+                DayloRollingNumber(value = minutes.toLong(), style = Daylo.type.heading, color = Daylo.colors.text, format = formatTwo)
+                DayloText(":", style = Daylo.type.heading)
+                DayloRollingNumber(value = seconds.toLong(), style = Daylo.type.heading, color = Daylo.colors.text, format = formatTwo)
+            }
         }
         if (silentReadyNote != null) {
             DayloText(
@@ -413,7 +471,7 @@ private fun QiblaCompassCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Canvas(Modifier.size(84.dp)) {
+            Canvas(Modifier.size(84.dp).dayloBreathing(enabled = heading != null)) {
                 val radius = size.minDimension / 2f
                 val center = Offset(size.width / 2f, size.height / 2f)
                 drawCircle(color = ringColor, radius = radius - 4.dp.toPx(), style = Stroke(width = 2.dp.toPx()))

@@ -1,5 +1,10 @@
 package app.daylo.shared.alerts
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,19 +19,26 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import app.daylo.core.common.AppClock
 import app.daylo.core.common.localNow
-import app.daylo.core.designsystem.component.DayloCard
+import app.daylo.core.designsystem.component.DayloGlassState
 import app.daylo.core.designsystem.component.DayloIconButton
 import app.daylo.core.designsystem.component.DayloIconSquare
 import app.daylo.core.designsystem.component.DayloIcons
 import app.daylo.core.designsystem.component.DayloPillButton
 import app.daylo.core.designsystem.component.DayloText
+import app.daylo.core.designsystem.component.dayloDisintegrate
+import app.daylo.core.designsystem.component.dayloGlowBorder
+import app.daylo.core.designsystem.component.dayloLiquidGlass
+import app.daylo.core.designsystem.component.dayloPressScale
+import app.daylo.core.designsystem.component.dayloPulse
 import app.daylo.core.designsystem.component.dayloTimeText
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
+import app.daylo.core.designsystem.theme.DayloShapes
 import app.daylo.feature.medicine.api.DoseStatus
 import app.daylo.feature.medicine.api.MedicineDay
 import app.daylo.feature.medicine.api.MedicineToday
@@ -68,6 +80,7 @@ internal fun pickDueDose(
 @Composable
 internal fun DueDoseBannerHost(
     visible: Boolean,
+    glass: DayloGlassState,
     onOpenMedicine: () -> Unit,
     onTakenToast: suspend (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -104,6 +117,7 @@ internal fun DueDoseBannerHost(
     DueDoseBanner(
         dose = due,
         accent = accent,
+        glass = glass,
         busy = marking,
         onOpen = onOpenMedicine,
         onTake = {
@@ -128,6 +142,7 @@ internal fun DueDoseBannerHost(
 private fun DueDoseBanner(
     dose: PlannedDose,
     accent: androidx.compose.ui.graphics.Color,
+    glass: DayloGlassState,
     busy: Boolean,
     onOpen: () -> Unit,
     onTake: () -> Unit,
@@ -140,10 +155,26 @@ private fun DueDoseBanner(
         time,
         dose.dose.ifBlank { null },
     ).joinToString(" · ")
+    val dissolve = remember(dose.medicineId, dose.time) { Animatable(0f) }
+    val scope = rememberCoroutineScope()
+    val interactionSource = remember { MutableInteractionSource() }
+    val tint = Daylo.colors.surface.copy(alpha = if (Daylo.colors.isDark) 0.70f else 0.80f)
 
-    DayloCard(
-        modifier = modifier.fillMaxWidth(),
-        onClick = onOpen,
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .dayloDisintegrate { dissolve.value }
+            .dayloGlowBorder(
+                shape = DayloShapes.card,
+                colors = listOf(accent, Daylo.colors.amber, accent),
+                enabled = dose.strongAlert,
+            )
+            .dayloPressScale(interactionSource, pressedScale = 0.98f)
+            .dayloLiquidGlass(glass, DayloShapes.card, tint = tint)
+            .border(1.dp, Daylo.colors.line, DayloShapes.card)
+            .clip(DayloShapes.card)
+            .clickable(interactionSource = interactionSource, indication = null, onClick = onOpen)
+            .padding(14.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -153,6 +184,7 @@ private fun DueDoseBanner(
             DayloIconSquare(
                 icon = if (dose.strongAlert) DayloIcons.Alarm else DayloIcons.Pill,
                 color = accent,
+                modifier = Modifier.dayloPulse(),
                 size = 38.dp,
                 iconSize = 20.dp,
             )
@@ -170,7 +202,12 @@ private fun DueDoseBanner(
             DayloIconButton(
                 icon = DayloIcons.Close,
                 contentDescription = stringResource(Res.string.alert_dismiss),
-                onClick = onDismiss,
+                onClick = {
+                    scope.launch {
+                        dissolve.animateTo(1f, tween(650))
+                        onDismiss()
+                    }
+                },
                 modifier = Modifier.padding(start = 2.dp),
             )
         }

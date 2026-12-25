@@ -2,6 +2,7 @@ package app.daylo.feature.workout.presentation
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -23,7 +24,9 @@ import androidx.compose.foundation.text.input.maxLengthTrim
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,9 +41,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.daylo.core.designsystem.component.DayloCard
 import app.daylo.core.designsystem.component.DayloChip
 import app.daylo.core.designsystem.component.DayloChoiceChip
+import app.daylo.core.designsystem.component.DayloFoilStyle
 import app.daylo.core.designsystem.component.DayloIconButton
 import app.daylo.core.designsystem.component.DayloIcons
 import app.daylo.core.designsystem.component.DayloListRow
+import app.daylo.core.designsystem.component.DayloLoadingCards
 import app.daylo.core.designsystem.component.DayloPillButton
 import app.daylo.core.designsystem.component.DayloSectionLabel
 import app.daylo.core.designsystem.component.DayloStepper
@@ -50,10 +55,20 @@ import app.daylo.core.designsystem.component.DayloTile
 import app.daylo.core.designsystem.component.DayloTopBar
 import app.daylo.core.designsystem.component.LocalDayloNumbers
 import app.daylo.core.designsystem.component.LocalDayloToast
+import app.daylo.core.designsystem.component.dayloConfetti
+import app.daylo.core.designsystem.component.dayloFoil
+import app.daylo.core.designsystem.component.dayloGlowBorder
 import app.daylo.core.designsystem.component.dayloPop
+import app.daylo.core.designsystem.component.dayloPulse
+import app.daylo.core.designsystem.component.dayloShockwave
+import app.daylo.core.designsystem.component.dayloTextShine
+import app.daylo.core.designsystem.component.rememberDayloConfettiState
+import app.daylo.core.designsystem.component.rememberDayloShockwaveState
+import app.daylo.core.designsystem.component.rememberDayloTiltState
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
+import app.daylo.core.designsystem.theme.DayloShapes
 import app.daylo.core.designsystem.theme.accent
 import app.daylo.core.ui.CollectEffects
 import app.daylo.core.ui.LocalAppLocale
@@ -123,10 +138,14 @@ fun WorkoutLogRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val toast = LocalDayloToast.current
     val haptics = LocalHapticFeedback.current
+    var prTick by remember { mutableIntStateOf(0) }
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             WorkoutLogEffect.SetLogged -> haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-            WorkoutLogEffect.PersonalRecord -> toast.show(getString(Res.string.workout_pr_toast))
+            WorkoutLogEffect.PersonalRecord -> {
+                prTick++
+                toast.show(getString(Res.string.workout_pr_toast))
+            }
             is WorkoutLogEffect.Finished -> {
                 toast.show(getString(if (effect.kept) Res.string.workout_finished else Res.string.workout_dropped))
                 onDone()
@@ -148,7 +167,7 @@ fun WorkoutLogRoute(
             }
         }
     }
-    WorkoutLogScreen(state, viewModel::onIntent)
+    WorkoutLogScreen(state, viewModel::onIntent, prTick = prTick)
 }
 
 /** Suggestions for a first workout, so starting takes one tap instead of typing. */
@@ -168,59 +187,75 @@ fun WorkoutLogScreen(
     state: WorkoutLogState,
     onIntent: (WorkoutLogIntent) -> Unit,
     modifier: Modifier = Modifier,
+    prTick: Int = 0,
 ) {
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val keyboard = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
     val now by rememberNow()
-    LazyColumn(
-        modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = top + 8.dp, bottom = maxOf(keyboard, 24.dp) + 96.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item { DayloTopBar(title = stringResource(Res.string.workout_log_title), onBack = { onIntent(WorkoutLogIntent.Back) }) }
-        if (state.loading || state.gone) return@LazyColumn
+    val confetti = rememberDayloConfettiState()
+    LaunchedEffect(prTick) {
+        if (prTick > 0) confetti.celebrate()
+    }
+    Box(modifier.fillMaxSize().dayloConfetti(confetti)) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = top + 8.dp, bottom = maxOf(keyboard, 24.dp) + 96.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item { DayloTopBar(title = stringResource(Res.string.workout_log_title), onBack = { onIntent(WorkoutLogIntent.Back) }) }
+            if (state.loading) {
+                item { DayloLoadingCards(count = 3) }
+                return@LazyColumn
+            }
+            if (state.gone) return@LazyColumn
 
-        state.startedAt?.let { started ->
+            state.startedAt?.let { started ->
+                item {
+                    DayloText(
+                        stringResource(Res.string.workout_open_started, timeOfDay(started)) + " · " + minutesText(started, now),
+                        color = Daylo.colors.textMuted,
+                    )
+                }
+            }
+
+            state.restUntil?.let { until ->
+                item { RestTile(secondsLeft = secondsLeft(until - now), onIntent = onIntent) }
+            }
+
+            if (state.lastLoggedWasPr) {
+                item {
+                    val prTilt = rememberDayloTiltState()
+                    DayloChip(
+                        text = stringResource(Res.string.workout_pr_badge),
+                        color = Daylo.colors.amber,
+                        modifier = Modifier
+                            .dayloGlowBorder(DayloShapes.pill, listOf(Daylo.colors.amber, Daylo.colors.sage), enabled = true)
+                            .dayloPop(state.prPopToggle, listOf(Daylo.colors.amber, Daylo.colors.sage))
+                            .dayloFoil(prTilt, DayloFoilStyle.Glitter, enabled = true)
+                            .dayloTextShine(enabled = true),
+                    )
+                }
+            }
+
+            item { DayloSectionLabel(stringResource(Res.string.workout_pick)) }
             item {
-                DayloText(
-                    stringResource(Res.string.workout_open_started, timeOfDay(started)) + " · " + minutesText(started, now),
-                    color = Daylo.colors.textMuted,
-                )
+                if (state.exercises.isEmpty()) {
+                    Suggestions(onIntent)
+                } else {
+                    ExerciseChips(state.exercises, state.selectedId, onIntent)
+                }
             }
-        }
 
-        state.restUntil?.let { until ->
-            item { RestTile(secondsLeft = secondsLeft(until - now), onIntent = onIntent) }
-        }
+            state.selected?.let { exercise -> item { SetCard(state, exercise, onIntent) } }
 
-        if (state.lastLoggedWasPr) {
-            item {
-                DayloChip(
-                    text = stringResource(Res.string.workout_pr_badge),
-                    color = Daylo.colors.amber,
-                    modifier = Modifier.dayloPop(state.prPopToggle, listOf(Daylo.colors.amber, Daylo.colors.sage)),
-                )
+            item { DayloSectionLabel(stringResource(Res.string.workout_this_workout)) }
+            if (state.groups.isEmpty()) {
+                item { DayloText(stringResource(Res.string.workout_no_sets), color = Daylo.colors.textMuted) }
             }
+            items(state.groups, key = { it.exercise.id }) { group -> SetGroupCard(group, onDelete = { onIntent(WorkoutLogIntent.DeleteSet(it)) }) }
+
+            item { FinishButton(state.confirmFinish, onIntent) }
         }
-
-        item { DayloSectionLabel(stringResource(Res.string.workout_pick)) }
-        item {
-            if (state.exercises.isEmpty()) {
-                Suggestions(onIntent)
-            } else {
-                ExerciseChips(state.exercises, state.selectedId, onIntent)
-            }
-        }
-
-        state.selected?.let { exercise -> item { SetCard(state, exercise, onIntent) } }
-
-        item { DayloSectionLabel(stringResource(Res.string.workout_this_workout)) }
-        if (state.groups.isEmpty()) {
-            item { DayloText(stringResource(Res.string.workout_no_sets), color = Daylo.colors.textMuted) }
-        }
-        items(state.groups, key = { it.exercise.id }) { group -> SetGroupCard(group, onDelete = { onIntent(WorkoutLogIntent.DeleteSet(it)) }) }
-
-        item { FinishButton(state.confirmFinish, onIntent) }
     }
 }
 
@@ -228,7 +263,10 @@ fun WorkoutLogScreen(
 private fun RestTile(secondsLeft: Int, onIntent: (WorkoutLogIntent) -> Unit) {
     val numbers = LocalDayloNumbers.current
     val step = numbers(WorkoutRules.REST_STEP.toLong())
-    DayloTile(color = DayloSection.Workout.accent()) {
+    DayloTile(
+        color = DayloSection.Workout.accent(),
+        modifier = Modifier.dayloPulse(enabled = secondsLeft <= 0),
+    ) {
         DayloText(stringResource(Res.string.workout_rest), style = Daylo.type.label, color = Daylo.colors.textMuted)
         if (secondsLeft <= 0) {
             DayloText(stringResource(Res.string.workout_rest_over), style = Daylo.type.title)
@@ -324,7 +362,8 @@ private fun ExerciseChips(exercises: List<Exercise>, selectedId: Long?, onIntent
 @Composable
 private fun SetCard(state: WorkoutLogState, exercise: Exercise, onIntent: (WorkoutLogIntent) -> Unit) {
     val amount = state.amount
-    DayloCard {
+    val shockwave = rememberDayloShockwaveState()
+    DayloCard(Modifier.dayloShockwave(shockwave)) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             DayloText(exercise.name, style = Daylo.type.heading)
             val last = state.lastSet
@@ -356,7 +395,10 @@ private fun SetCard(state: WorkoutLogState, exercise: Exercise, onIntent: (Worko
             val what = if (state.canLog) exercise.name + ", " + amountText(exercise.type, amount) else exercise.name
             DayloPillButton(
                 text = text,
-                onClick = { onIntent(WorkoutLogIntent.Log) },
+                onClick = {
+                    shockwave.trigger()
+                    onIntent(WorkoutLogIntent.Log)
+                },
                 enabled = state.canLog,
                 color = DayloSection.Workout.color,
                 icon = if (state.isRepeat) DayloIcons.Repeat else DayloIcons.Check,

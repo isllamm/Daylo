@@ -20,7 +20,9 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,10 +41,12 @@ import app.daylo.core.designsystem.component.DayloBarPart
 import app.daylo.core.designsystem.component.DayloCard
 import app.daylo.core.designsystem.component.DayloChip
 import app.daylo.core.designsystem.component.DayloEmptyState
+import app.daylo.core.designsystem.component.DayloFoilStyle
 import app.daylo.core.designsystem.component.DayloIconButton
 import app.daylo.core.designsystem.component.DayloIconSquare
 import app.daylo.core.designsystem.component.DayloIcons
 import app.daylo.core.designsystem.component.DayloListRow
+import app.daylo.core.designsystem.component.DayloLoadingCards
 import app.daylo.core.designsystem.component.DayloPillButton
 import app.daylo.core.designsystem.component.DayloRollingNumber
 import app.daylo.core.designsystem.component.DayloSectionLabel
@@ -55,6 +59,10 @@ import app.daylo.core.designsystem.component.DayloVelocityChart
 import app.daylo.core.designsystem.component.LocalDayloNumbers
 import app.daylo.core.designsystem.component.LocalDayloToast
 import app.daylo.core.designsystem.component.LocalTabBarInset
+import app.daylo.core.designsystem.component.dayloFoil
+import app.daylo.core.designsystem.component.dayloShake
+import app.daylo.core.designsystem.component.dayloTilt
+import app.daylo.core.designsystem.component.rememberDayloTiltState
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloSection
 import app.daylo.core.designsystem.theme.accent
@@ -118,6 +126,7 @@ fun ExpensesRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val toast = LocalDayloToast.current
+    var shakeTick by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onIntent(ExpensesIntent.Refresh) }
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
@@ -126,10 +135,13 @@ fun ExpensesRoute(
             ExpensesEffect.BudgetSaved -> toast.show(getString(Res.string.expenses_budget_saved))
             ExpensesEffect.CaptureConfirmed -> toast.show(getString(Res.string.expenses_auto_capture_confirmed))
             ExpensesEffect.MessageCaptured -> toast.show(getString(Res.string.expenses_paste_captured))
-            ExpensesEffect.MessageNotRecognized -> toast.show(getString(Res.string.expenses_paste_not_found))
+            ExpensesEffect.MessageNotRecognized -> {
+                shakeTick++
+                toast.show(getString(Res.string.expenses_paste_not_found))
+            }
         }
     }
-    ExpensesScreen(state, viewModel::onIntent, header)
+    ExpensesScreen(state, viewModel::onIntent, header, pasteShakeTick = shakeTick)
 }
 
 @Composable
@@ -138,6 +150,7 @@ fun ExpensesScreen(
     onIntent: (ExpensesIntent) -> Unit,
     header: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    pasteShakeTick: Int = 0,
 ) {
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val summary = state.summary
@@ -148,7 +161,10 @@ fun ExpensesScreen(
     ) {
         item { header() }
         item { MonthSwitcher(state, onIntent) }
-        if (state.loading || summary == null) return@LazyColumn
+        if (state.loading || summary == null) {
+            item { DayloLoadingCards(count = 3) }
+            return@LazyColumn
+        }
 
         item {
             val safe = state.safeToSpend
@@ -168,7 +184,7 @@ fun ExpensesScreen(
         }
 
         if (state.isCurrentMonth) {
-            item { PasteBankAlertCard(state, onIntent) }
+            item { PasteBankAlertCard(state, onIntent, shakeTick = pasteShakeTick) }
         }
 
         if (summary.days.isEmpty()) {
@@ -231,7 +247,13 @@ private fun SafeToSpendTile(safe: SafeToSpendSummary, onEdit: () -> Unit) {
     val numbers = LocalDayloNumbers.current
     val accent = if (safe.onTrack) Daylo.colors.amber else Daylo.colors.rose
     val symbol = currencySymbol()
-    DayloTile(color = accent) {
+    val tilt = rememberDayloTiltState()
+    DayloTile(
+        color = accent,
+        modifier = Modifier
+            .dayloTilt(tilt, subtle = true)
+            .dayloFoil(tilt, style = DayloFoilStyle.Prism, intensity = 0.28f),
+    ) {
         Row(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -358,14 +380,14 @@ private fun PendingCapturesCard(items: List<CapturedTransaction>, onIntent: (Exp
 }
 
 @Composable
-private fun PasteBankAlertCard(state: ExpensesState, onIntent: (ExpensesIntent) -> Unit) {
+private fun PasteBankAlertCard(state: ExpensesState, onIntent: (ExpensesIntent) -> Unit, shakeTick: Int = 0) {
     val fieldState = remember(state.pasteFormVersion) { TextFieldState(state.pasteInput) }
     LaunchedEffect(fieldState) {
         snapshotFlow { fieldState.text.toString() }.collect { raw ->
             onIntent(ExpensesIntent.PasteInputChanged(raw))
         }
     }
-    DayloCard {
+    DayloCard(Modifier.dayloShake(shakeTick.takeIf { it > 0 })) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             DayloText(stringResource(Res.string.expenses_paste_title), style = Daylo.type.heading)
             DayloText(

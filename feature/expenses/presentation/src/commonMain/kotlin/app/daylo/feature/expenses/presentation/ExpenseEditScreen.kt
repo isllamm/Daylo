@@ -59,6 +59,7 @@ import app.daylo.core.designsystem.component.DayloTextField
 import app.daylo.core.designsystem.component.DayloTopBar
 import app.daylo.core.designsystem.component.LocalDayloNumbers
 import app.daylo.core.designsystem.component.LocalDayloToast
+import app.daylo.core.designsystem.component.dayloShake
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
@@ -179,7 +180,7 @@ fun ExpenseEditScreen(
 
         item { DayloSectionLabel(stringResource(Res.string.expenses_amount)) }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.dayloShake(ExpenseError.AmountMissing.takeIf { it in state.errors }), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 DayloAmountField(state = amount, currency = currencySymbol())
                 ErrorText(ExpenseError.AmountMissing in state.errors, stringResource(Res.string.expenses_error_amount))
                 if (state.fromBill) DayloText(stringResource(Res.string.expenses_from_bill), style = Daylo.type.caption, color = Daylo.colors.textMuted)
@@ -188,7 +189,7 @@ fun ExpenseEditScreen(
 
         item { DayloSectionLabel(stringResource(Res.string.expenses_category)) }
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.dayloShake(ExpenseError.CategoryMissing.takeIf { it in state.errors }), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     state.categories.forEach { category ->
                         DayloChoiceChip(
@@ -285,7 +286,7 @@ private fun NewCategoryCard(state: ExpenseEditState, onIntent: (ExpenseEditInten
     val builtIns = builtInLabels()
     val numbers = LocalDayloNumbers.current
     LaunchedEffect(name) { snapshotFlow { name.text.toString() }.collect { onIntent(ExpenseEditIntent.NewCategoryName(it)) } }
-    DayloCard {
+    DayloCard(Modifier.dayloShake(state.newCategoryError.takeIf { it })) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             DayloTextField(
                 state = name,

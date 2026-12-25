@@ -1,6 +1,7 @@
 package app.daylo.feature.savings.presentation
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,27 +17,40 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.daylo.core.common.Money
 import app.daylo.core.designsystem.component.DayloAmountField
 import app.daylo.core.designsystem.component.DayloCard
 import app.daylo.core.designsystem.component.DayloChip
+import app.daylo.core.designsystem.component.DayloFoilStyle
 import app.daylo.core.designsystem.component.DayloIconButton
 import app.daylo.core.designsystem.component.DayloIconSquare
 import app.daylo.core.designsystem.component.DayloIcons
 import app.daylo.core.designsystem.component.DayloListRow
+import app.daylo.core.designsystem.component.DayloLoadingCards
 import app.daylo.core.designsystem.component.DayloPillButton
 import app.daylo.core.designsystem.component.DayloProgressBar
+import app.daylo.core.designsystem.component.DayloRollingNumber
 import app.daylo.core.designsystem.component.DayloSectionLabel
 import app.daylo.core.designsystem.component.DayloText
 import app.daylo.core.designsystem.component.DayloTile
 import app.daylo.core.designsystem.component.DayloTopBar
 import app.daylo.core.designsystem.component.LocalDayloToast
+import app.daylo.core.designsystem.component.dayloConfetti
+import app.daylo.core.designsystem.component.dayloFoil
+import app.daylo.core.designsystem.component.dayloShake
+import app.daylo.core.designsystem.component.dayloTextShine
+import app.daylo.core.designsystem.component.dayloTilt
+import app.daylo.core.designsystem.component.rememberDayloConfettiState
+import app.daylo.core.designsystem.component.rememberDayloTiltState
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
@@ -111,74 +125,86 @@ fun SavingsGoalScreen(
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val keyboard = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
     val goal = state.goal
+    val confetti = rememberDayloConfettiState()
+    val reached = goal?.reached == true
+    var wasReached by remember { mutableStateOf(reached) }
+    LaunchedEffect(reached, state.loading) {
+        if (!state.loading && reached && !wasReached) confetti.celebrate()
+        wasReached = reached
+    }
 
     val amount = remember(state.formVersion) { TextFieldState(state.amount?.let { MoneyInput.text(it, language) }.orEmpty()) }
     LaunchedEffect(amount) { snapshotFlow { MoneyInput.parse(amount.text) }.collect { onIntent(SavingsGoalIntent.Amount(it)) } }
 
-    LazyColumn(
-        modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = top + 8.dp, bottom = maxOf(keyboard, 24.dp) + 96.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item {
-            DayloTopBar(
-                title = goal?.name.orEmpty(),
-                onBack = { onIntent(SavingsGoalIntent.Back) },
-                trailing = if (goal == null) {
-                    null
-                } else {
-                    { DayloIconButton(DayloIcons.Edit, stringResource(Res.string.savings_edit), { onIntent(SavingsGoalIntent.Edit) }) }
-                },
-            )
-        }
-        if (state.loading) return@LazyColumn
-        if (goal == null) {
-            item { DayloText(stringResource(Res.string.savings_not_found), color = Daylo.colors.textMuted) }
-            return@LazyColumn
-        }
+    Box(modifier.fillMaxSize().dayloConfetti(confetti)) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = top + 8.dp, bottom = maxOf(keyboard, 24.dp) + 96.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item {
+                DayloTopBar(
+                    title = goal?.name.orEmpty(),
+                    onBack = { onIntent(SavingsGoalIntent.Back) },
+                    trailing = if (goal == null) {
+                        null
+                    } else {
+                        { DayloIconButton(DayloIcons.Edit, stringResource(Res.string.savings_edit), { onIntent(SavingsGoalIntent.Edit) }) }
+                    },
+                )
+            }
+            if (state.loading) {
+                item { DayloLoadingCards(count = 3) }
+                return@LazyColumn
+            }
+            if (goal == null) {
+                item { DayloText(stringResource(Res.string.savings_not_found), color = Daylo.colors.textMuted) }
+                return@LazyColumn
+            }
 
-        item { ProgressTile(goal, state.today) }
+            item { ProgressTile(goal, state.today) }
 
-        item { DayloSectionLabel(stringResource(Res.string.savings_move_title)) }
-        item {
-            DayloCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    DayloAmountField(state = amount, currency = currencySymbol(), imeAction = ImeAction.Done)
-                    when (state.error) {
-                        MoveError.AmountMissing -> ErrorText(stringResource(Res.string.savings_error_amount))
-                        MoveError.NotEnoughSaved -> ErrorText(stringResource(Res.string.savings_error_not_enough))
-                        null -> Unit
-                    }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        DayloPillButton(
-                            text = stringResource(Res.string.savings_put_in),
-                            onClick = { onIntent(SavingsGoalIntent.PutIn) },
-                            enabled = !state.moving,
-                            icon = DayloIcons.Plus,
-                            color = DayloSection.Savings.color,
-                            modifier = Modifier.weight(1f),
-                        )
-                        DayloPillButton(
-                            text = stringResource(Res.string.savings_take_out),
-                            onClick = { onIntent(SavingsGoalIntent.TakeOut) },
-                            enabled = !state.moving,
-                            icon = DayloIcons.Minus,
-                            color = Daylo.colors.surfaceAlt,
-                            modifier = Modifier.weight(1f),
-                        )
+            item { DayloSectionLabel(stringResource(Res.string.savings_move_title)) }
+            item {
+                DayloCard(Modifier.dayloShake(state.error)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        DayloAmountField(state = amount, currency = currencySymbol(), imeAction = ImeAction.Done)
+                        when (state.error) {
+                            MoveError.AmountMissing -> ErrorText(stringResource(Res.string.savings_error_amount))
+                            MoveError.NotEnoughSaved -> ErrorText(stringResource(Res.string.savings_error_not_enough))
+                            null -> Unit
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            DayloPillButton(
+                                text = stringResource(Res.string.savings_put_in),
+                                onClick = { onIntent(SavingsGoalIntent.PutIn) },
+                                enabled = !state.moving,
+                                icon = DayloIcons.Plus,
+                                color = DayloSection.Savings.color,
+                                modifier = Modifier.weight(1f),
+                            )
+                            DayloPillButton(
+                                text = stringResource(Res.string.savings_take_out),
+                                onClick = { onIntent(SavingsGoalIntent.TakeOut) },
+                                enabled = !state.moving,
+                                icon = DayloIcons.Minus,
+                                color = Daylo.colors.surfaceAlt,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
                     }
                 }
             }
-        }
 
-        item { DayloSectionLabel(stringResource(Res.string.savings_history)) }
-        item {
-            DayloCard {
-                if (state.history.isEmpty()) {
-                    DayloText(stringResource(Res.string.savings_no_history), color = Daylo.colors.textMuted)
-                }
-                state.history.forEachIndexed { index, row ->
-                    HistoryRow(row, confirming = state.confirmRemove == row.id, showDivider = index > 0, onIntent = onIntent)
+            item { DayloSectionLabel(stringResource(Res.string.savings_history)) }
+            item {
+                DayloCard {
+                    if (state.history.isEmpty()) {
+                        DayloText(stringResource(Res.string.savings_no_history), color = Daylo.colors.textMuted)
+                    }
+                    state.history.forEachIndexed { index, row ->
+                        HistoryRow(row, confirming = state.confirmRemove == row.id, showDivider = index > 0, onIntent = onIntent)
+                    }
                 }
             }
         }
@@ -188,12 +214,30 @@ fun SavingsGoalScreen(
 @Composable
 private fun ProgressTile(goal: SavingsGoal, today: LocalDate) {
     val accent = DayloSection.Savings.accent()
-    DayloTile(color = accent) {
+    val language = LocalAppLocale.current
+    val tilt = rememberDayloTiltState()
+    DayloTile(
+        color = accent,
+        modifier = Modifier
+            .dayloTilt(tilt)
+            .dayloFoil(tilt, style = DayloFoilStyle.Glitter, enabled = goal.reached),
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DayloText(percentText(goal), style = Daylo.type.label, color = accent, modifier = Modifier.weight(1f))
-            if (goal.reached) DayloChip(stringResource(Res.string.savings_reached), accent)
+            if (goal.reached) {
+                DayloChip(
+                    stringResource(Res.string.savings_reached),
+                    accent,
+                    modifier = Modifier.dayloTextShine(enabled = true),
+                )
+            }
         }
-        DayloText(moneyText(goal.saved, showPiasters = false), style = Daylo.type.display, maxLines = 1)
+        DayloRollingNumber(
+            value = goal.saved.piasters,
+            style = Daylo.type.display,
+            color = Daylo.colors.text,
+            format = { piasters -> DayloFormat.money(Money(piasters), language, showPiasters = false) },
+        )
         DayloText(ofTargetText(goal), style = Daylo.type.label, color = Daylo.colors.textMuted)
         DayloProgressBar(goal.progress, Modifier.padding(top = 8.dp, bottom = 4.dp), color = accent)
         val deadline = goal.deadline

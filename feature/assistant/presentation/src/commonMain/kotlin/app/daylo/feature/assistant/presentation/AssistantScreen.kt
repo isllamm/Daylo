@@ -47,6 +47,7 @@ import app.daylo.core.designsystem.component.DayloIconButton
 import app.daylo.core.designsystem.component.DayloIconSquare
 import app.daylo.core.designsystem.component.DayloIcons
 import app.daylo.core.designsystem.component.DayloPillButton
+import app.daylo.core.designsystem.component.DayloStreamingText
 import app.daylo.core.designsystem.component.DayloText
 import app.daylo.core.designsystem.component.DayloTextField
 import app.daylo.core.designsystem.component.DayloTopBar
@@ -54,6 +55,7 @@ import app.daylo.core.designsystem.component.LocalDayloNumbers
 import app.daylo.core.designsystem.component.LocalDayloToast
 import app.daylo.core.designsystem.component.LocalTabBarInset
 import app.daylo.core.designsystem.component.dayloGlowBorder
+import app.daylo.core.designsystem.component.dayloShake
 import app.daylo.core.designsystem.component.dayloTextShine
 import app.daylo.core.designsystem.component.dayloTimeText
 import app.daylo.core.designsystem.theme.Daylo
@@ -231,10 +233,12 @@ fun AssistantScreen(
                     item { StarterChipsCard(state.context, onIntent) }
                 }
 
+                val latestAssistantId = state.messages.lastOrNull { !it.fromUser }?.id
                 items(state.messages, key = { it.id }) { message ->
                     MessageRow(
                         message = message,
                         confirmBusy = state.confirmingMessageId == message.id,
+                        stream = !message.fromUser && message.id == latestAssistantId,
                         onIntent = onIntent,
                     )
                 }
@@ -317,6 +321,7 @@ private fun StarterChipsCard(
 private fun MessageRow(
     message: AssistantMessage,
     confirmBusy: Boolean,
+    stream: Boolean,
     onIntent: (AssistantIntent) -> Unit,
 ) {
     if (message.fromUser) {
@@ -348,7 +353,15 @@ private fun MessageRow(
         ) {
             if (message.text.isNotEmpty()) {
                 DayloCard(Modifier.fillMaxWidth()) {
-                    DayloText(message.text)
+                    if (stream) {
+                        DayloStreamingText(
+                            text = message.text,
+                            style = Daylo.type.body,
+                            color = Daylo.colors.text,
+                        )
+                    } else {
+                        DayloText(message.text)
+                    }
                     if (message.isMedicalNotice) {
                         DayloText(
                             text = stringResource(Res.string.assistant_medical_disclaimer),
@@ -539,7 +552,7 @@ private fun ErrorBannerCard(
         AssistantErrorKind.Safety -> stringResource(Res.string.assistant_error_safety)
         AssistantErrorKind.Failed -> stringResource(Res.string.assistant_error_failed)
     }
-    DayloCard(Modifier.fillMaxWidth()) {
+    DayloCard(Modifier.fillMaxWidth().dayloShake(error)) {
         DayloText(text, color = DayloPalette.Coral)
         if (canSwitchToLite) {
             Box(Modifier.padding(top = 10.dp)) {

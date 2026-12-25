@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.daylo.core.common.settings.SettingsRepository
 import app.daylo.core.common.settings.AppTheme
 import app.daylo.core.designsystem.component.DayloDateTexts
+import app.daylo.core.designsystem.component.DayloGlintRoot
 import app.daylo.core.designsystem.component.LocalDayloDates
 import app.daylo.core.designsystem.component.LocalDayloNumbers
 import app.daylo.core.designsystem.theme.DayloTheme
@@ -90,22 +91,24 @@ fun DayloApp(
                     AppTheme.Dark -> true
                 }
                 DayloTheme(darkTheme = dark) {
-                    val covered = lockState != LockState.Open
-                    val focus = LocalFocusManager.current
-                    // Closes the keyboard, so it doesn't stay up over the lock.
-                    LaunchedEffect(covered) { if (covered) focus.clearFocus(force = true) }
-                    Box(Modifier.fillMaxSize()) {
-                        // Kept under the cover, so unlocking returns to the same screen with nothing lost.
-                        // While covered, screen readers can't read it either.
-                        Box(if (covered) Modifier.fillMaxSize().clearAndSetSemantics {} else Modifier.fillMaxSize()) {
-                            AppShell(navigator, showDeveloperTools, shares, onShareHandled)
-                        }
-                        if (covered) {
-                            LockCover(
-                                showUnlock = lockState == LockState.Locked,
-                                onShow = { appLock.unlockOnShow() },
-                                onUnlock = { lockScope.launch { appLock.unlock() } },
-                            )
+                    DayloGlintRoot {
+                        val covered = lockState != LockState.Open
+                        val focus = LocalFocusManager.current
+                        // Closes the keyboard, so it doesn't stay up over the lock.
+                        LaunchedEffect(covered) { if (covered) focus.clearFocus(force = true) }
+                        Box(Modifier.fillMaxSize()) {
+                            // Kept under the cover, so unlocking returns to the same screen with nothing lost.
+                            // While covered, screen readers can't read it either.
+                            Box(if (covered) Modifier.fillMaxSize().clearAndSetSemantics {} else Modifier.fillMaxSize()) {
+                                AppShell(navigator, showDeveloperTools, shares, onShareHandled)
+                            }
+                            if (covered) {
+                                LockCover(
+                                    showUnlock = lockState == LockState.Locked,
+                                    onShow = { appLock.unlockOnShow() },
+                                    onUnlock = { lockScope.launch { appLock.unlock() } },
+                                )
+                            }
                         }
                     }
                 }

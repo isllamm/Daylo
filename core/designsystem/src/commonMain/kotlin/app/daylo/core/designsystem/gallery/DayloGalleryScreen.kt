@@ -31,21 +31,26 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import app.daylo.core.designsystem.component.DayloAddButton
 import app.daylo.core.designsystem.component.DayloAiOrb
+import app.daylo.core.designsystem.component.DayloAutoSkeleton
 import app.daylo.core.designsystem.component.DayloCard
 import app.daylo.core.designsystem.component.DayloChip
 import app.daylo.core.designsystem.component.DayloEmptyState
+import app.daylo.core.designsystem.component.DayloFoilStyle
 import app.daylo.core.designsystem.component.DayloIconSquare
 import app.daylo.core.designsystem.component.DayloIcons
 import app.daylo.core.designsystem.component.DayloListRow
+import app.daylo.core.designsystem.component.DayloLoadingCards
 import app.daylo.core.designsystem.component.DayloPillButton
 import app.daylo.core.designsystem.component.DayloProgressBar
 import app.daylo.core.designsystem.component.DayloProgressRing
 import app.daylo.core.designsystem.component.DayloRollingNumber
 import app.daylo.core.designsystem.component.DayloSectionLabel
 import app.daylo.core.designsystem.component.DayloStepper
+import app.daylo.core.designsystem.component.DayloStreamingText
 import app.daylo.core.designsystem.component.DayloSwitchRow
 import app.daylo.core.designsystem.component.DayloTimeField
 import app.daylo.core.designsystem.component.DayloToggleChip
+import app.daylo.core.designsystem.component.DayloTypewriterText
 import app.daylo.core.designsystem.component.DayloSegments
 import app.daylo.core.designsystem.component.DayloText
 import app.daylo.core.designsystem.component.DayloTextField
@@ -53,7 +58,21 @@ import app.daylo.core.designsystem.component.DayloTile
 import app.daylo.core.designsystem.component.DayloToastHost
 import app.daylo.core.designsystem.component.DayloTopBar
 import app.daylo.core.designsystem.component.LocalTabBarInset
+import app.daylo.core.designsystem.component.dayloBreathing
+import app.daylo.core.designsystem.component.dayloConfetti
+import app.daylo.core.designsystem.component.dayloFloating
+import app.daylo.core.designsystem.component.dayloFoil
+import app.daylo.core.designsystem.component.dayloGlowBorder
+import app.daylo.core.designsystem.component.dayloMeshGradient
+import app.daylo.core.designsystem.component.dayloPop
+import app.daylo.core.designsystem.component.dayloPulse
+import app.daylo.core.designsystem.component.dayloShake
+import app.daylo.core.designsystem.component.dayloShockwave
 import app.daylo.core.designsystem.component.dayloTextShine
+import app.daylo.core.designsystem.component.dayloTilt
+import app.daylo.core.designsystem.component.rememberDayloConfettiState
+import app.daylo.core.designsystem.component.rememberDayloShockwaveState
+import app.daylo.core.designsystem.component.rememberDayloTiltState
 import app.daylo.core.designsystem.component.rememberDayloToastState
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
@@ -80,7 +99,14 @@ fun DayloGalleryScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val bottom = LocalTabBarInset.current
 
-    Box(modifier.fillMaxSize()) {
+    val confetti = rememberDayloConfettiState()
+    var shakeCount by remember { mutableIntStateOf(0) }
+    var popActive by remember { mutableStateOf(false) }
+    var showSkeleton by remember { mutableStateOf(false) }
+    val tilt = rememberDayloTiltState()
+    val shockwave = rememberDayloShockwaveState()
+
+    Box(modifier.fillMaxSize().dayloConfetti(confetti)) {
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = top + 8.dp, bottom = bottom + 24.dp),
@@ -190,25 +216,61 @@ fun DayloGalleryScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 }
             }
 
-            item { DayloSectionLabel("Glint effects") }
+            item { DayloSectionLabel("Glint effects showcase") }
             item {
                 val orbColors = listOf(Daylo.colors.sage, Daylo.colors.cobalt, Daylo.colors.iris)
-                DayloCard {
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .dayloShockwave(shockwave)
+                            .dayloTilt(tilt, subtle = false)
+                            .clip(DayloShapes.tile)
+                            .dayloMeshGradient(listOf(Daylo.colors.surface, Daylo.colors.iris.copy(alpha = 0.25f), Daylo.colors.cobalt.copy(alpha = 0.25f)))
+                            .dayloFoil(tilt, style = DayloFoilStyle.Prism, intensity = 0.45f)
+                            .padding(18.dp),
                     ) {
-                        DayloAiOrb(colors = orbColors, modifier = Modifier.size(36.dp), active = true)
-                        Column(Modifier.weight(1f)) {
-                            DayloText("Thinking…", style = Daylo.type.heading, modifier = Modifier.dayloTextShine(enabled = true))
-                            DayloRollingNumber(
-                                value = glasses.toLong(),
-                                style = Daylo.type.title,
-                                color = Daylo.colors.cobalt,
-                                format = { "$it ml" },
-                            )
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            DayloAiOrb(colors = orbColors, modifier = Modifier.size(40.dp).dayloBreathing(), active = true)
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                DayloTypewriterText("Calm, alive, offline.", style = Daylo.type.heading, color = Daylo.colors.text)
+                                DayloStreamingText("Mesh + Tilt + Foil + Shockwave + Orb", style = Daylo.type.caption, color = Daylo.colors.textMuted)
+                            }
                         }
+                    }
+                    DayloCard(Modifier.dayloGlowBorder(DayloShapes.card, orbColors, enabled = true).dayloShake(shakeCount.takeIf { it > 0 })) {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            DayloIconSquare(DayloIcons.Sparkle, Daylo.colors.amber, modifier = Modifier.dayloFloating())
+                            Column(Modifier.weight(1f)) {
+                                DayloText("Thinking…", style = Daylo.type.heading, modifier = Modifier.dayloTextShine(enabled = true))
+                                DayloRollingNumber(
+                                    value = glasses.toLong(),
+                                    style = Daylo.type.title,
+                                    color = Daylo.colors.cobalt,
+                                    format = { "$it ml" },
+                                )
+                            }
+                            DayloIconSquare(DayloIcons.Alarm, Daylo.colors.rose, modifier = Modifier.dayloPulse())
+                        }
+                    }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        DayloPillButton("Wave", onClick = { shockwave.trigger() }, color = Daylo.colors.cobalt, compact = true)
+                        DayloPillButton("Pop", onClick = { popActive = !popActive }, color = Daylo.colors.sage, compact = true, modifier = Modifier.dayloPop(popActive, orbColors))
+                        DayloPillButton("Shake", onClick = { shakeCount++ }, color = Daylo.colors.rose, compact = true)
+                        DayloPillButton("Confetti", onClick = { confetti.celebrate() }, color = Daylo.colors.amber, compact = true)
+                        DayloPillButton(if (showSkeleton) "Hide skeleton" else "Skeleton", onClick = { showSkeleton = !showSkeleton }, color = Daylo.colors.surfaceAlt, compact = true)
+                    }
+                    DayloAutoSkeleton(loading = showSkeleton) {
+                        DayloCard {
+                            DayloListRow("AutoSkeleton preview", subtitle = "Inferred straight from layout", leading = { DayloIconSquare(DayloIcons.Check, Daylo.colors.sage) })
+                        }
+                    }
+                    if (showSkeleton) {
+                        DayloLoadingCards(count = 2)
                     }
                 }
             }
