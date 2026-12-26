@@ -19,6 +19,12 @@ sealed interface AppKey {
     data object PrayerSettings : AppKey { override val id = "prayer-settings" }
     data object MoneyRoot : AppKey { override val id = "money" }
     data object LifeRoot : AppKey { override val id = "life" }
+    data object LifeMedicine : AppKey { override val id = "life/medicine" }
+    data object LifeWater : AppKey { override val id = "life/water" }
+    data object LifeWorkout : AppKey { override val id = "life/workout" }
+    data object LifeFocus : AppKey { override val id = "life/focus" }
+    data object LifeReading : AppKey { override val id = "life/reading" }
+    data object LifeNotes : AppKey { override val id = "life/notes" }
     data object Settings : AppKey { override val id = "settings" }
     data object AiSettings : AppKey { override val id = "ai-settings" }
     data object Gallery : AppKey { override val id = "gallery" }
@@ -100,7 +106,11 @@ sealed interface AppKey {
         private const val LEGACY_HEALTH = "health"
         private const val LEGACY_LIBRARY = "library"
         private val fixed by lazy {
-            listOf(TodayRoot, PrayerRoot, PrayerSettings, MoneyRoot, LifeRoot, Settings, AiSettings, Gallery, WaterSettings, Backup)
+            listOf(
+                TodayRoot, PrayerRoot, PrayerSettings, MoneyRoot, LifeRoot,
+                LifeMedicine, LifeWater, LifeWorkout, LifeFocus, LifeReading, LifeNotes,
+                Settings, AiSettings, Gallery, WaterSettings, Backup,
+            )
         }
 
         fun fromId(id: String): AppKey? = when (id) {

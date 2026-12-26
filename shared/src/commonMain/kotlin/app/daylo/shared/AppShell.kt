@@ -88,18 +88,22 @@ import app.daylo.feature.expenses.api.ExpensesToday
 import app.daylo.feature.expenses.presentation.ExpenseEditRoute
 import app.daylo.feature.medicine.presentation.MedicineDetailRoute
 import app.daylo.feature.medicine.presentation.MedicineEditRoute
+import app.daylo.feature.medicine.presentation.MedicineRoute
 import app.daylo.feature.notes.api.NoteQuickDraft
 import app.daylo.feature.notes.api.NotesAssistantApi
 import app.daylo.feature.notes.presentation.NoteEditRoute
+import app.daylo.feature.notes.presentation.NotesRoute
 import app.daylo.feature.notes.presentation.ShareEffect
 import app.daylo.feature.notes.presentation.ShareIntent
 import app.daylo.feature.notes.presentation.ShareViewModel
 import app.daylo.feature.prayer.presentation.PrayerRoute
 import app.daylo.feature.prayer.presentation.settings.PrayerSettingsRoute
 import app.daylo.feature.reading.presentation.BookEditRoute
+import app.daylo.feature.reading.presentation.ReadingRoute
 import app.daylo.feature.rituals.api.RitualsToday
 import app.daylo.feature.rituals.domain.model.CaptureDraft
 import app.daylo.feature.rituals.domain.rules.QuickCaptureParser
+import app.daylo.feature.rituals.presentation.RitualsRoute
 import app.daylo.feature.savings.presentation.SavingsGoalEditRoute
 import app.daylo.feature.savings.presentation.SavingsGoalRoute
 import app.daylo.feature.settings.presentation.SettingsRoute
@@ -107,11 +111,14 @@ import app.daylo.feature.settings.presentation.ai.AiSettingsRoute
 import app.daylo.feature.settings.presentation.backup.BackupRoute
 import app.daylo.feature.today.presentation.TodayRoute
 import app.daylo.feature.water.api.WaterToday
+import app.daylo.feature.water.presentation.WaterRoute
 import app.daylo.feature.water.presentation.WaterSettingsRoute
 import app.daylo.feature.workout.presentation.ExerciseEditRoute
 import app.daylo.feature.workout.presentation.WorkoutDetailRoute
 import app.daylo.feature.workout.presentation.WorkoutLogRoute
+import app.daylo.feature.workout.presentation.WorkoutRoute
 import app.daylo.shared.alerts.DueDoseBannerHost
+import app.daylo.shared.life.LifeFeatureHeader
 import app.daylo.shared.life.LifeHub
 import app.daylo.shared.money.MoneyHub
 import app.daylo.shared.navigation.AppKey
@@ -125,6 +132,12 @@ import app.daylo.shared.navigation.Tab
 import app.daylo.shared.resources.Res
 import app.daylo.shared.resources.alert_dismiss
 import app.daylo.shared.resources.alert_taken_toast
+import app.daylo.shared.resources.health_medicine
+import app.daylo.shared.resources.health_water
+import app.daylo.shared.resources.health_workout
+import app.daylo.shared.resources.library_reading
+import app.daylo.shared.resources.life_tool_focus
+import app.daylo.shared.resources.life_tool_notes
 import app.daylo.shared.resources.quick_add_ai
 import app.daylo.shared.resources.quick_add_bill
 import app.daylo.shared.resources.quick_add_expense
@@ -249,7 +262,7 @@ internal fun AppShell(
                                 onOpenMedicine = {
                                     navigator.lifePillar = LifePillar.Body
                                     navigator.healthSegment = HealthSegment.Medicine
-                                    navigator.openInTab(Tab.Life)
+                                    navigator.openInTab(Tab.Life, AppKey.LifeMedicine)
                                 },
                                 onAddMedicine = {
                                     navigator.lifePillar = LifePillar.Body
@@ -259,7 +272,7 @@ internal fun AppShell(
                                 onOpenWater = {
                                     navigator.lifePillar = LifePillar.Body
                                     navigator.healthSegment = HealthSegment.Water
-                                    navigator.openInTab(Tab.Life)
+                                    navigator.openInTab(Tab.Life, AppKey.LifeWater)
                                 },
                                 onOpenExpenses = {
                                     navigator.moneySegment = MoneySegment.Expenses
@@ -272,7 +285,7 @@ internal fun AppShell(
                                 onOpenReading = {
                                     navigator.lifePillar = LifePillar.Mind
                                     navigator.librarySegment = LibrarySegment.Reading
-                                    navigator.openInTab(Tab.Life)
+                                    navigator.openInTab(Tab.Life, AppKey.LifeReading)
                                 },
                             )
                         }
@@ -284,6 +297,83 @@ internal fun AppShell(
                         }
                         entry<AppKey.MoneyRoot>(metadata = tabRootMetadata) { MoneyHub(navigator) }
                         entry<AppKey.LifeRoot>(metadata = tabRootMetadata) { LifeHub(navigator) }
+                        entry<AppKey.LifeMedicine> {
+                            MedicineRoute(
+                                header = {
+                                    LifeFeatureHeader(
+                                        title = stringResource(Res.string.health_medicine),
+                                        onBack = { navigator.goBack() },
+                                        onOpenAssistant = { navigator.navigate(AppKey.Assistant(AssistantOrigin.Medicine)) },
+                                    )
+                                },
+                                onOpenMedicine = { navigator.navigate(AppKey.MedicineDetail(it)) },
+                                onAddMedicine = { navigator.navigate(AppKey.MedicineEdit(null)) },
+                            )
+                        }
+                        entry<AppKey.LifeWater> {
+                            WaterRoute(
+                                header = {
+                                    LifeFeatureHeader(
+                                        title = stringResource(Res.string.health_water),
+                                        onBack = { navigator.goBack() },
+                                        onOpenAssistant = { navigator.navigate(AppKey.Assistant(AssistantOrigin.Water)) },
+                                    )
+                                },
+                                onOpenSettings = { navigator.navigate(AppKey.WaterSettings) },
+                            )
+                        }
+                        entry<AppKey.LifeWorkout> {
+                            WorkoutRoute(
+                                header = {
+                                    LifeFeatureHeader(
+                                        title = stringResource(Res.string.health_workout),
+                                        onBack = { navigator.goBack() },
+                                        onOpenAssistant = { navigator.navigate(AppKey.Assistant(AssistantOrigin.Workout)) },
+                                    )
+                                },
+                                onOpenLog = { navigator.navigate(AppKey.WorkoutLog(it)) },
+                                onOpenHistory = { navigator.navigate(AppKey.WorkoutDetail(it)) },
+                                onAddExercise = { navigator.navigate(AppKey.ExerciseEdit(null)) },
+                                onOpenExercise = { navigator.navigate(AppKey.ExerciseEdit(it)) },
+                            )
+                        }
+                        entry<AppKey.LifeFocus> {
+                            RitualsRoute(
+                                header = {
+                                    LifeFeatureHeader(
+                                        title = stringResource(Res.string.life_tool_focus),
+                                        onBack = { navigator.goBack() },
+                                        onOpenAssistant = { navigator.navigate(AppKey.Assistant(AssistantOrigin.Today)) },
+                                    )
+                                },
+                            )
+                        }
+                        entry<AppKey.LifeReading> {
+                            ReadingRoute(
+                                header = {
+                                    LifeFeatureHeader(
+                                        title = stringResource(Res.string.library_reading),
+                                        onBack = { navigator.goBack() },
+                                        onOpenAssistant = { navigator.navigate(AppKey.Assistant(AssistantOrigin.Reading)) },
+                                    )
+                                },
+                                onAddBook = { navigator.navigate(AppKey.BookEdit(null)) },
+                                onOpenBook = { navigator.navigate(AppKey.BookEdit(it)) },
+                            )
+                        }
+                        entry<AppKey.LifeNotes> {
+                            NotesRoute(
+                                header = {
+                                    LifeFeatureHeader(
+                                        title = stringResource(Res.string.life_tool_notes),
+                                        onBack = { navigator.goBack() },
+                                        onOpenAssistant = { navigator.navigate(AppKey.Assistant(AssistantOrigin.Notes)) },
+                                    )
+                                },
+                                onAdd = { link -> navigator.navigate(AppKey.NoteEdit(null, startAsLink = link)) },
+                                onOpenNote = { navigator.navigate(AppKey.NoteEdit(it)) },
+                            )
+                        }
                         entry<AppKey.MedicineDetail> { key ->
                             MedicineDetailRoute(
                                 medicineId = key.medicineId,
@@ -375,7 +465,7 @@ internal fun AppShell(
             onOpenMedicine = {
                 navigator.lifePillar = LifePillar.Body
                 navigator.healthSegment = HealthSegment.Medicine
-                navigator.openInTab(Tab.Life)
+                navigator.openInTab(Tab.Life, AppKey.LifeMedicine)
             },
             onTakenToast = { name -> toast.show(getString(Res.string.alert_taken_toast, name)) },
             modifier = Modifier

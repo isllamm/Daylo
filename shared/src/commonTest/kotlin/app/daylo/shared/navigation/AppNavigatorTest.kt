@@ -81,6 +81,8 @@ class AppNavigatorTest {
     fun screensWithAnIdSurviveTheTripThroughText() {
         val keys = listOf(
             AppKey.PrayerRoot, AppKey.PrayerSettings, AppKey.LifeRoot,
+            AppKey.LifeMedicine, AppKey.LifeWater, AppKey.LifeWorkout,
+            AppKey.LifeFocus, AppKey.LifeReading, AppKey.LifeNotes,
             AppKey.MedicineDetail(12), AppKey.MedicineEdit(null), AppKey.MedicineEdit(7), AppKey.WaterSettings, AppKey.AiSettings, AppKey.Gallery,
             AppKey.ExpenseEdit(null), AppKey.ExpenseEdit(3), AppKey.BillEdit(null), AppKey.BillEdit(4),
             AppKey.SavingsGoal(5), AppKey.SavingsGoalEdit(null), AppKey.SavingsGoalEdit(5), AppKey.Backup,
@@ -138,6 +140,18 @@ class AppNavigatorTest {
         navigator.openInTab(Tab.Life, AppKey.MedicineEdit(null))
         assertEquals(Tab.Life, navigator.currentTab)
         assertEquals(listOf(AppKey.LifeRoot, AppKey.MedicineEdit(null)), navigator.stackOf(Tab.Life))
+
+        assertTrue(navigator.goBack())
+        assertEquals(listOf<AppKey>(AppKey.LifeRoot), navigator.stackOf(Tab.Life))
+    }
+
+    @Test
+    fun openInTabLifeToolStacksAboveLifeRootAndBacksToHub() {
+        val navigator = AppNavigator()
+        navigator.openInTab(Tab.Life, AppKey.LifeWater)
+
+        assertEquals(Tab.Life, navigator.currentTab)
+        assertEquals(listOf(AppKey.LifeRoot, AppKey.LifeWater), navigator.stackOf(Tab.Life))
 
         assertTrue(navigator.goBack())
         assertEquals(listOf<AppKey>(AppKey.LifeRoot), navigator.stackOf(Tab.Life))

@@ -87,15 +87,24 @@ actual fun Modifier.dayloLiquidGlass(
     val spec = remember(tint, style) {
         when (style) {
             DayloGlassStyle.Crystal -> LiquidGlassSpec(
-                blur = 8.dp,
-                rim = 20.dp,
-                bend = 28.dp,
-                fringe = 0.22f,
-                zoom = 1.05f,
-                shine = 0.90f,
+                blur = 1.5.dp,
+                rim = 24.dp,
+                bend = 40.dp,
+                fringe = 0.38f,
+                zoom = 1.10f,
+                shine = 1.0f,
                 tint = tint,
             )
-            DayloGlassStyle.Frosted -> LiquidGlassDefaults.Frosted.copy(tint = tint, shine = 0.72f)
+            DayloGlassStyle.Lens -> LiquidGlassSpec(
+                blur = 1.dp,
+                rim = 26.dp,
+                bend = 44.dp,
+                fringe = 0.34f,
+                zoom = 1.24f,
+                shine = 1.0f,
+                tint = tint,
+            )
+            DayloGlassStyle.Frosted -> LiquidGlassDefaults.Frosted.copy(tint = tint, shine = 0.85f)
         }
     }
     liquidGlass(state.glass, shape, spec = spec)

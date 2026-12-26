@@ -33,7 +33,7 @@ expect fun rememberDayloGlassState(): DayloGlassState
 expect fun Modifier.dayloGlassSource(state: DayloGlassState): Modifier
 
 /** Liquid Glass finish options. */
-enum class DayloGlassStyle { Crystal, Frosted }
+enum class DayloGlassStyle { Crystal, Lens, Frosted }
 
 /** Applies Liquid Glass (shader refraction on Android 13+/iOS, frosted fallback on older Android). */
 expect fun Modifier.dayloLiquidGlass(

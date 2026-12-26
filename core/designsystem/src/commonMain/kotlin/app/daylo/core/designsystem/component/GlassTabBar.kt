@@ -58,8 +58,8 @@ object GlassTabBarDefaults {
 val LocalTabBarInset = staticCompositionLocalOf { 0.dp }
 
 /**
- * Flagship Glint Liquid Glass dock with Crystal shader refraction, a spring-sliding glowing
- * active pill indicator, icon micro-pops, and a four-pillar glowing Quick-Add orb.
+ * Pure Glint Liquid Glass floating dock with Crystal refraction, a translucent sliding active
+ * glass capsule, and a matching circular Liquid Glass Lens quick-add button.
  */
 @Composable
 fun GlassTabBar(
@@ -74,13 +74,8 @@ fun GlassTabBar(
     val colors = Daylo.colors
     val haptics = rememberDayloHaptics()
     val shape = RoundedCornerShape(GlassTabBarDefaults.Height / 2)
-    val dockTint = if (colors.isDark) {
-        colors.surface.copy(alpha = 0.44f)
-    } else {
-        colors.surface.copy(alpha = 0.36f)
-    }
+    val glassTint = Color.White.copy(alpha = if (colors.isDark) 0.08f else 0.14f)
     val safeSelected = selectedIndex.coerceIn(0, (items.size - 1).coerceAtLeast(0))
-    val activeColor by animateColorAsState(items.getOrNull(safeSelected)?.color ?: colors.sage)
 
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -92,14 +87,13 @@ fun GlassTabBar(
                 .weight(1f)
                 .height(GlassTabBarDefaults.Height)
                 .shadow(
-                    elevation = 18.dp,
+                    elevation = 6.dp,
                     shape = shape,
                     clip = false,
-                    ambientColor = Color.Black.copy(alpha = if (colors.isDark) 0.45f else 0.14f),
-                    spotColor = Color.Black.copy(alpha = if (colors.isDark) 0.45f else 0.14f),
+                    ambientColor = Color.Black.copy(alpha = if (colors.isDark) 0.22f else 0.07f),
+                    spotColor = Color.Black.copy(alpha = if (colors.isDark) 0.22f else 0.07f),
                 )
-                .dayloLiquidGlass(glass, shape, dockTint, style = DayloGlassStyle.Crystal)
-                .border(1.dp, colors.glassEdge, shape)
+                .dayloLiquidGlass(glass, shape, glassTint, style = DayloGlassStyle.Crystal)
                 .padding(5.dp),
         ) {
             val count = items.size.coerceAtLeast(1)
@@ -108,24 +102,17 @@ fun GlassTabBar(
                 targetValue = slotWidth * safeSelected,
                 animationSpec = spring(dampingRatio = 0.74f, stiffness = 360f),
             )
-            // Sliding glowing pill indicator behind tabs. NO .clip before .dayloGlowBorder.
+            // Translucent glass capsule behind the active tab.
             Box(
                 Modifier
                     .offset(x = indicatorOffset)
                     .width(slotWidth)
                     .fillMaxHeight()
-                    .dayloGlowBorder(
-                        shape = DayloShapes.pill,
-                        colors = listOf(activeColor, colors.glassHighlight, activeColor),
-                        enabled = true,
-                    )
                     .clip(DayloShapes.pill)
-                    .background(
-                        if (colors.isDark) Color.White.copy(alpha = 0.14f) else colors.surface.copy(alpha = 0.86f),
-                    )
+                    .background(Color.White.copy(alpha = if (colors.isDark) 0.14f else 0.46f))
                     .border(
-                        1.dp,
-                        activeColor.copy(alpha = if (colors.isDark) 0.36f else 0.24f),
+                        0.75.dp,
+                        Color.White.copy(alpha = if (colors.isDark) 0.22f else 0.72f),
                         DayloShapes.pill,
                     ),
             )
@@ -148,47 +135,26 @@ fun GlassTabBar(
         }
 
         if (onQuickAdd != null) {
-            val quickAddWave = rememberDayloShockwaveState()
-            val orbInteraction = remember { MutableInteractionSource() }
-            val orbColors = remember(colors.sage, colors.amber, colors.cobalt, colors.iris) {
-                listOf(colors.sage, colors.amber, colors.cobalt, colors.iris)
-            }
+            val fabInteraction = remember { MutableInteractionSource() }
             Box(
                 Modifier
                     .size(GlassTabBarDefaults.Height)
-                    .dayloPressScale(orbInteraction, pressedScale = 0.88f)
-                    .dayloBreathing()
-                    .dayloShockwave(quickAddWave)
-                    .dayloGlowBorder(shape = DayloShapes.pill, colors = orbColors, enabled = true)
-                    .shadow(
-                        elevation = 16.dp,
-                        shape = DayloShapes.pill,
-                        clip = false,
-                        ambientColor = Color.Black.copy(alpha = if (colors.isDark) 0.44f else 0.16f),
-                        spotColor = Color.Black.copy(alpha = if (colors.isDark) 0.44f else 0.16f),
-                    )
-                    .clip(DayloShapes.pill)
+                    .dayloPressScale(fabInteraction, pressedScale = 0.90f)
+                    .dayloLiquidGlass(glass, DayloShapes.pill, glassTint, style = DayloGlassStyle.Lens)
                     .clickable(
-                        interactionSource = orbInteraction,
+                        interactionSource = fabInteraction,
                         indication = null,
                         role = Role.Button,
                     ) {
-                        quickAddWave.trigger()
                         haptics.confirm()
                         onQuickAdd()
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                DayloAiOrb(
-                    colors = orbColors,
-                    modifier = Modifier.fillMaxSize(),
-                    active = true,
-                )
-                Box(Modifier.fillMaxSize().background(colors.button.copy(alpha = 0.86f)))
                 DayloIcon(
                     DayloIcons.Plus,
                     contentDescription = quickAddContentDescription,
-                    tint = colors.onButton,
+                    tint = colors.text,
                     size = 24.dp,
                 )
             }
@@ -207,19 +173,18 @@ private fun GlassTab(
     val content by animateColorAsState(
         when {
             selected -> item.color ?: colors.text
-            else -> colors.textMuted
+            else -> colors.text.copy(alpha = if (colors.isDark) 0.72f else 0.68f)
         },
     )
     val iconScale by animateFloatAsState(
-        targetValue = if (selected) 1.12f else 1f,
+        targetValue = if (selected) 1.10f else 1f,
         animationSpec = spring(dampingRatio = 0.65f, stiffness = 420f),
     )
     val interactionSource = remember { MutableInteractionSource() }
     Column(
         modifier
             .fillMaxHeight()
-            .dayloPop(selected, listOf(item.color ?: colors.sage, colors.amber))
-            .dayloPressScale(interactionSource, pressedScale = 0.90f)
+            .dayloPressScale(interactionSource, pressedScale = 0.92f)
             .clip(DayloShapes.pill)
             .selectable(
                 selected = selected,
