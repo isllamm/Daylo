@@ -2,5 +2,15 @@
 <resources>
     <!-- Shown in the phone's widget list. -->
     <string name="widget_today_label">Daylo today</string>
-    <string name="widget_today_description">Next dose, water and bills due</string>
+    <string name="widget_today_description">Daily cockpit with quick water and dose actions</string>
+    <string name="widget_prayer_label">Daylo Prayer</string>
+    <string name="widget_prayer_description">Next prayer and 1-tap daily prayer tracker</string>
+    <string name="widget_water_label">Daylo Water</string>
+    <string name="widget_water_description">Hydration progress with +250 and +500 ml buttons</string>
+    <string name="widget_medicine_label">Daylo Medicine</string>
+    <string name="widget_medicine_description">Today’s doses with 1-tap Take button</string>
+    <string name="widget_money_label">Daylo Money</string>
+    <string name="widget_money_description">Safe-to-spend, bills and 1-tap quick expenses</string>
+    <string name="widget_tasks_label">Daylo Tasks</string>
+    <string name="widget_tasks_description">Daily checklist with 1-tap checkoff and focus time</string>
 </resources>

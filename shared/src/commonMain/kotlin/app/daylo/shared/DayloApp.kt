@@ -38,6 +38,7 @@ import app.daylo.core.ui.weekdayNarrow
 import app.daylo.shared.lock.LockCover
 import app.daylo.shared.navigation.AppNavigator
 import app.daylo.shared.share.SharedText
+import app.daylo.shared.widget.WidgetLaunchTarget
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -55,6 +56,8 @@ fun DayloApp(
     showDeveloperTools: Boolean,
     shares: StateFlow<SharedText?> = NoShares,
     onShareHandled: () -> Unit = {},
+    widgetTarget: StateFlow<WidgetLaunchTarget?> = NoWidgetTarget,
+    onWidgetTargetHandled: () -> Unit = {},
 ) {
     val appLock: AppLock = koinInject()
     val settingsRepository: SettingsRepository = koinInject()
@@ -100,7 +103,7 @@ fun DayloApp(
                             // Kept under the cover, so unlocking returns to the same screen with nothing lost.
                             // While covered, screen readers can't read it either.
                             Box(if (covered) Modifier.fillMaxSize().clearAndSetSemantics {} else Modifier.fillMaxSize()) {
-                                AppShell(navigator, showDeveloperTools, shares, onShareHandled)
+                                AppShell(navigator, showDeveloperTools, shares, onShareHandled, widgetTarget, onWidgetTargetHandled)
                             }
                             if (covered) {
                                 LockCover(
@@ -119,6 +122,9 @@ fun DayloApp(
 
 /** For platforms that can't share into Daylo yet. */
 private val NoShares: StateFlow<SharedText?> = MutableStateFlow(null)
+
+/** For platforms without home-screen widget deep-links yet. */
+private val NoWidgetTarget: StateFlow<WidgetLaunchTarget?> = MutableStateFlow(null)
 
 /** Dates for the design system's date picker, in the app's language. */
 private class AppDateTexts(private val language: String) : DayloDateTexts {

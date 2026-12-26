@@ -6,8 +6,9 @@ import app.daylo.core.reminders.android.ReminderHost
 import app.daylo.core.ui.AppText
 import app.daylo.shared.di.AndroidAppServices
 import app.daylo.shared.di.initAndroidKoin
+import app.daylo.shared.widget.CoreWidgetSources
+import app.daylo.shared.widget.DayloWidgets
 import app.daylo.shared.widget.TodaySummarySource
-import app.daylo.shared.widget.TodayWidget
 import app.daylo.shared.widget.WidgetHost
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,13 +28,14 @@ class DayloApplication : Application(), ReminderHost, WidgetHost {
 
     override val reminderEngine: ReminderEngine get() = services.reminderEngine
     override val todaySummary: TodaySummarySource get() = services.todaySummary
+    override val coreWidgets: CoreWidgetSources get() = services.coreWidgets
     override val appText: AppText get() = services.appText
 
     override fun onCreate() {
         super.onCreate()
         // Also runs when only an alarm or the phone's restart woke the app, so reminders are planned again.
         reminderEngine.start(appScope)
-        // The home-screen widget follows doses, water and bills as they change.
-        TodayWidget.keepUpdated(this, todaySummary, appScope)
+        // All 6 home-screen widgets follow live data changes automatically.
+        DayloWidgets.keepUpdated(this, this, appScope)
     }
 }

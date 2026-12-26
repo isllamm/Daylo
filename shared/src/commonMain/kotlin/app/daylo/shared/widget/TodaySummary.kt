@@ -25,6 +25,7 @@ import app.daylo.shared.resources.widget_bills_due
 import app.daylo.shared.resources.widget_currency_egp
 import app.daylo.shared.resources.widget_doses_done
 import app.daylo.shared.resources.widget_locked
+import app.daylo.shared.resources.widget_money_safe_label
 import app.daylo.shared.resources.widget_next_dose
 import app.daylo.shared.resources.widget_next_prayer
 import app.daylo.shared.resources.widget_no_bills
@@ -35,10 +36,13 @@ import app.daylo.shared.resources.widget_prayer_dhuhr
 import app.daylo.shared.resources.widget_prayer_fajr
 import app.daylo.shared.resources.widget_prayer_isha
 import app.daylo.shared.resources.widget_prayer_maghrib
+import app.daylo.shared.resources.widget_prayer_next_label
 import app.daylo.shared.resources.widget_prayer_sunrise
 import app.daylo.shared.resources.widget_safe_today
+import app.daylo.shared.resources.widget_take_short
 import app.daylo.shared.resources.widget_title
 import app.daylo.shared.resources.widget_water
+import app.daylo.shared.resources.widget_water_add_250_short
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -55,6 +59,9 @@ import kotlinx.datetime.plus
 
 data class NextDose(val name: String, val time: LocalTime)
 
+/** Identifier used by the Today widget's 1-tap "Take" button. */
+data class DueDoseAction(val medicineId: Long, val time: LocalTime)
+
 /** What the home-screen widget shows. Plain values, so the widget only draws. */
 data class TodaySummary(
     val date: LocalDate,
@@ -69,6 +76,7 @@ data class TodaySummary(
     val billsDue: Int,
     val nextPrayer: NextPrayerInfo? = null,
     val safeToday: Money? = null,
+    val nextDoseAction: DueDoseAction? = null,
 ) {
     companion object {
         /** The same window as the Today screen. */
@@ -94,6 +102,7 @@ data class TodaySummary(
                 billsDue = bills.count { it.dueDate <= date.plus(BILLS_AHEAD_DAYS, DateTimeUnit.DAY) },
                 nextPrayer = prayer?.next,
                 safeToday = safeToday,
+                nextDoseAction = next?.let { DueDoseAction(it.medicineId, it.time) },
             )
         }
     }
@@ -147,6 +156,15 @@ data class TodayWidgetTexts(
     val prayer: String = "",
     val hijriDate: String = "",
     val safeToday: String = "",
+    val nextDoseAction: DueDoseAction? = null,
+    val nextDoseEpochDays: Long = 0L,
+    val takeLabel: String = "",
+    val add250Label: String = "",
+    val waterShort: String = "",
+    val prayerShort: String = "",
+    val safeTodayShort: String = "",
+    val safeTodayTitle: String = "",
+    val prayerTitle: String = "",
 ) {
     companion object {
         suspend fun of(summary: TodaySummary, text: AppText): TodayWidgetTexts {
@@ -182,17 +200,24 @@ data class TodayWidgetTexts(
                 else -> text.get(Res.string.widget_next_dose, next.name) + " · " + timeText(next.time, text)
             }
             val water = text.get(Res.string.widget_water, text.number(summary.waterMl.toLong()), text.number(summary.goalMl.toLong()))
+            val waterShort = "${text.number(summary.waterMl.toLong())}/${text.number(summary.goalMl.toLong())}"
             val bills = if (summary.billsDue == 0) {
                 text.get(Res.string.widget_no_bills)
             } else {
                 text.plural(Res.plurals.widget_bills_due, summary.billsDue, text.number(summary.billsDue.toLong()))
             }
+            val prayerShort = summary.nextPrayer?.let { nextPrayer ->
+                prayerName(nextPrayer.prayer, text) + " · " + timeText(nextPrayer.time, text)
+            }.orEmpty()
             val prayer = summary.nextPrayer?.let { nextPrayer ->
                 text.get(Res.string.widget_next_prayer, prayerName(nextPrayer.prayer, text)) +
                     " · " + timeText(nextPrayer.time, text)
             }.orEmpty()
+            val currency = text.get(Res.string.widget_currency_egp)
+            val safeTodayShort = summary.safeToday?.let { money ->
+                "${text.number(money.piasters / 100L)} $currency"
+            }.orEmpty()
             val safeToday = summary.safeToday?.let { money ->
-                val currency = text.get(Res.string.widget_currency_egp)
                 text.get(Res.string.widget_safe_today, "${text.number(money.piasters / 100L)} $currency")
             }.orEmpty()
             val progress = if (summary.goalMl <= 0) 0f else (summary.waterMl.toFloat() / summary.goalMl).coerceIn(0f, 1f)
@@ -207,10 +232,19 @@ data class TodayWidgetTexts(
                 prayer = prayer,
                 hijriDate = hijriLabel,
                 safeToday = safeToday,
+                nextDoseAction = summary.nextDoseAction,
+                nextDoseEpochDays = summary.date.toEpochDays(),
+                takeLabel = text.get(Res.string.widget_take_short),
+                add250Label = text.get(Res.string.widget_water_add_250_short),
+                waterShort = waterShort,
+                prayerShort = prayerShort,
+                safeTodayShort = safeTodayShort,
+                safeTodayTitle = text.get(Res.string.widget_money_safe_label),
+                prayerTitle = text.get(Res.string.widget_prayer_next_label),
             )
         }
 
-        private suspend fun prayerName(prayer: PrayerName, text: AppText): String = text.get(
+        internal suspend fun prayerName(prayer: PrayerName, text: AppText): String = text.get(
             when (prayer) {
                 PrayerName.Fajr -> Res.string.widget_prayer_fajr
                 PrayerName.Sunrise -> Res.string.widget_prayer_sunrise
@@ -222,7 +256,7 @@ data class TodayWidgetTexts(
         )
 
         /** "9:05 PM" or "٩:٠٥ م". */
-        private suspend fun timeText(time: LocalTime, text: AppText): String {
+        internal suspend fun timeText(time: LocalTime, text: AppText): String {
             val hour12 = (time.hour % 12).let { if (it == 0) 12 else it }
             val minute = text.number(time.minute.toLong()).let { if (time.minute < 10) text.number(0) + it else it }
             val period = text.get(if (time.hour < 12) Res.string.widget_am else Res.string.widget_pm)

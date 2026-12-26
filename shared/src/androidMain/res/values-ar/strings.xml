@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_today_label">Daylo اليوم</string>
-    <string name="widget_today_description">الجرعة التالية والماء والفواتير المستحقة</string>
+    <string name="widget_today_description">ملخص اليوم مع تسجيل سريع للماء والجرعات</string>
+    <string name="widget_prayer_label">Daylo الصلاة</string>
+    <string name="widget_prayer_description">الصلاة القادمة ومتابعة الصلوات الخمس بلمسة</string>
+    <string name="widget_water_label">Daylo الماء</string>
+    <string name="widget_water_description">تقدم شرب الماء مع أزرار +٢٥٠ و+٥٠٠ مل</string>
+    <string name="widget_medicine_label">Daylo الأدوية</string>
+    <string name="widget_medicine_description">جرعات اليوم مع زر تناول فوري</string>
+    <string name="widget_money_label">Daylo المال</string>
+    <string name="widget_money_description">المسموح اليوم، الفواتير ومصاريف سريعة بلمسة</string>
+    <string name="widget_tasks_label">Daylo المهام</string>
+    <string name="widget_tasks_description">مهام اليوم مع إنجاز بلمسة ووقت التركيز</string>
 </resources>

@@ -3,6 +3,7 @@ package app.daylo.shared.di
 import android.content.Context
 import app.daylo.core.reminders.ReminderEngine
 import app.daylo.core.ui.AppText
+import app.daylo.shared.widget.CoreWidgetSources
 import app.daylo.shared.widget.TodaySummarySource
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.GlobalContext
@@ -11,6 +12,7 @@ import org.koin.core.context.startKoin
 class AndroidAppServices(
     val reminderEngine: ReminderEngine,
     val todaySummary: TodaySummarySource,
+    val coreWidgets: CoreWidgetSources,
     val appText: AppText,
 )
 
@@ -23,6 +25,7 @@ fun initAndroidKoin(context: Context, defaultAiApiKey: String? = null): AndroidA
     return AndroidAppServices(
         reminderEngine = koin.get(),
         todaySummary = koin.get(),
+        coreWidgets = koin.get(),
         appText = koin.get(),
     )
 }

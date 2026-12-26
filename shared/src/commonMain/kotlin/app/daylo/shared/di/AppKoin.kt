@@ -42,6 +42,7 @@ import app.daylo.feature.water.presentation.di.waterPresentationModule
 import app.daylo.feature.workout.data.di.workoutDataModule
 import app.daylo.feature.workout.presentation.di.workoutPresentationModule
 import app.daylo.shared.reminders.AppReminderTexts
+import app.daylo.shared.widget.CoreWidgetSources
 import app.daylo.shared.widget.TodaySummarySource
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -49,6 +50,7 @@ import org.koin.dsl.module
 val sharedModule = module {
     single<ReminderSystemTexts> { AppReminderTexts(get()) }
     single { TodaySummarySource(get(), get(), get(), get(), get(), get(), get()) }
+    single { CoreWidgetSources(get(), get(), get(), get(), get(), get(), get(), get()) }
 }
 
 fun appModules(defaultAiApiKey: String? = null): List<Module> = listOf(

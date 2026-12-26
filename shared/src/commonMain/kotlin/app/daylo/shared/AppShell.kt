@@ -166,6 +166,7 @@ import app.daylo.shared.resources.tab_life
 import app.daylo.shared.resources.tab_now
 import app.daylo.shared.resources.tab_wealth
 import app.daylo.shared.share.SharedText
+import app.daylo.shared.widget.WidgetLaunchTarget
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
@@ -184,11 +185,44 @@ internal fun AppShell(
     showDeveloperTools: Boolean,
     shares: StateFlow<SharedText?>,
     onShareHandled: () -> Unit,
+    widgetTarget: StateFlow<WidgetLaunchTarget?>,
+    onWidgetTargetHandled: () -> Unit,
 ) {
     val clock: AppClock = koinInject()
     val glass = rememberDayloGlassState()
     val toast = rememberDayloToastState()
     var showQuickAdd by remember { mutableStateOf(false) }
+
+    LaunchedEffect(widgetTarget) {
+        widgetTarget.filterNotNull().collect { target ->
+            onWidgetTargetHandled()
+            showQuickAdd = false
+            when (target) {
+                WidgetLaunchTarget.Today -> navigator.openInTab(Tab.Today)
+                WidgetLaunchTarget.Prayer -> navigator.openInTab(Tab.Prayer)
+                WidgetLaunchTarget.Water -> {
+                    navigator.lifePillar = LifePillar.Body
+                    navigator.healthSegment = HealthSegment.Water
+                    navigator.openInTab(Tab.Life, AppKey.LifeWater)
+                }
+                WidgetLaunchTarget.Medicine -> {
+                    navigator.lifePillar = LifePillar.Body
+                    navigator.healthSegment = HealthSegment.Medicine
+                    navigator.openInTab(Tab.Life, AppKey.LifeMedicine)
+                }
+                WidgetLaunchTarget.Money -> navigator.openInTab(Tab.Money)
+                WidgetLaunchTarget.AddExpense -> {
+                    navigator.moneySegment = MoneySegment.Expenses
+                    navigator.openInTab(Tab.Money, AppKey.ExpenseEdit(null))
+                }
+                WidgetLaunchTarget.Tasks -> {
+                    navigator.lifePillar = LifePillar.Mind
+                    navigator.librarySegment = LibrarySegment.Focus
+                    navigator.openInTab(Tab.Life, AppKey.LifeFocus)
+                }
+            }
+        }
+    }
 
     ReceiveShares(
         navigator = navigator,

@@ -71,6 +71,7 @@ import app.daylo.feature.workout.presentation.ExerciseEditViewModel
 import app.daylo.feature.workout.presentation.WorkoutDetailViewModel
 import app.daylo.feature.workout.presentation.WorkoutLogViewModel
 import app.daylo.feature.workout.presentation.WorkoutViewModel
+import app.daylo.shared.widget.CoreWidgetSources
 import app.daylo.shared.widget.TodaySummarySource
 import kotlinx.coroutines.cancel
 import org.koin.core.parameter.parametersOf
@@ -142,6 +143,7 @@ class KoinGraphTest {
             assertNotNull(koin.get<AppLock>())
             assertNotNull(koin.get<BackupService>())
             assertNotNull(koin.get<TodaySummarySource>())
+            assertNotNull(koin.get<CoreWidgetSources>())
             assertNotNull(koin.get<SettingsRepository>())
             assertNotNull(koin.get<AppText>())
             assertNotNull(koin.get<AiClient>())

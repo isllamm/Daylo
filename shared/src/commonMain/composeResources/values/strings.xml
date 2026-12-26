@@ -92,8 +92,46 @@
     <string name="widget_prayer_asr">Asr</string>
     <string name="widget_prayer_maghrib">Maghrib</string>
     <string name="widget_prayer_isha">Isha</string>
+    <string name="widget_open_to_add">Tap to set up</string>
+    <string name="widget_take_short">Take</string>
+    <string name="widget_paid_short">Paid</string>
+    <string name="widget_add_short">+ Add</string>
+    <string name="widget_water_title">Water</string>
+    <string name="widget_water_goal_reached">Goal reached</string>
+    <string name="widget_water_left">%1$s ml left</string>
+    <string name="widget_water_of">of %1$s ml</string>
+    <string name="widget_water_add_250">+250 ml</string>
+    <string name="widget_water_add_500">+500 ml</string>
+    <string name="widget_water_add_250_short">+250</string>
+    <string name="widget_prayer_title">Prayer</string>
+    <string name="widget_prayer_all_done">All 5 prayed</string>
+    <string name="widget_prayer_next_label">Next</string>
+    <string name="widget_medicine_title">Medicine</string>
+    <string name="widget_medicine_all_done">All doses done</string>
+    <string name="widget_medicine_empty">No medicine scheduled today</string>
+    <string name="widget_money_title">Money</string>
+    <string name="widget_money_safe_label">Safe today</string>
+    <string name="widget_money_month_label">Spent this month</string>
+    <string name="widget_money_cycle_spent">%1$s spent</string>
+    <string name="widget_money_bill_due">Due %1$s</string>
+    <string name="widget_money_preset_coffee">Coffee 85</string>
+    <string name="widget_money_preset_food">Food 150</string>
+    <string name="widget_money_preset_fuel">Fuel 200</string>
+    <string name="widget_money_note_coffee">Coffee</string>
+    <string name="widget_money_note_food">Food</string>
+    <string name="widget_money_note_fuel">Fuel</string>
+    <string name="widget_tasks_title">Tasks</string>
+    <string name="widget_tasks_empty">No tasks for today</string>
+    <string name="widget_tasks_all_done">All done today</string>
+    <string name="widget_tasks_focus_min">%1$s min</string>
+    <string name="widget_ratio">%1$s/%2$s</string>
+    <string name="widget_percent">%1$s%%</string>
     <plurals name="widget_bills_due">
         <item quantity="one">%1$s bill due soon</item>
         <item quantity="other">%1$s bills due soon</item>
+    </plurals>
+    <plurals name="widget_refill_alert">
+        <item quantity="one">%1$s refill</item>
+        <item quantity="other">%1$s refills</item>
     </plurals>
 </resources>

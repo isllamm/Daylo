@@ -92,6 +92,40 @@
     <string name="widget_prayer_asr">العصر</string>
     <string name="widget_prayer_maghrib">المغرب</string>
     <string name="widget_prayer_isha">العشاء</string>
+    <string name="widget_open_to_add">اضغط للإعداد</string>
+    <string name="widget_take_short">تناول</string>
+    <string name="widget_paid_short">مدفوعة</string>
+    <string name="widget_add_short">+ إضافة</string>
+    <string name="widget_water_title">الماء</string>
+    <string name="widget_water_goal_reached">تم الهدف</string>
+    <string name="widget_water_left">متبقي %1$s مل</string>
+    <string name="widget_water_of">من %1$s مل</string>
+    <string name="widget_water_add_250">+٢٥٠ مل</string>
+    <string name="widget_water_add_500">+٥٠٠ مل</string>
+    <string name="widget_water_add_250_short">+٢٥٠</string>
+    <string name="widget_prayer_title">الصلاة</string>
+    <string name="widget_prayer_all_done">صليت الفروض الخمسة</string>
+    <string name="widget_prayer_next_label">القادمة</string>
+    <string name="widget_medicine_title">الأدوية</string>
+    <string name="widget_medicine_all_done">تمت كل الجرعات</string>
+    <string name="widget_medicine_empty">لا توجد أدوية مجدولة اليوم</string>
+    <string name="widget_money_title">المال</string>
+    <string name="widget_money_safe_label">المسموح اليوم</string>
+    <string name="widget_money_month_label">مصاريف هذا الشهر</string>
+    <string name="widget_money_cycle_spent">اتصرف %1$s</string>
+    <string name="widget_money_bill_due">مستحقة %1$s</string>
+    <string name="widget_money_preset_coffee">قهوة ٨٥</string>
+    <string name="widget_money_preset_food">أكل ١٥٠</string>
+    <string name="widget_money_preset_fuel">بنزين ٢٠٠</string>
+    <string name="widget_money_note_coffee">قهوة</string>
+    <string name="widget_money_note_food">أكل</string>
+    <string name="widget_money_note_fuel">بنزين</string>
+    <string name="widget_tasks_title">المهام</string>
+    <string name="widget_tasks_empty">لا توجد مهام لليوم</string>
+    <string name="widget_tasks_all_done">أنجزت مهام اليوم</string>
+    <string name="widget_tasks_focus_min">%1$s د</string>
+    <string name="widget_ratio">%1$s/%2$s</string>
+    <string name="widget_percent">%1$s٪</string>
     <plurals name="widget_bills_due">
         <item quantity="zero">لا فواتير مستحقة قريبًا</item>
         <item quantity="one">فاتورة واحدة مستحقة قريبًا</item>
@@ -99,5 +133,13 @@
         <item quantity="few">%1$s فواتير مستحقة قريبًا</item>
         <item quantity="many">%1$s فاتورة مستحقة قريبًا</item>
         <item quantity="other">%1$s فاتورة مستحقة قريبًا</item>
+    </plurals>
+    <plurals name="widget_refill_alert">
+        <item quantity="zero">لا نواقص</item>
+        <item quantity="one">دواء واحد قارب الانتهاء</item>
+        <item quantity="two">دواءان قاربا الانتهاء</item>
+        <item quantity="few">%1$s أدوية قاربت الانتهاء</item>
+        <item quantity="many">%1$s دواءً قارب الانتهاء</item>
+        <item quantity="other">%1$s دواء قارب الانتهاء</item>
     </plurals>
 </resources>
