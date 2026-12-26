@@ -88,4 +88,12 @@
     <string name="prayer_adhkar_reset">إعادة</string>
     <string name="prayer_adhkar_prev">السابق</string>
     <string name="prayer_adhkar_next">التالي</string>
+    <string name="prayer_adhkar_after_prayer">بعد صلاة %1$s</string>
+    <string name="prayer_adhkar_mark_done">تمّت الأذكار</string>
+    <string name="prayer_adhkar_step">الذكر %1$s من %2$s</string>
+    <string name="prayer_adhkar_all_done_title">أتممت كل الأذكار المستحقة</string>
+    <string name="prayer_adhkar_all_done_body">ستظهر أذكار بعد الصلاة تلقائيًا بعد الصلاة القادمة.</string>
+    <string name="prayer_adhkar_completed_today">اكتمل اليوم</string>
+    <string name="prayer_adhkar_completed_toast">تقبّل الله · أتممت أذكار %1$s</string>
+    <string name="prayer_adhkar_completed_post_toast">تقبّل الله · أتممت أذكار بعد صلاة %1$s</string>
 </resources>

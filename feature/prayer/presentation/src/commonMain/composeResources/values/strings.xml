@@ -88,4 +88,12 @@
     <string name="prayer_adhkar_reset">Reset</string>
     <string name="prayer_adhkar_prev">Previous</string>
     <string name="prayer_adhkar_next">Next</string>
+    <string name="prayer_adhkar_after_prayer">After %1$s</string>
+    <string name="prayer_adhkar_mark_done">Mark done</string>
+    <string name="prayer_adhkar_step">%1$s of %2$s</string>
+    <string name="prayer_adhkar_all_done_title">All due Adhkar completed</string>
+    <string name="prayer_adhkar_all_done_body">Next post-prayer Adhkar will appear automatically after the next prayer.</string>
+    <string name="prayer_adhkar_completed_today">Completed today</string>
+    <string name="prayer_adhkar_completed_toast">%1$s Adhkar completed</string>
+    <string name="prayer_adhkar_completed_post_toast">After %1$s Adhkar completed</string>
 </resources>

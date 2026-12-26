@@ -8,9 +8,12 @@ import app.daylo.feature.prayer.domain.model.AdhkarCollection
 import app.daylo.feature.prayer.domain.model.PrayerAlarmDeviceStatus
 import app.daylo.feature.prayer.domain.model.PrayerAlertMode
 import app.daylo.feature.prayer.domain.model.PrayerSoundChoice
+import app.daylo.feature.prayer.domain.usecase.CompleteAdhkarUseCase
 import app.daylo.feature.prayer.domain.usecase.GetPrayerAlarmStatusUseCase
+import app.daylo.feature.prayer.domain.usecase.ObserveAdhkarProgressUseCase
 import app.daylo.feature.prayer.domain.usecase.ObservePrayerDayUseCase
 import app.daylo.feature.prayer.domain.usecase.ObservePrayerSettingsUseCase
+import app.daylo.feature.prayer.domain.usecase.ReopenAdhkarUseCase
 import app.daylo.feature.prayer.domain.usecase.SetPrayerAlertModeUseCase
 import app.daylo.feature.prayer.domain.usecase.ShowAlarmVolumeSliderUseCase
 import app.daylo.feature.prayer.domain.usecase.StopPrayerAlarmUseCase
@@ -22,11 +25,13 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
 
 class PrayerStoreTest {
     private val clock = TestAppClock(LocalDateTime(2026, 12, 15, 11, 0))
     private val settingsRepo = FakePrayerSettingsRepository()
     private val logRepo = FakePrayerLogRepository()
+    private val adhkarRepo = FakeAdhkarProgressRepository()
     private val alarmGateway = FakePrayerAlarmGateway()
 
     private fun createStore() = PrayerStore(
@@ -39,6 +44,9 @@ class PrayerStoreTest {
         showAlarmVolume = ShowAlarmVolumeSliderUseCase(alarmGateway),
         testPrayerAlert = TestPrayerAlertUseCase(alarmGateway),
         stopPrayerAlarm = StopPrayerAlarmUseCase(alarmGateway),
+        observeAdhkarProgress = ObserveAdhkarProgressUseCase(adhkarRepo),
+        completeAdhkar = CompleteAdhkarUseCase(adhkarRepo),
+        reopenAdhkar = ReopenAdhkarUseCase(adhkarRepo),
     )
 
     @Test
@@ -116,5 +124,59 @@ class PrayerStoreTest {
         // Auto-advances to next dhikr and resets count
         assertEquals(1, store.state.value.adhkarIndex)
         assertEquals(0, store.state.value.adhkarCount)
+    }
+
+    @Test
+    fun completingMorningHidesItAndReopenRestoresIt() = runStoreTest {
+        val store = createStore().apply { attach(backgroundScope) }
+        store.effects.test {
+            store.onIntent(PrayerIntent.SelectAdhkarCollection(AdhkarCollection.Morning))
+            store.onIntent(PrayerIntent.CompleteCurrentAdhkar)
+            assertEquals(PrayerEffect.AdhkarCompleted(AdhkarCollection.Morning, null), awaitItem())
+            assertTrue(AdhkarCollection.Morning !in store.state.value.visibleAdhkarCollections)
+            assertTrue(store.state.value.adhkarProgress?.morningDone == true)
+
+            store.onIntent(PrayerIntent.ReopenAdhkar(AdhkarCollection.Morning))
+            assertTrue(AdhkarCollection.Morning in store.state.value.visibleAdhkarCollections)
+            assertEquals(AdhkarCollection.Morning, store.state.value.adhkarCollection)
+        }
+    }
+
+    @Test
+    fun markingPrayerPrayedSurfacesPostPrayerAndCompletingHidesUntilNextPrayer() = runStoreTest {
+        val cairoClock = TestAppClock(LocalDateTime(2026, 12, 15, 8, 0), TimeZone.of("Africa/Cairo"))
+        val store = PrayerStore(
+            clock = cairoClock,
+            observePrayerDay = ObservePrayerDayUseCase(settingsRepo, logRepo, cairoClock),
+            observeSettings = ObservePrayerSettingsUseCase(settingsRepo),
+            togglePrayed = TogglePrayerPrayedUseCase(logRepo),
+            setAlertMode = SetPrayerAlertModeUseCase(settingsRepo),
+            getAlarmStatus = GetPrayerAlarmStatusUseCase(alarmGateway),
+            showAlarmVolume = ShowAlarmVolumeSliderUseCase(alarmGateway),
+            testPrayerAlert = TestPrayerAlertUseCase(alarmGateway),
+            stopPrayerAlarm = StopPrayerAlarmUseCase(alarmGateway),
+            observeAdhkarProgress = ObserveAdhkarProgressUseCase(adhkarRepo),
+            completeAdhkar = CompleteAdhkarUseCase(adhkarRepo),
+            reopenAdhkar = ReopenAdhkarUseCase(adhkarRepo),
+        ).apply { attach(backgroundScope) }
+        store.effects.test {
+            // Pray Fajr at 08:00 Cairo (before Dhuhr ~11:56) -> surfaces PostPrayer for Fajr
+            store.onIntent(PrayerIntent.TogglePrayed(PrayerName.Fajr))
+            assertEquals(PrayerEffect.PrayedToggled(PrayerName.Fajr, true), awaitItem())
+            assertEquals(AdhkarCollection.PostPrayer, store.state.value.adhkarCollection)
+            assertEquals(PrayerName.Fajr, store.state.value.pendingPostPrayer)
+
+            // Complete Fajr's post-prayer adhkar -> hides PostPrayer until Dhuhr
+            store.onIntent(PrayerIntent.CompleteCurrentAdhkar)
+            assertEquals(PrayerEffect.AdhkarCompleted(AdhkarCollection.PostPrayer, PrayerName.Fajr), awaitItem())
+            assertTrue(AdhkarCollection.PostPrayer !in store.state.value.visibleAdhkarCollections)
+
+            // Pray Dhuhr -> PostPrayer reappears for Dhuhr!
+            store.onIntent(PrayerIntent.TogglePrayed(PrayerName.Dhuhr))
+            assertEquals(PrayerEffect.PrayedToggled(PrayerName.Dhuhr, true), awaitItem())
+            assertEquals(AdhkarCollection.PostPrayer, store.state.value.adhkarCollection)
+            assertEquals(PrayerName.Dhuhr, store.state.value.pendingPostPrayer)
+            assertTrue(AdhkarCollection.PostPrayer in store.state.value.visibleAdhkarCollections)
+        }
     }
 }

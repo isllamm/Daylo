@@ -1,9 +1,12 @@
 package app.daylo.feature.prayer.presentation
 
 import app.daylo.feature.prayer.api.PrayerName
+import app.daylo.feature.prayer.domain.model.AdhkarCollection
+import app.daylo.feature.prayer.domain.model.AdhkarDayProgress
 import app.daylo.feature.prayer.domain.model.PrayerAlarmDeviceStatus
 import app.daylo.feature.prayer.domain.model.PrayerSettings
 import app.daylo.feature.prayer.domain.model.PrayerSoundChoice
+import app.daylo.feature.prayer.domain.repository.AdhkarProgressRepository
 import app.daylo.feature.prayer.domain.repository.PrayerAlarmGateway
 import app.daylo.feature.prayer.domain.repository.PrayerLogRepository
 import app.daylo.feature.prayer.domain.repository.PrayerSettingsRepository
@@ -71,5 +74,46 @@ internal class FakePrayerAlarmGateway(
 
     override fun stopActiveAlarm() {
         stopCount++
+    }
+}
+
+internal class FakeAdhkarProgressRepository : AdhkarProgressRepository {
+    private val progress = MutableStateFlow<Map<LocalDate, AdhkarDayProgress>>(emptyMap())
+
+    override fun observeProgress(date: LocalDate): Flow<AdhkarDayProgress> =
+        progress.map { it[date] ?: AdhkarDayProgress(date) }
+
+    override suspend fun markCompleted(date: LocalDate, collection: AdhkarCollection, prayer: PrayerName?) {
+        progress.update { current ->
+            val prev = current[date] ?: AdhkarDayProgress(date)
+            val next = when (collection) {
+                AdhkarCollection.Morning -> prev.copy(morningDone = true)
+                AdhkarCollection.Evening -> prev.copy(eveningDone = true)
+                AdhkarCollection.Sleep -> prev.copy(sleepDone = true)
+                AdhkarCollection.PostPrayer -> if (prayer != null && prayer.isObligatory) {
+                    prev.copy(completedPostPrayers = prev.completedPostPrayers + prayer)
+                } else {
+                    prev
+                }
+            }
+            current + (date to next)
+        }
+    }
+
+    override suspend fun clearCompleted(date: LocalDate, collection: AdhkarCollection, prayer: PrayerName?) {
+        progress.update { current ->
+            val prev = current[date] ?: return@update current
+            val next = when (collection) {
+                AdhkarCollection.Morning -> prev.copy(morningDone = false)
+                AdhkarCollection.Evening -> prev.copy(eveningDone = false)
+                AdhkarCollection.Sleep -> prev.copy(sleepDone = false)
+                AdhkarCollection.PostPrayer -> if (prayer == null) {
+                    prev.copy(completedPostPrayers = emptySet())
+                } else {
+                    prev.copy(completedPostPrayers = prev.completedPostPrayers - prayer)
+                }
+            }
+            current + (date to next)
+        }
     }
 }

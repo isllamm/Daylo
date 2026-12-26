@@ -1,10 +1,25 @@
 package app.daylo.feature.prayer.domain.model
 
+import app.daylo.feature.prayer.api.PrayerName
+import kotlinx.datetime.LocalDate
+
 enum class AdhkarCollection {
     Morning,
     Evening,
     PostPrayer,
     Sleep,
+}
+
+data class AdhkarDayProgress(
+    val date: LocalDate,
+    val morningDone: Boolean = false,
+    val eveningDone: Boolean = false,
+    val sleepDone: Boolean = false,
+    /** Obligatory prayers whose post-prayer adhkar have been completed today. */
+    val completedPostPrayers: Set<PrayerName> = emptySet(),
+) {
+    val anyDone: Boolean
+        get() = morningDone || eveningDone || sleepDone || completedPostPrayers.isNotEmpty()
 }
 
 data class DhikrItem(

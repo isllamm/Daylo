@@ -8,6 +8,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -94,14 +95,22 @@ import app.daylo.feature.prayer.domain.model.PrayerAlertMode
 import app.daylo.feature.prayer.domain.rules.QiblaCalculator
 import app.daylo.feature.prayer.presentation.resources.Res
 import app.daylo.feature.prayer.presentation.resources.prayer_action_stop
+import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_after_prayer
+import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_all_done_body
+import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_all_done_title
+import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_completed_post_toast
+import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_completed_toast
+import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_completed_today
 import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_count
 import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_evening
+import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_mark_done
 import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_morning
 import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_next
 import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_post_prayer
 import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_prev
 import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_reset
 import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_sleep
+import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_step
 import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_tap
 import app.daylo.feature.prayer.presentation.resources.prayer_adhkar_title
 import app.daylo.feature.prayer.presentation.resources.prayer_alarm_volume_adjust
@@ -146,6 +155,7 @@ fun PrayerRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val toast = LocalDayloToast.current
+    var adhkarDoneTick by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onIntent(PrayerIntent.Refresh) }
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
@@ -160,10 +170,19 @@ fun PrayerRoute(
                 val res = if (effect.prayed) Res.string.prayer_toast_prayed else Res.string.prayer_toast_unprayed
                 toast.show(getString(res, prayer))
             }
+            is PrayerEffect.AdhkarCompleted -> {
+                adhkarDoneTick++
+                val message = if (effect.collection == AdhkarCollection.PostPrayer && effect.prayer != null) {
+                    getString(Res.string.prayer_adhkar_completed_post_toast, getString(effect.prayer.titleRes()))
+                } else {
+                    getString(Res.string.prayer_adhkar_completed_toast, getString(effect.collection.labelRes()))
+                }
+                toast.show(message)
+            }
             PrayerEffect.TestAlertStarted -> toast.show(getString(Res.string.prayer_test_started))
         }
     }
-    PrayerScreen(state, viewModel::onIntent)
+    PrayerScreen(state, viewModel::onIntent, adhkarDoneTick = adhkarDoneTick)
 }
 
 @Composable
@@ -171,6 +190,7 @@ fun PrayerScreen(
     state: PrayerState,
     onIntent: (PrayerIntent) -> Unit,
     modifier: Modifier = Modifier,
+    adhkarDoneTick: Int = 0,
 ) {
     val language = LocalAppLocale.current
     val numbers = LocalDayloNumbers.current
@@ -189,6 +209,9 @@ fun PrayerScreen(
             confetti.celebrate()
         }
         prevPrayed = prayedCount
+    }
+    LaunchedEffect(adhkarDoneTick) {
+        if (adhkarDoneTick > 0) confetti.burst()
     }
 
     Box(modifier.fillMaxSize().dayloConfetti(confetti)) {
@@ -557,110 +580,236 @@ private fun AdhkarDeckCard(
 ) {
     val numbers = LocalDayloNumbers.current
     val haptics = rememberDayloHaptics()
-    val dhikr = state.currentDhikr
     val accent = Daylo.colors.sage
-    val progress = state.adhkarCount.toFloat() / dhikr.targetCount.coerceAtLeast(1).toFloat()
+    val activeCollection = state.adhkarCollection
+    val dhikr = state.currentDhikr
+    val progress = state.adhkarProgress
 
-    DayloTile(color = accent) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(
-                Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                AdhkarCollection.entries.forEach { collection ->
-                    val label = stringResource(
-                        when (collection) {
-                            AdhkarCollection.Morning -> Res.string.prayer_adhkar_morning
-                            AdhkarCollection.Evening -> Res.string.prayer_adhkar_evening
-                            AdhkarCollection.PostPrayer -> Res.string.prayer_adhkar_post_prayer
-                            AdhkarCollection.Sleep -> Res.string.prayer_adhkar_sleep
-                        },
-                    )
-                    DayloChoiceChip(
-                        text = label,
-                        selected = state.adhkarCollection == collection,
-                        onClick = { onIntent(PrayerIntent.SelectAdhkarCollection(collection)) },
-                    )
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (activeCollection != null && dhikr != null) {
+            val countProgress = state.adhkarCount.toFloat() / dhikr.targetCount.coerceAtLeast(1).toFloat()
+            DayloTile(color = accent) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        state.visibleAdhkarCollections.forEach { collection ->
+                            val label = if (collection == AdhkarCollection.PostPrayer && state.pendingPostPrayer != null) {
+                                stringResource(Res.string.prayer_adhkar_after_prayer, stringResource(state.pendingPostPrayer.titleRes()))
+                            } else {
+                                stringResource(collection.labelRes())
+                            }
+                            DayloChoiceChip(
+                                text = label,
+                                selected = activeCollection == collection,
+                                onClick = { onIntent(PrayerIntent.SelectAdhkarCollection(collection)) },
+                                color = accent,
+                            )
+                        }
+                    }
+
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        val stepText = stringResource(
+                            Res.string.prayer_adhkar_step,
+                            numbers((state.adhkarIndex + 1).toLong()),
+                            numbers(state.adhkarItems.size.toLong()),
+                        )
+                        DayloText(stepText, style = Daylo.type.caption, color = Daylo.colors.textMuted)
+                        if (activeCollection == AdhkarCollection.PostPrayer && state.pendingPostPrayer != null) {
+                            DayloChip(
+                                stringResource(Res.string.prayer_adhkar_after_prayer, stringResource(state.pendingPostPrayer.titleRes())),
+                                accent,
+                            )
+                        }
+                    }
+
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .dayloPop(state.adhkarPopToggle, listOf(accent, Daylo.colors.amber))
+                            .clickable {
+                                haptics.tick()
+                                onIntent(PrayerIntent.TapDhikr)
+                            }
+                            .padding(vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        DayloText(
+                            text = dhikr.arabic,
+                            style = Daylo.type.title,
+                            textAlign = TextAlign.Center,
+                        )
+                        if (!isArabic) {
+                            DayloText(
+                                text = dhikr.translationEn,
+                                style = Daylo.type.caption,
+                                color = Daylo.colors.textMuted,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                        DayloText(
+                            text = stringResource(
+                                Res.string.prayer_adhkar_count,
+                                numbers(state.adhkarCount.toLong()),
+                                numbers(dhikr.targetCount.toLong()),
+                            ),
+                            style = Daylo.type.heading,
+                            color = accent,
+                        )
+                    }
+
+                    DayloProgressBar(progress = countProgress, color = accent)
+
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        DayloIconButton(
+                            icon = DayloIcons.ChevronBack,
+                            contentDescription = stringResource(Res.string.prayer_adhkar_prev),
+                            onClick = { onIntent(PrayerIntent.PrevDhikr) },
+                            color = Daylo.colors.surfaceAlt,
+                        )
+                        DayloPillButton(
+                            text = stringResource(Res.string.prayer_adhkar_tap),
+                            onClick = {
+                                haptics.tick()
+                                onIntent(PrayerIntent.TapDhikr)
+                            },
+                            color = accent,
+                            modifier = Modifier.weight(1f),
+                        )
+                        DayloIconButton(
+                            icon = DayloIcons.Chevron,
+                            contentDescription = stringResource(Res.string.prayer_adhkar_next),
+                            onClick = { onIntent(PrayerIntent.NextDhikr) },
+                            color = Daylo.colors.surfaceAlt,
+                        )
+                    }
+
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        DayloPillButton(
+                            text = stringResource(Res.string.prayer_adhkar_mark_done),
+                            onClick = {
+                                haptics.confirm()
+                                onIntent(PrayerIntent.CompleteCurrentAdhkar)
+                            },
+                            icon = DayloIcons.Check,
+                            color = Daylo.colors.surfaceAlt,
+                            compact = true,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (state.adhkarCount > 0) {
+                            DayloPillButton(
+                                text = stringResource(Res.string.prayer_adhkar_reset),
+                                onClick = { onIntent(PrayerIntent.ResetDhikr) },
+                                color = Daylo.colors.surfaceAlt,
+                                compact = true,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
                 }
             }
-
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .dayloPop(state.adhkarPopToggle, listOf(accent, Daylo.colors.amber))
-                    .clickable {
-                        haptics.tick()
-                        onIntent(PrayerIntent.TapDhikr)
+        } else {
+            DayloCard {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    DayloIconSquare(DayloIcons.Check, accent, size = 40.dp, iconSize = 20.dp)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        DayloText(stringResource(Res.string.prayer_adhkar_all_done_title), style = Daylo.type.heading)
+                        DayloText(
+                            stringResource(Res.string.prayer_adhkar_all_done_body),
+                            style = Daylo.type.caption,
+                            color = Daylo.colors.textMuted,
+                        )
                     }
-                    .padding(vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                DayloText(
-                    text = dhikr.arabic,
-                    style = Daylo.type.title,
-                    textAlign = TextAlign.Center,
-                )
-                if (!isArabic) {
+                }
+            }
+        }
+
+        if (progress != null && progress.anyDone) {
+            DayloCard {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     DayloText(
-                        text = dhikr.translationEn,
+                        stringResource(Res.string.prayer_adhkar_completed_today),
                         style = Daylo.type.caption,
                         color = Daylo.colors.textMuted,
-                        textAlign = TextAlign.Center,
                     )
-                }
-                DayloText(
-                    text = stringResource(
-                        Res.string.prayer_adhkar_count,
-                        numbers(state.adhkarCount.toLong()),
-                        numbers(dhikr.targetCount.toLong()),
-                    ),
-                    style = Daylo.type.heading,
-                    color = accent,
-                )
-            }
-
-            DayloProgressBar(progress = progress, color = accent)
-
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                DayloIconButton(
-                    icon = DayloIcons.ChevronBack,
-                    contentDescription = stringResource(Res.string.prayer_adhkar_prev),
-                    onClick = { onIntent(PrayerIntent.PrevDhikr) },
-                    color = Daylo.colors.surfaceAlt,
-                )
-                DayloPillButton(
-                    text = stringResource(Res.string.prayer_adhkar_tap),
-                    onClick = {
-                        haptics.tick()
-                        onIntent(PrayerIntent.TapDhikr)
-                    },
-                    color = accent,
-                    modifier = Modifier.weight(1f),
-                )
-                DayloIconButton(
-                    icon = DayloIcons.Chevron,
-                    contentDescription = stringResource(Res.string.prayer_adhkar_next),
-                    onClick = { onIntent(PrayerIntent.NextDhikr) },
-                    color = Daylo.colors.surfaceAlt,
-                )
-            }
-            if (state.adhkarCount > 0) {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    DayloPillButton(
-                        text = stringResource(Res.string.prayer_adhkar_reset),
-                        onClick = { onIntent(PrayerIntent.ResetDhikr) },
-                        color = Daylo.colors.surfaceAlt,
-                        compact = true,
-                    )
+                    FlowRow(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        if (progress.morningDone) {
+                            CompletedAdhkarChip(stringResource(Res.string.prayer_adhkar_morning), accent) {
+                                onIntent(PrayerIntent.ReopenAdhkar(AdhkarCollection.Morning))
+                            }
+                        }
+                        if (progress.eveningDone) {
+                            CompletedAdhkarChip(stringResource(Res.string.prayer_adhkar_evening), accent) {
+                                onIntent(PrayerIntent.ReopenAdhkar(AdhkarCollection.Evening))
+                            }
+                        }
+                        if (progress.sleepDone) {
+                            CompletedAdhkarChip(stringResource(Res.string.prayer_adhkar_sleep), accent) {
+                                onIntent(PrayerIntent.ReopenAdhkar(AdhkarCollection.Sleep))
+                            }
+                        }
+                        progress.completedPostPrayers
+                            .sortedBy { it.ordinal }
+                            .forEach { prayer ->
+                                val label = stringResource(Res.string.prayer_adhkar_after_prayer, stringResource(prayer.titleRes()))
+                                CompletedAdhkarChip(label, accent) {
+                                    onIntent(PrayerIntent.ReopenAdhkar(AdhkarCollection.PostPrayer, prayer))
+                                }
+                            }
+                    }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun CompletedAdhkarChip(
+    label: String,
+    color: Color,
+    onReopen: () -> Unit,
+) {
+    Row(
+        Modifier
+            .clip(DayloShapes.chip)
+            .background(color.copy(alpha = if (Daylo.colors.isDark) 0.16f else 0.11f))
+            .border(1.dp, color.copy(alpha = 0.28f), DayloShapes.chip)
+            .clickable(role = Role.Button, onClick = onReopen)
+            .padding(horizontal = 10.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        DayloIcon(DayloIcons.Check, contentDescription = null, tint = color, size = 14.dp)
+        DayloText(label, style = Daylo.type.caption, color = color, maxLines = 1)
+    }
+}
+
+private fun AdhkarCollection.labelRes() = when (this) {
+    AdhkarCollection.Morning -> Res.string.prayer_adhkar_morning
+    AdhkarCollection.Evening -> Res.string.prayer_adhkar_evening
+    AdhkarCollection.PostPrayer -> Res.string.prayer_adhkar_post_prayer
+    AdhkarCollection.Sleep -> Res.string.prayer_adhkar_sleep
 }
 
 @Composable

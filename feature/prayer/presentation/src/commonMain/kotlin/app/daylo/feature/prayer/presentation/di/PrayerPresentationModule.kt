@@ -11,7 +11,7 @@ import org.koin.dsl.bind
 import org.koin.dsl.module
 
 val prayerPresentationModule = module {
-    factory { PrayerStore(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    factory { PrayerStore(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { PrayerViewModel(get()) }
 
     factory { PrayerSettingsStore(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
