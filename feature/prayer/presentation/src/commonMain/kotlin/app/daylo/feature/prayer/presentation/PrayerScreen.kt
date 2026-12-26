@@ -1,12 +1,13 @@
 package app.daylo.feature.prayer.presentation
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -19,6 +20,8 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,14 +30,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -42,6 +49,8 @@ import app.daylo.core.common.HijriDate
 import app.daylo.core.designsystem.component.DayloCard
 import app.daylo.core.designsystem.component.DayloChip
 import app.daylo.core.designsystem.component.DayloChoiceChip
+import app.daylo.core.designsystem.component.DayloFoilStyle
+import app.daylo.core.designsystem.component.DayloIcon
 import app.daylo.core.designsystem.component.DayloIconButton
 import app.daylo.core.designsystem.component.DayloIconSquare
 import app.daylo.core.designsystem.component.DayloIcons
@@ -58,19 +67,23 @@ import app.daylo.core.designsystem.component.LocalDayloToast
 import app.daylo.core.designsystem.component.LocalTabBarInset
 import app.daylo.core.designsystem.component.dayloBreathing
 import app.daylo.core.designsystem.component.dayloConfetti
+import app.daylo.core.designsystem.component.dayloFoil
 import app.daylo.core.designsystem.component.dayloGlowBorder
 import app.daylo.core.designsystem.component.dayloPop
 import app.daylo.core.designsystem.component.dayloShockwave
 import app.daylo.core.designsystem.component.dayloTextShine
+import app.daylo.core.designsystem.component.dayloTilt
 import app.daylo.core.designsystem.component.dayloTimeText
 import app.daylo.core.designsystem.component.rememberDayloConfettiState
 import app.daylo.core.designsystem.component.rememberDayloShockwaveState
+import app.daylo.core.designsystem.component.rememberDayloTiltState
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
 import app.daylo.core.designsystem.theme.DayloShapes
 import app.daylo.core.designsystem.theme.accent
 import app.daylo.core.designsystem.theme.rememberDayloHaptics
+import app.daylo.core.designsystem.theme.tabular
 import app.daylo.core.ui.CollectEffects
 import app.daylo.core.ui.DayloFormat
 import app.daylo.core.ui.LocalAppLocale
@@ -166,9 +179,6 @@ fun PrayerScreen(
     val summary = state.summary
     val cityLabel = summary?.let { if (isArabic) it.cityNameAr else it.cityNameEn }
 
-    val testTitle = stringResource(Res.string.prayer_test_title)
-    val testBody = stringResource(Res.string.prayer_test_body)
-    val stopLabel = stringResource(Res.string.prayer_action_stop)
     val confetti = rememberDayloConfettiState()
     val heroWave = rememberDayloShockwaveState()
     val prayedCount = summary?.prayedCount ?: 0
@@ -254,7 +264,6 @@ fun PrayerScreen(
                     } else {
                         null
                     },
-                    onTest = { onIntent(PrayerIntent.TestTakbeer(testTitle, testBody, stopLabel)) },
                     onStop = { onIntent(PrayerIntent.StopAlert) },
                 )
             }
@@ -317,7 +326,6 @@ private fun PrayerHeroTile(
     shockwave: app.daylo.core.designsystem.component.DayloShockwaveState,
     testing: Boolean,
     silentReadyNote: String?,
-    onTest: () -> Unit,
     onStop: () -> Unit,
 ) {
     val numbers = LocalDayloNumbers.current
@@ -325,6 +333,7 @@ private fun PrayerHeroTile(
     val accent = DayloSection.Prayer.accent()
     val allPrayed = summary.prayedCount >= summary.obligatoryCount && summary.obligatoryCount > 0
     val formatTwo: (Long) -> String = { v -> numbers.padTwo(v.toInt()) }
+    val tilt = rememberDayloTiltState()
     DayloTile(
         color = accent,
         modifier = Modifier
@@ -333,10 +342,20 @@ private fun PrayerHeroTile(
                 shape = DayloShapes.tile,
                 colors = listOf(accent, Daylo.colors.amber, accent),
                 enabled = allPrayed || testing,
-            ),
+            )
+            .dayloTilt(tilt, subtle = true)
+            .dayloFoil(tilt, style = DayloFoilStyle.Prism, intensity = 0.22f, enabled = true),
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             DayloText(stringResource(Res.string.prayer_next_label), style = Daylo.type.label, color = Daylo.colors.textMuted)
+            if (next != null && next.date != summary.date) {
+                DayloChip(stringResource(Res.string.prayer_tomorrow), accent)
+            }
+            Box(Modifier.weight(1f))
             DayloChip(
                 text = stringResource(
                     Res.string.prayer_prayed_progress,
@@ -348,53 +367,59 @@ private fun PrayerHeroTile(
         }
         if (next != null) {
             val prayerTitle = stringResource(next.prayer.titleRes())
-            val title = if (next.date != summary.date) {
-                prayerTitle + " (" + stringResource(Res.string.prayer_tomorrow) + ")"
-            } else {
-                prayerTitle
-            }
             Row(
-                Modifier.fillMaxWidth().padding(top = 4.dp),
-                verticalAlignment = Alignment.Bottom,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                DayloText(title, style = Daylo.type.display, maxLines = 1, modifier = Modifier.dayloTextShine(enabled = true))
-                DayloText(dayloTimeText(next.time.hour, next.time.minute), style = Daylo.type.title, maxLines = 1)
-            }
-            Row(
-                Modifier.padding(top = 2.dp),
+                Modifier.fillMaxWidth().padding(top = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(1.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    DayloText(
+                        text = prayerTitle,
+                        style = Daylo.type.title.merge(fontSize = 26.sp, lineHeight = 32.sp),
+                        maxLines = 1,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = 26.sp, stepSize = 0.5.sp),
+                        modifier = Modifier.dayloTextShine(enabled = true),
+                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(1.dp),
+                    ) {
+                        DayloText(
+                            text = stringResource(Res.string.prayer_remaining_in, "").trimEnd() + " ",
+                            style = Daylo.type.label,
+                            color = Daylo.colors.textMuted,
+                        )
+                        DayloRollingNumber(value = hours.toLong(), style = Daylo.type.label.tabular, color = Daylo.colors.text, format = formatTwo)
+                        DayloText(":", style = Daylo.type.label, color = Daylo.colors.textMuted)
+                        DayloRollingNumber(value = minutes.toLong(), style = Daylo.type.label.tabular, color = Daylo.colors.text, format = formatTwo)
+                        DayloText(":", style = Daylo.type.label, color = Daylo.colors.textMuted)
+                        DayloRollingNumber(value = seconds.toLong(), style = Daylo.type.label.tabular, color = Daylo.colors.text, format = formatTwo)
+                    }
+                }
                 DayloText(
-                    text = stringResource(Res.string.prayer_remaining_in, "").trimEnd() + " ",
-                    style = Daylo.type.heading,
+                    text = dayloTimeText(next.time.hour, next.time.minute),
+                    style = Daylo.type.title.merge(fontSize = 22.sp, lineHeight = 28.sp).tabular,
+                    color = accent,
+                    maxLines = 1,
                 )
-                DayloRollingNumber(value = hours.toLong(), style = Daylo.type.heading, color = Daylo.colors.text, format = formatTwo)
-                DayloText(":", style = Daylo.type.heading)
-                DayloRollingNumber(value = minutes.toLong(), style = Daylo.type.heading, color = Daylo.colors.text, format = formatTwo)
-                DayloText(":", style = Daylo.type.heading)
-                DayloRollingNumber(value = seconds.toLong(), style = Daylo.type.heading, color = Daylo.colors.text, format = formatTwo)
             }
         }
         if (silentReadyNote != null) {
             DayloText(
                 text = silentReadyNote,
                 style = Daylo.type.caption,
+                color = Daylo.colors.textMuted,
                 modifier = Modifier.padding(top = 6.dp),
             )
         }
-        FlowRow(
-            modifier = Modifier.padding(top = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+        if (testing) {
             DayloPillButton(
-                text = stringResource(if (testing) Res.string.prayer_stop_takbeer else Res.string.prayer_test_takbeer),
-                onClick = if (testing) onStop else onTest,
+                text = stringResource(Res.string.prayer_stop_takbeer),
+                onClick = onStop,
                 icon = DayloIcons.Alarm,
-                color = if (testing) Daylo.colors.rose else Daylo.colors.surfaceAlt,
+                color = Daylo.colors.rose,
                 compact = true,
+                modifier = Modifier.padding(top = 10.dp),
             )
         }
     }
@@ -617,18 +642,22 @@ private fun AdhkarDeckCard(
                     color = accent,
                     modifier = Modifier.weight(1f),
                 )
-                DayloPillButton(
-                    text = stringResource(Res.string.prayer_adhkar_reset),
-                    onClick = { onIntent(PrayerIntent.ResetDhikr) },
-                    color = Daylo.colors.surfaceAlt,
-                    compact = true,
-                )
                 DayloIconButton(
                     icon = DayloIcons.Chevron,
                     contentDescription = stringResource(Res.string.prayer_adhkar_next),
                     onClick = { onIntent(PrayerIntent.NextDhikr) },
                     color = Daylo.colors.surfaceAlt,
                 )
+            }
+            if (state.adhkarCount > 0) {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    DayloPillButton(
+                        text = stringResource(Res.string.prayer_adhkar_reset),
+                        onClick = { onIntent(PrayerIntent.ResetDhikr) },
+                        color = Daylo.colors.surfaceAlt,
+                        compact = true,
+                    )
+                }
             }
         }
     }
@@ -644,50 +673,89 @@ private fun PrayerSlotRow(
 ) {
     val name = stringResource(slot.prayer.titleRes())
     val cycleCd = stringResource(Res.string.prayer_cycle_alert_cd, name)
+    val prayedCd = stringResource(if (slot.prayed) Res.string.prayer_prayed_done else Res.string.prayer_mark_prayed)
+    val haptics = rememberDayloHaptics()
     DayloCard(onClick = if (slot.prayer.isObligatory) onTogglePrayed else null) {
         Row(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             DayloIconSquare(
                 icon = if (isNext) DayloIcons.Prayer else DayloIcons.Clock,
-                color = if (isNext) DayloSection.Prayer.color else Daylo.colors.surfaceAlt,
+                color = if (isNext) DayloSection.Prayer.color else Daylo.colors.textMuted,
+                size = 40.dp,
+                iconSize = 20.dp,
             )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     DayloText(name, style = Daylo.type.heading, maxLines = 1)
                     if (isNext) {
                         DayloChip(stringResource(Res.string.prayer_next_label), DayloSection.Prayer.color)
                     }
                 }
                 DayloText(
-                    text = dayloTimeText(slot.time.hour, slot.time.minute) + " · " + stringResource(mode.labelRes()),
+                    text = dayloTimeText(slot.time.hour, slot.time.minute) + " · " + stringResource(mode.labelRes(short = true)),
                     style = Daylo.type.caption,
                     color = if (mode == PrayerAlertMode.AlarmBypassSilent) Daylo.colors.text else Daylo.colors.textMuted,
                     maxLines = 1,
                 )
             }
             if (slot.prayer.isObligatory) {
-                DayloChoiceChip(
-                    text = stringResource(if (slot.prayed) Res.string.prayer_prayed_done else Res.string.prayer_mark_prayed),
-                    selected = slot.prayed,
-                    onClick = onTogglePrayed,
-                    color = DayloPalette.Green,
-                    showDot = false,
+                Box(
+                    Modifier
+                        .size(38.dp)
+                        .dayloPop(slot.prayed, listOf(Daylo.colors.sage, Daylo.colors.amber))
+                        .clip(CircleShape)
+                        .background(if (slot.prayed) Daylo.colors.sage else Color.Transparent)
+                        .border(1.5.dp, if (slot.prayed) Daylo.colors.sage else Daylo.colors.textMuted, CircleShape)
+                        .clickable(role = Role.Checkbox) {
+                            haptics.confirm()
+                            onTogglePrayed()
+                        }
+                        .semantics { contentDescription = "$name: $prayedCd" },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (slot.prayed) {
+                        DayloIcon(DayloIcons.Check, contentDescription = null, tint = DayloPalette.White, size = 18.dp)
+                    }
+                }
+            }
+            Box(
+                Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(
+                        when (mode) {
+                            PrayerAlertMode.AlarmBypassSilent -> DayloSection.Prayer.color.copy(alpha = if (Daylo.colors.isDark) 0.24f else 0.16f)
+                            PrayerAlertMode.Normal -> Daylo.colors.surfaceAlt
+                            PrayerAlertMode.Off -> Color.Transparent
+                        },
+                    )
+                    .border(
+                        1.dp,
+                        when (mode) {
+                            PrayerAlertMode.AlarmBypassSilent -> DayloSection.Prayer.color.copy(alpha = 0.45f)
+                            PrayerAlertMode.Normal -> Daylo.colors.line
+                            PrayerAlertMode.Off -> Daylo.colors.line
+                        },
+                        CircleShape,
+                    )
+                    .clickable(role = Role.Button, onClick = onCycleAlert)
+                    .semantics { contentDescription = cycleCd },
+                contentAlignment = Alignment.Center,
+            ) {
+                DayloIcon(
+                    icon = DayloIcons.Alarm,
+                    contentDescription = null,
+                    tint = when (mode) {
+                        PrayerAlertMode.AlarmBypassSilent -> DayloSection.Prayer.color
+                        PrayerAlertMode.Normal -> Daylo.colors.text
+                        PrayerAlertMode.Off -> Daylo.colors.textMuted
+                    },
+                    size = 18.dp,
                 )
             }
-            DayloIconButton(
-                icon = DayloIcons.Alarm,
-                contentDescription = cycleCd,
-                onClick = onCycleAlert,
-                color = when (mode) {
-                    PrayerAlertMode.AlarmBypassSilent -> DayloSection.Prayer.color
-                    PrayerAlertMode.Normal -> Daylo.colors.surfaceAlt
-                    PrayerAlertMode.Off -> Daylo.colors.background
-                },
-                modifier = Modifier.semantics { contentDescription = cycleCd },
-            )
         }
     }
 }

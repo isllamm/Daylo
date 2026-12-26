@@ -44,7 +44,7 @@ fun DayloSkyBackdrop(
     val bg = Daylo.colors.background
     val isDark = Daylo.colors.isDark
     val palette = remember(period, isDark) { skyColors(period, isDark) }
-    val intensity = if (isDark) 0.50f else 0.34f
+    val intensity = if (isDark) 0.58f else 0.40f
     Box(
         modifier
             .fillMaxWidth()
@@ -61,7 +61,7 @@ fun DayloSkyBackdrop(
                 .background(
                     Brush.verticalGradient(
                         0f to Color.Transparent,
-                        0.45f to bg.copy(alpha = 0.35f),
+                        0.52f to bg.copy(alpha = 0.30f),
                         1f to bg,
                     ),
                 ),

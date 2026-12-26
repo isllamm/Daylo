@@ -1,6 +1,7 @@
 package app.daylo.core.designsystem.component
 
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -20,6 +21,7 @@ fun DayloText(
     textAlign: TextAlign = TextAlign.Unspecified,
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Ellipsis,
+    autoSize: TextAutoSize? = null,
 ) {
     val resolved = color.takeOrElse { style.color.takeOrElse { LocalDayloContentColor.current } }
     BasicText(
@@ -28,5 +30,6 @@ fun DayloText(
         style = style.merge(color = resolved, textAlign = textAlign),
         overflow = overflow,
         maxLines = maxLines,
+        autoSize = autoSize,
     )
 }

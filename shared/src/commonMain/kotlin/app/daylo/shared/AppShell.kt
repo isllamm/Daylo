@@ -1,9 +1,12 @@
 package app.daylo.shared
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
@@ -39,6 +42,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
@@ -156,9 +161,9 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
-/** Tab roots swap with a fade, not a slide, so switching tabs feels calm. */
-private val tabRootMetadata = NavDisplay.transitionSpec { fadeIn() togetherWith fadeOut() } +
-    NavDisplay.popTransitionSpec { fadeIn() togetherWith fadeOut() }
+/** Tab roots swap with a calm crossfade, not a slide. */
+private val tabRootMetadata = NavDisplay.transitionSpec { fadeIn(tween(200)) togetherWith fadeOut(tween(160)) } +
+    NavDisplay.popTransitionSpec { fadeIn(tween(200)) togetherWith fadeOut(tween(160)) }
 
 @Composable
 internal fun AppShell(
@@ -191,6 +196,9 @@ internal fun AppShell(
         AppKey.MoneyRoot,
         AppKey.LifeRoot,
     )
+    val contentBottomInset = if (isRootTab) tabBarInset else navigationBar
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val dir = if (isRtl) -1 else 1
     val skyPeriod = remember(clock, navigator.currentTab) { SkyPeriod.fromHour(clock.localNow().hour) }
 
     Box(Modifier.fillMaxSize()) {
@@ -205,7 +213,7 @@ internal fun AppShell(
                 period = skyPeriod,
                 modifier = Modifier.align(Alignment.TopCenter),
             )
-            CompositionLocalProvider(LocalTabBarInset provides tabBarInset, LocalDayloToast provides toast) {
+            CompositionLocalProvider(LocalTabBarInset provides contentBottomInset, LocalDayloToast provides toast) {
                 NavDisplay(
                     backStack = navigator.backStack,
                     // On tablets and in landscape the screens keep a readable width, centered.
@@ -215,6 +223,18 @@ internal fun AppShell(
                         .fillMaxSize(),
                     onBack = {
                         if (showQuickAdd) showQuickAdd = false else navigator.goBack()
+                    },
+                    transitionSpec = {
+                        (slideInHorizontally(tween(260)) { dir * it / 4 } + fadeIn(tween(220))) togetherWith
+                            (slideOutHorizontally(tween(260)) { -dir * it / 8 } + fadeOut(tween(180)))
+                    },
+                    popTransitionSpec = {
+                        (slideInHorizontally(tween(240)) { -dir * it / 6 } + fadeIn(tween(200))) togetherWith
+                            (slideOutHorizontally(tween(240)) { dir * it / 4 } + fadeOut(tween(180)))
+                    },
+                    predictivePopTransitionSpec = {
+                        (slideInHorizontally(tween(240)) { -dir * it / 6 } + fadeIn(tween(200))) togetherWith
+                            (slideOutHorizontally(tween(240)) { dir * it / 4 } + fadeOut(tween(180)))
                     },
                     entryDecorators = listOf(
                         rememberSaveableStateHolderNavEntryDecorator(),
@@ -369,22 +389,28 @@ internal fun AppShell(
             state = toast,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = tabBarInset + 12.dp),
+                .padding(bottom = contentBottomInset + 12.dp),
         )
 
-        GlassTabBar(
-            items = Tab.entries.map { it.item() },
-            selectedIndex = navigator.currentTab.ordinal,
-            onSelect = { navigator.selectTab(Tab.entries[it]) },
-            glass = glass,
-            onQuickAdd = { showQuickAdd = true },
-            quickAddContentDescription = stringResource(Res.string.quick_add_open),
+        AnimatedVisibility(
+            visible = isRootTab && !showQuickAdd,
+            enter = slideInVertically(tween(220)) { it } + fadeIn(tween(220)),
+            exit = slideOutVertically(tween(180)) { it } + fadeOut(tween(180)),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .widthIn(max = TabBarMaxWidth)
                 .padding(horizontal = GlassTabBarDefaults.Margin)
                 .padding(bottom = navigationBar + GlassTabBarDefaults.Margin),
-        )
+        ) {
+            GlassTabBar(
+                items = Tab.entries.map { it.item() },
+                selectedIndex = navigator.currentTab.ordinal,
+                onSelect = { navigator.selectTab(Tab.entries[it]) },
+                glass = glass,
+                onQuickAdd = { showQuickAdd = true },
+                quickAddContentDescription = stringResource(Res.string.quick_add_open),
+            )
+        }
 
         QuickAddOverlay(
             visible = showQuickAdd,

@@ -24,8 +24,12 @@ actual fun rememberDayloGlassState(): DayloGlassState = remember { DayloGlassSta
 
 actual fun Modifier.dayloGlassSource(state: DayloGlassState): Modifier = this
 
-actual fun Modifier.dayloLiquidGlass(state: DayloGlassState, shape: Shape, tint: Color): Modifier =
-    background(tint, shape)
+actual fun Modifier.dayloLiquidGlass(
+    state: DayloGlassState,
+    shape: Shape,
+    tint: Color,
+    style: DayloGlassStyle,
+): Modifier = background(tint, shape)
 
 actual fun Modifier.dayloAurora(colors: List<Color>, background: Color, intensity: Float): Modifier {
     val top = colors.firstOrNull()?.copy(alpha = (intensity * 0.4f).coerceIn(0f, 1f)) ?: background

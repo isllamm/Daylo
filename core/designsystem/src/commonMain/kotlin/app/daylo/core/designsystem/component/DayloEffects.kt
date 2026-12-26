@@ -32,8 +32,16 @@ expect fun rememberDayloGlassState(): DayloGlassState
 /** Place BEFORE `.background(...)` on the content that scrolls behind Liquid Glass. */
 expect fun Modifier.dayloGlassSource(state: DayloGlassState): Modifier
 
+/** Liquid Glass finish options. */
+enum class DayloGlassStyle { Crystal, Frosted }
+
 /** Applies Liquid Glass (shader refraction on Android 13+/iOS, frosted fallback on older Android). */
-expect fun Modifier.dayloLiquidGlass(state: DayloGlassState, shape: Shape, tint: Color): Modifier
+expect fun Modifier.dayloLiquidGlass(
+    state: DayloGlassState,
+    shape: Shape,
+    tint: Color,
+    style: DayloGlassStyle = DayloGlassStyle.Frosted,
+): Modifier
 
 /** Soft moving northern-lights gradient background. Place `.clip(shape)` before this for rounded corners. */
 expect fun Modifier.dayloAurora(colors: List<Color>, background: Color, intensity: Float = 0.45f): Modifier

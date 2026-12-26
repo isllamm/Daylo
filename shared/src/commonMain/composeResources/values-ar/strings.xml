@@ -11,6 +11,9 @@
     <string name="tab_life">حياة</string>
     <string name="life_body">الجسم</string>
     <string name="life_mind">العقل</string>
+    <string name="life_overline_body">الحياة · الجسم</string>
+    <string name="life_overline_mind">الحياة · العقل</string>
+    <string name="money_overline">المال</string>
     <string name="quick_add_open">إضافة سريعة</string>
     <string name="quick_add_title">إضافة سريعة</string>
     <string name="quick_add_expense">مصروف</string>

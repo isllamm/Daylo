@@ -185,7 +185,7 @@ fun WaterScreen(
                         style = Daylo.type.heading,
                         modifier = Modifier.dayloTextShine(enabled = left <= 0),
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         listOf(WaterAmounts.GLASS, WaterAmounts.BOTTLE).forEach { amount ->
                             val label = stringResource(Res.string.water_add_label, numbers(amount.toLong()))
                             DayloPillButton(
@@ -197,6 +197,7 @@ fun WaterScreen(
                                 },
                                 color = DayloSection.Water.color,
                                 modifier = Modifier
+                                    .weight(1f)
                                     .dayloPop(popToggle, listOf(DayloSection.Water.color, Daylo.colors.sage))
                                     .semantics { contentDescription = label },
                             )

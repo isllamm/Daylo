@@ -427,7 +427,7 @@ private fun FocusTimerCard(
                 placeholder = stringResource(Res.string.rituals_focus_label_hint),
             )
 
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 DayloPillButton(
                     text = stringResource(if (state.focusRunning) Res.string.rituals_focus_pause else Res.string.rituals_focus_start),
                     onClick = {
@@ -436,24 +436,28 @@ private fun FocusTimerCard(
                         onIntent(RitualsIntent.ToggleFocusTimer)
                     },
                     color = accent,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxWidth(),
                 )
-                DayloPillButton(
-                    text = stringResource(Res.string.rituals_focus_reset),
-                    onClick = { onIntent(RitualsIntent.ResetFocusTimer) },
-                    color = Daylo.colors.surfaceAlt,
-                    compact = true,
-                )
-                DayloPillButton(
-                    text = stringResource(Res.string.rituals_focus_log_now),
-                    onClick = {
-                        haptics.confirm()
-                        shockwave.trigger()
-                        onIntent(RitualsIntent.CompleteFocusNow)
-                    },
-                    color = Daylo.colors.sage,
-                    compact = true,
-                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    DayloPillButton(
+                        text = stringResource(Res.string.rituals_focus_reset),
+                        onClick = { onIntent(RitualsIntent.ResetFocusTimer) },
+                        color = Daylo.colors.surfaceAlt,
+                        compact = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                    DayloPillButton(
+                        text = stringResource(Res.string.rituals_focus_log_now),
+                        onClick = {
+                            haptics.confirm()
+                            shockwave.trigger()
+                            onIntent(RitualsIntent.CompleteFocusNow)
+                        },
+                        color = Daylo.colors.sage,
+                        compact = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         }
     }

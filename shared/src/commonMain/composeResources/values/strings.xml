@@ -11,6 +11,9 @@
     <string name="tab_life">Life</string>
     <string name="life_body">Body</string>
     <string name="life_mind">Mind</string>
+    <string name="life_overline_body">Life · Body</string>
+    <string name="life_overline_mind">Life · Mind</string>
+    <string name="money_overline">Wealth</string>
     <string name="quick_add_open">Quick add</string>
     <string name="quick_add_title">Quick add</string>
     <string name="quick_add_expense">Expense</string>

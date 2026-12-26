@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -52,6 +53,7 @@ fun DayloTile(
     val borderColor = color.copy(alpha = if (colors.isDark) 0.30f else 0.24f)
     Column(
         modifier
+            .fillMaxWidth()
             .pressable(onClick, onClickLabel)
             .clip(DayloShapes.tile)
             .background(colors.surface)
@@ -62,7 +64,7 @@ fun DayloTile(
                 ),
             )
             .border(1.dp, borderColor, DayloShapes.tile)
-            .padding(18.dp),
+            .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         ProvideContentColor(colors.text) { content() }
@@ -80,6 +82,7 @@ fun DayloCard(
     val colors = Daylo.colors
     Column(
         modifier
+            .fillMaxWidth()
             .pressable(onClick, onClickLabel)
             .clip(DayloShapes.card)
             .background(colors.surface)

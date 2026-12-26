@@ -42,6 +42,7 @@ import dev.glint.compose.surface.FoilSpec
 import dev.glint.compose.surface.GlassState
 import dev.glint.compose.surface.GlowDefaults
 import dev.glint.compose.surface.LiquidGlassDefaults
+import dev.glint.compose.surface.LiquidGlassSpec
 import dev.glint.compose.surface.TiltDefaults
 import dev.glint.compose.surface.TiltState
 import dev.glint.compose.surface.behindGlass
@@ -77,8 +78,26 @@ actual fun rememberDayloGlassState(): DayloGlassState {
 
 actual fun Modifier.dayloGlassSource(state: DayloGlassState): Modifier = behindGlass(state.glass)
 
-actual fun Modifier.dayloLiquidGlass(state: DayloGlassState, shape: Shape, tint: Color): Modifier = composed {
-    val spec = remember(tint) { LiquidGlassDefaults.Frosted.copy(tint = tint) }
+actual fun Modifier.dayloLiquidGlass(
+    state: DayloGlassState,
+    shape: Shape,
+    tint: Color,
+    style: DayloGlassStyle,
+): Modifier = composed {
+    val spec = remember(tint, style) {
+        when (style) {
+            DayloGlassStyle.Crystal -> LiquidGlassSpec(
+                blur = 8.dp,
+                rim = 20.dp,
+                bend = 28.dp,
+                fringe = 0.22f,
+                zoom = 1.05f,
+                shine = 0.90f,
+                tint = tint,
+            )
+            DayloGlassStyle.Frosted -> LiquidGlassDefaults.Frosted.copy(tint = tint, shine = 0.72f)
+        }
+    }
     liquidGlass(state.glass, shape, spec = spec)
 }
 
@@ -131,7 +150,7 @@ actual fun Modifier.dayloFoil(
         DayloFoilStyle.Rainbow -> FoilPattern.Rainbow
     }
     val spec = remember(pattern, intensity) {
-        FoilSpec(pattern = pattern, intensity = intensity, glare = 0.45f)
+        FoilSpec(pattern = pattern, intensity = intensity, glare = 0.50f)
     }
     foil(tilt = tilt.tilt, spec = spec, enabled = enabled)
 }
@@ -199,7 +218,7 @@ actual fun Modifier.dayloGlowBorder(shape: Shape, colors: List<Color>, enabled: 
         GlowDefaults.Spec.copy(
             colors = colors,
             strokeWidth = 2.dp,
-            intensity = 0.7f,
+            intensity = 0.78f,
         )
     }
     glowBorder(shape = shape, spec = spec, enabled = enabled)

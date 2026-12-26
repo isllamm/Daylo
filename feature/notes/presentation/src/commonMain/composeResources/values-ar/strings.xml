@@ -9,6 +9,7 @@
     <string name="notes_nothing_found">لم يتم العثور على شيء.</string>
     <string name="notes_pinned">مثبّتة</string>
     <string name="notes_open">فتح %1$s</string>
+    <string name="notes_delete_cd">حذف %1$s</string>
     <string name="notes_untitled">بدون عنوان</string>
     <string name="note_new_title">ملاحظة جديدة</string>
     <string name="note_edit_title">تعديل الملاحظة</string>

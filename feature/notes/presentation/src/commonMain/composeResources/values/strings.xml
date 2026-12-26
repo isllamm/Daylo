@@ -9,6 +9,7 @@
     <string name="notes_nothing_found">Nothing found.</string>
     <string name="notes_pinned">Pinned</string>
     <string name="notes_open">Open %1$s</string>
+    <string name="notes_delete_cd">Delete %1$s</string>
     <string name="notes_untitled">Untitled</string>
     <string name="note_new_title">New note</string>
     <string name="note_edit_title">Edit note</string>

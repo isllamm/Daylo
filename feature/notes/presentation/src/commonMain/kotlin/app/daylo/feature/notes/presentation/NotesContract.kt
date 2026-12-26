@@ -13,6 +13,8 @@ data class NotesState(
     val tag: String? = null,
     /** The search the list was made for. */
     val search: String = "",
+    /** Note currently showing an inline delete confirmation card. */
+    val confirmDeleteId: Long? = null,
 ) {
     /** True when nothing is saved at all, not just nothing found. */
     val nothingSaved: Boolean get() = !loading && notes.isEmpty() && search.isBlank() && tag == null
@@ -23,11 +25,15 @@ sealed interface NotesIntent {
     data class ChooseTag(val tag: String?) : NotesIntent
     data class Open(val noteId: Long) : NotesIntent
     data class Add(val kind: NoteKind) : NotesIntent
+    data class RequestDelete(val noteId: Long) : NotesIntent
+    data object CancelDelete : NotesIntent
+    data class ConfirmDelete(val noteId: Long) : NotesIntent
 }
 
 sealed interface NotesEffect {
     data class Open(val noteId: Long) : NotesEffect
     data class Add(val kind: NoteKind) : NotesEffect
+    data object Deleted : NotesEffect
 }
 
 data class NoteEditState(

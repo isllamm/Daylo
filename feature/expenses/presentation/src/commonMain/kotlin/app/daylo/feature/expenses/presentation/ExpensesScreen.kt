@@ -1,5 +1,7 @@
 package app.daylo.feature.expenses.presentation
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -59,10 +62,14 @@ import app.daylo.core.designsystem.component.DayloVelocityChart
 import app.daylo.core.designsystem.component.LocalDayloNumbers
 import app.daylo.core.designsystem.component.LocalDayloToast
 import app.daylo.core.designsystem.component.LocalTabBarInset
+import app.daylo.core.designsystem.component.dayloDisintegrate
 import app.daylo.core.designsystem.component.dayloFoil
 import app.daylo.core.designsystem.component.dayloShake
+import app.daylo.core.designsystem.component.dayloShockwave
 import app.daylo.core.designsystem.component.dayloTilt
+import app.daylo.core.designsystem.component.rememberDayloShockwaveState
 import app.daylo.core.designsystem.component.rememberDayloTiltState
+import kotlinx.coroutines.launch
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloSection
 import app.daylo.core.designsystem.theme.accent
@@ -349,31 +356,56 @@ private fun BudgetEditorCard(state: ExpensesState, onIntent: (ExpensesIntent) ->
 
 @Composable
 private fun PendingCapturesCard(items: List<CapturedTransaction>, onIntent: (ExpensesIntent) -> Unit) {
-    DayloCard {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val shockwave = rememberDayloShockwaveState()
+    val scope = rememberCoroutineScope()
+    DayloCard(Modifier.dayloShockwave(shockwave)) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             DayloText(stringResource(Res.string.expenses_auto_capture_inbox), style = Daylo.type.label, color = Daylo.colors.amber)
             items.forEachIndexed { index, tx ->
-                DayloListRow(
-                    title = tx.merchant,
-                    subtitle = "${tx.provider} · ${moneyTextShort(tx.amount)}",
-                    showDivider = index > 0,
-                    trailing = {
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            DayloPillButton(
-                                text = stringResource(Res.string.expenses_auto_capture_ignore),
-                                onClick = { onIntent(ExpensesIntent.DismissCapture(tx.id)) },
-                                color = Daylo.colors.surfaceAlt,
-                                compact = true,
-                            )
-                            DayloPillButton(
-                                text = stringResource(Res.string.expenses_auto_capture_confirm),
-                                onClick = { onIntent(ExpensesIntent.ConfirmCapture(tx.id)) },
-                                color = Daylo.colors.amber,
-                                compact = true,
-                            )
+                val dissolve = remember(tx.id) { Animatable(0f) }
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .dayloDisintegrate { dissolve.value }
+                        .padding(top = if (index > 0) 6.dp else 0.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            DayloText(tx.merchant, style = Daylo.type.heading, maxLines = 1)
+                            DayloText(tx.provider, style = Daylo.type.caption, color = Daylo.colors.textMuted)
                         }
-                    },
-                )
+                        DayloText(moneyTextShort(tx.amount), style = Daylo.type.heading, color = Daylo.colors.amber, maxLines = 1)
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        DayloPillButton(
+                            text = stringResource(Res.string.expenses_auto_capture_ignore),
+                            onClick = {
+                                scope.launch {
+                                    dissolve.animateTo(1f, tween(450))
+                                    onIntent(ExpensesIntent.DismissCapture(tx.id))
+                                }
+                            },
+                            color = Daylo.colors.surfaceAlt,
+                            compact = true,
+                            modifier = Modifier.weight(1f),
+                        )
+                        DayloPillButton(
+                            text = stringResource(Res.string.expenses_auto_capture_confirm),
+                            onClick = {
+                                shockwave.trigger()
+                                onIntent(ExpensesIntent.ConfirmCapture(tx.id))
+                            },
+                            color = Daylo.colors.amber,
+                            compact = true,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
             }
         }
     }
@@ -431,7 +463,7 @@ private fun MonthSwitcher(state: ExpensesState, onIntent: (ExpensesIntent) -> Un
                 onClick = { onIntent(ExpensesIntent.NextMonth) },
             )
         } else {
-            Box(Modifier.size(44.dp))
+            Box(Modifier.size(48.dp))
         }
     }
 }

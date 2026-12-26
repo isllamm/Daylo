@@ -5,8 +5,10 @@ import app.daylo.feature.notes.domain.model.Note
 import app.daylo.feature.notes.domain.model.NoteDraft
 import app.daylo.feature.notes.domain.model.NoteKind
 import app.daylo.feature.notes.domain.repository.NoteRepository
+import app.daylo.feature.notes.domain.usecase.DeleteNoteUseCase
 import app.daylo.feature.notes.domain.usecase.ObserveNoteTagsUseCase
 import app.daylo.feature.notes.domain.usecase.ObserveNotesUseCase
+import app.cash.turbine.test
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -28,7 +30,7 @@ class NotesStoreTest {
     )
 
     private fun createStore(repo: NoteRepository = repository, scope: CoroutineScope) =
-        NotesStore(ObserveNotesUseCase(repo), ObserveNoteTagsUseCase(repo)).apply { attach(scope) }
+        NotesStore(ObserveNotesUseCase(repo), ObserveNoteTagsUseCase(repo), DeleteNoteUseCase(repo)).apply { attach(scope) }
 
     @Test
     fun showsEverythingThenWaitsForTypingToStop() = runStoreTest {
@@ -71,6 +73,31 @@ class NotesStoreTest {
         assertEquals(false, store.state.value.nothingSaved)
     }
 
+    @Test
+    fun deletingANoteFromListRemovesItAndEmitsDeleted() = runStoreTest {
+        val repo = FilteringNotes(
+            listOf(
+                note(1, "Lentil soup", listOf("food")),
+                note(2, "Car service", listOf("home")),
+            ),
+        )
+        val store = createStore(repo, backgroundScope)
+        store.effects.test {
+            store.onIntent(NotesIntent.RequestDelete(1L))
+            assertEquals(1L, store.state.value.confirmDeleteId)
+
+            store.onIntent(NotesIntent.CancelDelete)
+            assertNull(store.state.value.confirmDeleteId)
+            assertEquals(2, store.state.value.notes.size)
+
+            store.onIntent(NotesIntent.RequestDelete(1L))
+            store.onIntent(NotesIntent.ConfirmDelete(1L))
+            assertEquals(NotesEffect.Deleted, awaitItem())
+            assertNull(store.state.value.confirmDeleteId)
+            assertEquals(listOf(2L), store.state.value.notes.map { it.id })
+        }
+    }
+
     private class FilteringNotes(notes: List<Note>) : NoteRepository {
         val all = MutableStateFlow(notes)
 
@@ -82,7 +109,9 @@ class NotesStoreTest {
         override suspend fun noteWithUrl(url: String): Note? = null
         override suspend fun save(id: Long?, draft: NoteDraft): Long = 0
         override suspend fun setPinned(id: Long, pinned: Boolean) = Unit
-        override suspend fun delete(id: Long) = Unit
+        override suspend fun delete(id: Long) {
+            all.value = all.value.filterNot { it.id == id }
+        }
     }
 
     private companion object {

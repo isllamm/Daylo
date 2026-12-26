@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -19,25 +22,32 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.daylo.core.common.Money
 import app.daylo.core.designsystem.component.DayloCard
 import app.daylo.core.designsystem.component.DayloChip
 import app.daylo.core.designsystem.component.DayloEmptyState
 import app.daylo.core.designsystem.component.DayloIconSquare
 import app.daylo.core.designsystem.component.DayloIcons
 import app.daylo.core.designsystem.component.DayloListRow
+import app.daylo.core.designsystem.component.DayloLoadingCards
 import app.daylo.core.designsystem.component.DayloPillButton
+import app.daylo.core.designsystem.component.DayloRollingNumber
 import app.daylo.core.designsystem.component.DayloSectionLabel
 import app.daylo.core.designsystem.component.DayloText
 import app.daylo.core.designsystem.component.DayloTile
 import app.daylo.core.designsystem.component.LocalDayloNumbers
 import app.daylo.core.designsystem.component.LocalDayloToast
 import app.daylo.core.designsystem.component.LocalTabBarInset
+import app.daylo.core.designsystem.component.dayloPop
+import app.daylo.core.designsystem.component.dayloTilt
+import app.daylo.core.designsystem.component.rememberDayloTiltState
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
 import app.daylo.core.designsystem.theme.accent
 import app.daylo.core.ui.CollectEffects
-import app.daylo.core.ui.moneyText
+import app.daylo.core.ui.DayloFormat
+import app.daylo.core.ui.LocalAppLocale
 import app.daylo.core.ui.moneyTextShort
 import app.daylo.feature.bills.domain.model.Bill
 import app.daylo.feature.bills.presentation.resources.Res
@@ -92,7 +102,10 @@ fun BillsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item { header() }
-        if (state.loading) return@LazyColumn
+        if (state.loading) {
+            item { DayloLoadingCards(count = 3) }
+            return@LazyColumn
+        }
         if (state.active.isEmpty() && state.paused.isEmpty()) {
             item {
                 DayloCard {
@@ -110,9 +123,19 @@ fun BillsScreen(
         }
 
         item {
-            DayloTile(color = DayloSection.Bills.accent()) {
+            val tilt = rememberDayloTiltState()
+            val language = LocalAppLocale.current
+            DayloTile(
+                color = DayloSection.Bills.accent(),
+                modifier = Modifier.dayloTilt(tilt, subtle = true),
+            ) {
                 DayloText(stringResource(Res.string.bills_per_month), style = Daylo.type.label, color = Daylo.colors.textMuted)
-                DayloText(moneyText(state.perMonth, showPiasters = false), style = Daylo.type.display, maxLines = 1)
+                DayloRollingNumber(
+                    value = state.perMonth.piasters,
+                    style = Daylo.type.display,
+                    color = Daylo.colors.text,
+                    format = { piasters -> DayloFormat.money(Money(piasters), language, showPiasters = false) },
+                )
                 DayloText(
                     stringResource(Res.string.bills_active_count, numbers(state.active.size.toLong())),
                     style = Daylo.type.label,
@@ -173,13 +196,19 @@ private fun BillRow(bill: Bill, today: LocalDate, paying: Boolean, showDivider: 
                 } else {
                     DayloText(due, style = Daylo.type.caption, color = Daylo.colors.textMuted)
                 }
+                var popToggle by remember { mutableStateOf(false) }
                 DayloPillButton(
                     text = stringResource(Res.string.bills_mark_paid),
-                    onClick = { onIntent(BillsIntent.MarkPaid(bill.id)) },
+                    onClick = {
+                        popToggle = !popToggle
+                        onIntent(BillsIntent.MarkPaid(bill.id))
+                    },
                     enabled = !paying,
                     color = Daylo.colors.surfaceAlt,
                     compact = true,
-                    modifier = Modifier.semantics { contentDescription = label },
+                    modifier = Modifier
+                        .dayloPop(popToggle, listOf(DayloSection.Bills.accent(), Daylo.colors.sage))
+                        .semantics { contentDescription = label },
                 )
             }
         },

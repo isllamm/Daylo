@@ -5,12 +5,15 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -22,7 +25,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,6 +44,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -65,9 +71,12 @@ import app.daylo.core.designsystem.component.dayloBreathing
 import app.daylo.core.designsystem.component.dayloConfetti
 import app.daylo.core.designsystem.component.dayloDisintegrate
 import app.daylo.core.designsystem.component.dayloFoil
+import app.daylo.core.designsystem.component.dayloGlowBorder
 import app.daylo.core.designsystem.component.dayloPop
+import app.daylo.core.designsystem.component.dayloShockwave
 import app.daylo.core.designsystem.component.dayloTimeText
 import app.daylo.core.designsystem.component.rememberDayloConfettiState
+import app.daylo.core.designsystem.component.rememberDayloShockwaveState
 import app.daylo.core.designsystem.component.rememberDayloTiltState
 import app.daylo.core.designsystem.component.dayloTilt
 import app.daylo.core.designsystem.theme.Daylo
@@ -281,12 +290,15 @@ fun TodayScreen(
 
         // 2-column Bento glance row (Safe Today + Hydration)
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 MoneyBentoCard(
                     safe = state.safeToSpend,
                     monthSpend = state.monthSpend,
                     onOpen = { onIntent(TodayIntent.OpenExpenses) },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
                 if (HomeModule.Water !in state.hiddenModules) {
                     state.water?.let { water ->
@@ -295,7 +307,7 @@ fun TodayScreen(
                             goalMl = water.goalMl,
                             onOpen = { onIntent(TodayIntent.OpenWater) },
                             onAdd = { onIntent(TodayIntent.AddWater(QUICK_WATER_ML)) },
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
                     }
                 }
@@ -413,8 +425,13 @@ private fun HeroAnchorCard(
         color = accent,
         onClick = onOpen,
         modifier = Modifier
+            .dayloGlowBorder(
+                shape = DayloShapes.tile,
+                colors = listOf(accent, Daylo.colors.amber, accent),
+                enabled = perfect,
+            )
             .dayloTilt(tilt, subtle = true)
-            .dayloFoil(tilt, style = DayloFoilStyle.Prism, intensity = 0.28f, enabled = perfect),
+            .dayloFoil(tilt, style = DayloFoilStyle.Prism, intensity = if (perfect) 0.40f else 0.20f, enabled = true),
     ) {
         Row(
             Modifier.fillMaxWidth(),
@@ -426,14 +443,16 @@ private fun HeroAnchorCard(
                     stringResource(Res.string.today_prayer) + " · " + city,
                     style = Daylo.type.label,
                     color = Daylo.colors.textMuted,
+                    maxLines = 1,
                 )
                 val next = prayer.next
                 if (next != null) {
                     val nextName = stringResource(next.prayer.todayLabelRes())
                     DayloText(
                         text = stringResource(Res.string.today_prayer_next, nextName, dayloTimeText(next.time.hour, next.time.minute)),
-                        style = Daylo.type.title,
+                        style = Daylo.type.title.merge(fontSize = 22.sp, lineHeight = 28.sp),
                         maxLines = 1,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 16.sp, maxFontSize = 22.sp, stepSize = 0.5.sp),
                     )
                 }
                 DayloText(
@@ -475,29 +494,39 @@ private fun MoneyBentoCard(
     val numbers = LocalDayloNumbers.current
     val symbol = currencySymbol()
     val accent = if (safe != null && !safe.onTrack) Daylo.colors.rose else Daylo.colors.amber
-    DayloTile(color = accent, onClick = onOpen, modifier = modifier) {
-        if (safe != null) {
-            DayloText(stringResource(Res.string.today_safe_today), style = Daylo.type.caption, color = Daylo.colors.textMuted, maxLines = 1)
-            DayloRollingNumber(
-                value = safe.safeToday.piasters / 100L,
-                style = Daylo.type.title,
-                color = accent,
-                format = { "${numbers(it)} $symbol" },
-            )
-            DayloText(
-                stringResource(Res.string.today_safe_resets, numbers(safe.cycleStartDay.toLong())),
-                style = Daylo.type.caption,
-                color = Daylo.colors.textMuted,
-                maxLines = 1,
-            )
-        } else {
-            DayloText(stringResource(Res.string.today_money), style = Daylo.type.caption, color = Daylo.colors.textMuted, maxLines = 1)
-            DayloText(
-                monthSpend?.let { moneyTextShort(it) } ?: "–",
-                style = Daylo.type.title,
-                color = accent,
-                maxLines = 1,
-            )
+    val tilt = rememberDayloTiltState()
+    DayloTile(
+        color = accent,
+        onClick = onOpen,
+        modifier = modifier.dayloTilt(tilt, subtle = true),
+    ) {
+        Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (safe != null) {
+                DayloText(stringResource(Res.string.today_safe_today), style = Daylo.type.caption, color = Daylo.colors.textMuted, maxLines = 1)
+                DayloRollingNumber(
+                    value = safe.safeToday.piasters / 100L,
+                    style = Daylo.type.title.merge(fontSize = 24.sp, lineHeight = 30.sp),
+                    color = accent,
+                    format = { "${numbers(it)} $symbol" },
+                )
+                Spacer(Modifier.weight(1f))
+                DayloText(
+                    stringResource(Res.string.today_safe_resets, numbers(safe.cycleStartDay.toLong())),
+                    style = Daylo.type.caption,
+                    color = Daylo.colors.textMuted,
+                    maxLines = 1,
+                )
+            } else {
+                DayloText(stringResource(Res.string.today_money), style = Daylo.type.caption, color = Daylo.colors.textMuted, maxLines = 1)
+                DayloText(
+                    monthSpend?.let { moneyTextShort(it) } ?: "–",
+                    style = Daylo.type.title.merge(fontSize = 24.sp, lineHeight = 30.sp),
+                    color = accent,
+                    maxLines = 1,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 16.sp, maxFontSize = 24.sp, stepSize = 0.5.sp),
+                )
+                Spacer(Modifier.weight(1f))
+            }
         }
     }
 }
@@ -513,45 +542,65 @@ private fun WaterBentoCard(
     val numbers = LocalDayloNumbers.current
     val haptics = rememberDayloHaptics()
     val accent = DayloSection.Water.accent()
-    DayloTile(color = accent, onClick = onOpen, modifier = modifier) {
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            DayloText(stringResource(Res.string.today_water), style = Daylo.type.caption, color = Daylo.colors.textMuted)
-            val label = stringResource(Res.string.today_add_water_label, numbers(QUICK_WATER_ML.toLong()))
-            Box(
-                Modifier
-                    .dayloPop(trigger = totalMl > 0 && totalMl >= goalMl, colors = listOf(accent, Daylo.colors.sage))
-                    .clip(DayloShapes.pill)
-                    .background(accent.copy(alpha = 0.16f))
-                    .clickable(role = Role.Button) {
-                        haptics.confirm()
-                        onAdd()
-                    }
-                    .padding(horizontal = 9.dp, vertical = 4.dp)
-                    .semantics { contentDescription = label },
+    val tilt = rememberDayloTiltState()
+    val wave = rememberDayloShockwaveState()
+    DayloTile(
+        color = accent,
+        onClick = onOpen,
+        modifier = modifier
+            .dayloShockwave(wave)
+            .dayloTilt(tilt, subtle = true),
+    ) {
+        Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
+                DayloText(stringResource(Res.string.today_water), style = Daylo.type.caption, color = Daylo.colors.textMuted)
+                val label = stringResource(Res.string.today_add_water_label, numbers(QUICK_WATER_ML.toLong()))
+                Box(
+                    Modifier
+                        .dayloPop(trigger = totalMl > 0 && totalMl >= goalMl, colors = listOf(accent, Daylo.colors.sage))
+                        .clip(DayloShapes.pill)
+                        .background(accent.copy(alpha = 0.16f))
+                        .clickable(role = Role.Button) {
+                            haptics.confirm()
+                            wave.trigger()
+                            onAdd()
+                        }
+                        .padding(horizontal = 9.dp, vertical = 4.dp)
+                        .semantics { contentDescription = label },
+                ) {
+                    DayloText(
+                        text = stringResource(Res.string.today_add_water, numbers(QUICK_WATER_ML.toLong())),
+                        style = Daylo.type.caption,
+                        color = accent,
+                        maxLines = 1,
+                    )
+                }
+            }
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                DayloRollingNumber(
+                    value = totalMl.toLong(),
+                    style = Daylo.type.heading.merge(fontSize = 18.sp),
+                    color = Daylo.colors.text,
+                    format = { numbers(it) },
+                )
                 DayloText(
-                    text = stringResource(Res.string.today_add_water, numbers(QUICK_WATER_ML.toLong())),
+                    text = "/ ${numbers(goalMl.toLong())}",
                     style = Daylo.type.caption,
-                    color = accent,
+                    color = Daylo.colors.textMuted,
                     maxLines = 1,
                 )
             }
+            Spacer(Modifier.weight(1f))
+            DayloProgressBar(
+                progress = if (goalMl <= 0) 0f else (totalMl.toFloat() / goalMl).coerceIn(0f, 1f),
+                color = accent,
+                modifier = Modifier.padding(top = 4.dp),
+            )
         }
-        DayloText(
-            text = stringResource(Res.string.today_water_progress, numbers(totalMl.toLong()), numbers(goalMl.toLong())),
-            style = Daylo.type.heading,
-            maxLines = 1,
-            modifier = Modifier.padding(top = 4.dp),
-        )
-        DayloProgressBar(
-            progress = if (goalMl <= 0) 0f else (totalMl.toFloat() / goalMl).coerceIn(0f, 1f),
-            color = accent,
-            modifier = Modifier.padding(top = 6.dp),
-        )
     }
 }
 
@@ -579,12 +628,15 @@ private fun CaptureBannerCard(item: PendingCaptureItem, onIntent: (TodayIntent) 
         Row(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Column(Modifier.weight(1f)) {
-                DayloText(item.merchant, style = Daylo.type.heading, maxLines = 1)
-                DayloText(moneyTextShort(item.amount), style = Daylo.type.caption, color = colors.textMuted)
-            }
+            DayloText(item.merchant, style = Daylo.type.heading, maxLines = 1, modifier = Modifier.weight(1f))
+            DayloText(moneyTextShort(item.amount), style = Daylo.type.heading, color = accent, maxLines = 1)
+        }
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             DayloPillButton(
                 text = stringResource(Res.string.today_capture_ignore),
                 onClick = {
@@ -595,12 +647,14 @@ private fun CaptureBannerCard(item: PendingCaptureItem, onIntent: (TodayIntent) 
                 },
                 color = colors.surfaceAlt,
                 compact = true,
+                modifier = Modifier.weight(1f),
             )
             DayloPillButton(
                 text = stringResource(Res.string.today_capture_confirm),
                 onClick = { onIntent(TodayIntent.ConfirmCapture(item.id)) },
                 color = accent,
                 compact = true,
+                modifier = Modifier.weight(1f),
             )
         }
     }
@@ -611,15 +665,19 @@ private fun TimelineHeader(
     hiddenModules: Set<HomeModule>,
     onToggle: (HomeModule) -> Unit,
 ) {
-    Row(
+    Column(
         Modifier.fillMaxWidth().padding(top = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        DayloText(stringResource(Res.string.today_flow_title), style = Daylo.type.label, color = Daylo.colors.textMuted, modifier = Modifier.weight(1f))
-        VisibilityChip(stringResource(Res.string.today_vis_meds), active = HomeModule.Medicine !in hiddenModules) { onToggle(HomeModule.Medicine) }
-        VisibilityChip(stringResource(Res.string.today_vis_bills), active = HomeModule.Bills !in hiddenModules) { onToggle(HomeModule.Bills) }
-        VisibilityChip(stringResource(Res.string.today_vis_read), active = HomeModule.Reading !in hiddenModules) { onToggle(HomeModule.Reading) }
+        DayloText(stringResource(Res.string.today_flow_title), style = Daylo.type.label, color = Daylo.colors.textMuted)
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            VisibilityChip(stringResource(Res.string.today_vis_meds), active = HomeModule.Medicine !in hiddenModules) { onToggle(HomeModule.Medicine) }
+            VisibilityChip(stringResource(Res.string.today_vis_bills), active = HomeModule.Bills !in hiddenModules) { onToggle(HomeModule.Bills) }
+            VisibilityChip(stringResource(Res.string.today_vis_read), active = HomeModule.Reading !in hiddenModules) { onToggle(HomeModule.Reading) }
+        }
     }
 }
 
@@ -850,7 +908,11 @@ private fun WeeklyDigestCard(
     DayloCard {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             DayloText(stringResource(Res.string.today_digest_title), style = Daylo.type.label, color = Daylo.colors.textMuted)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 DayloChip(
                     text = stringResource(Res.string.today_digest_focus, numbers(focusMinutes.toLong())),
                     color = Daylo.colors.iris,

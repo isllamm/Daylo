@@ -16,7 +16,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,12 +39,16 @@ import app.daylo.core.designsystem.component.DayloIconButton
 import app.daylo.core.designsystem.component.DayloIconSquare
 import app.daylo.core.designsystem.component.DayloIcons
 import app.daylo.core.designsystem.component.DayloListRow
+import app.daylo.core.designsystem.component.DayloLoadingCards
 import app.daylo.core.designsystem.component.DayloPillButton
 import app.daylo.core.designsystem.component.DayloSectionLabel
 import app.daylo.core.designsystem.component.DayloText
 import app.daylo.core.designsystem.component.LocalDayloNumbers
 import app.daylo.core.designsystem.component.LocalDayloToast
 import app.daylo.core.designsystem.component.LocalTabBarInset
+import app.daylo.core.designsystem.component.dayloConfetti
+import app.daylo.core.designsystem.component.dayloPop
+import app.daylo.core.designsystem.component.rememberDayloConfettiState
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloPalette
 import app.daylo.core.designsystem.theme.DayloSection
@@ -108,43 +116,52 @@ fun MedicineScreen(
     modifier: Modifier = Modifier,
 ) {
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    LazyColumn(
-        modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = top + 8.dp, bottom = LocalTabBarInset.current + 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item { header() }
-        if (state.notificationsOff && state.medicines.isNotEmpty()) {
-            item { NotificationsOffCard(onTurnOn = { onIntent(MedicineIntent.TurnOnNotifications) }) }
-        }
-        when {
-            state.loading -> Unit
-            state.medicines.isEmpty() -> item {
-                DayloCard {
-                    DayloEmptyState(
-                        icon = DayloIcons.Pill,
-                        color = DayloSection.Medicine.color,
-                        title = stringResource(Res.string.medicine_empty_title),
-                        body = stringResource(Res.string.medicine_empty_body),
-                        actionText = stringResource(Res.string.medicine_add),
-                        onAction = { onIntent(MedicineIntent.Add) },
-                    )
-                }
+    val confetti = rememberDayloConfettiState()
+    val allTaken = state.doses.isNotEmpty() && state.doses.all { it.state == DoseState.Taken || it.state == DoseState.Skipped }
+    var wasAllTaken by remember { mutableStateOf(allTaken) }
+    LaunchedEffect(allTaken, state.loading) {
+        if (!state.loading && allTaken && !wasAllTaken) confetti.celebrate()
+        wasAllTaken = allTaken
+    }
+    Box(modifier.fillMaxSize().dayloConfetti(confetti)) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = top + 8.dp, bottom = LocalTabBarInset.current + 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item { header() }
+            if (state.notificationsOff && state.medicines.isNotEmpty()) {
+                item { NotificationsOffCard(onTurnOn = { onIntent(MedicineIntent.TurnOnNotifications) }) }
             }
-            else -> {
-                item { DayloSectionLabel(stringResource(Res.string.medicine_today)) }
-                item { TodayCard(state.doses, onIntent) }
-                item { DayloSectionLabel(stringResource(Res.string.medicine_this_week)) }
-                item { WeekCard(state) }
-                item { DayloSectionLabel(stringResource(Res.string.medicine_list_title)) }
-                item { MedicinesCard(state.medicines, onIntent) }
-                item {
-                    DayloPillButton(
-                        text = stringResource(Res.string.medicine_add),
-                        onClick = { onIntent(MedicineIntent.Add) },
-                        icon = DayloIcons.Plus,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+            when {
+                state.loading -> item { DayloLoadingCards(count = 3) }
+                state.medicines.isEmpty() -> item {
+                    DayloCard {
+                        DayloEmptyState(
+                            icon = DayloIcons.Pill,
+                            color = DayloSection.Medicine.color,
+                            title = stringResource(Res.string.medicine_empty_title),
+                            body = stringResource(Res.string.medicine_empty_body),
+                            actionText = stringResource(Res.string.medicine_add),
+                            onAction = { onIntent(MedicineIntent.Add) },
+                        )
+                    }
+                }
+                else -> {
+                    item { DayloSectionLabel(stringResource(Res.string.medicine_today)) }
+                    item { TodayCard(state.doses, onIntent) }
+                    item { DayloSectionLabel(stringResource(Res.string.medicine_this_week)) }
+                    item { WeekCard(state) }
+                    item { DayloSectionLabel(stringResource(Res.string.medicine_list_title)) }
+                    item { MedicinesCard(state.medicines, onIntent) }
+                    item {
+                        DayloPillButton(
+                            text = stringResource(Res.string.medicine_add),
+                            onClick = { onIntent(MedicineIntent.Add) },
+                            icon = DayloIcons.Plus,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
             }
         }
@@ -204,13 +221,19 @@ private fun TodayCard(doses: List<DoseItem>, onIntent: (MedicineIntent) -> Unit)
                                 color = Daylo.colors.surfaceAlt,
                             )
                             val takeLabel = stringResource(Res.string.medicine_take_label, dose.name)
+                            var popToggle by remember { mutableStateOf(false) }
                             DayloPillButton(
                                 text = stringResource(Res.string.medicine_take),
-                                onClick = { onIntent(MedicineIntent.Take(dose.medicineId, dose.time)) },
+                                onClick = {
+                                    popToggle = !popToggle
+                                    onIntent(MedicineIntent.Take(dose.medicineId, dose.time))
+                                },
                                 color = DayloSection.Medicine.color,
                                 compact = true,
                                 // Screen readers hear "Take Vitamin D", not just "Take".
-                                modifier = Modifier.semantics { contentDescription = takeLabel },
+                                modifier = Modifier
+                                    .dayloPop(popToggle, listOf(DayloSection.Medicine.color, Daylo.colors.sage))
+                                    .semantics { contentDescription = takeLabel },
                             )
                         }
                     }

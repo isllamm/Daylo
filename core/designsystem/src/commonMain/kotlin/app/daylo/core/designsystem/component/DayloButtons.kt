@@ -8,9 +8,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -21,7 +22,9 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.daylo.core.designsystem.theme.Daylo
 import app.daylo.core.designsystem.theme.DayloShapes
 import app.daylo.core.designsystem.theme.ProvideContentColor
@@ -50,21 +53,27 @@ fun DayloPillButton(
         else -> color.onAccentColor()
     }
     val interactionSource = remember { MutableInteractionSource() }
+    val textSize = if (compact) 13.sp else 14.sp
     Row(
         modifier
             .dayloPressScale(interactionSource, pressedScale = 0.95f, enabled = enabled)
             .clickable(interactionSource = interactionSource, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
             .alpha(if (enabled) 1f else 0.4f)
-            .height(if (compact) 40.dp else 48.dp)
+            .heightIn(min = if (compact) 38.dp else 46.dp)
             .clip(DayloShapes.pill)
             .background(background)
-            .padding(horizontal = if (compact) 16.dp else 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            .padding(horizontal = if (compact) 12.dp else 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ProvideContentColor(content) {
-            if (icon != null) DayloIcon(icon, contentDescription = null, size = 20.dp)
-            DayloText(text, style = if (compact) Daylo.type.label else Daylo.type.label.merge(fontSize = Daylo.type.body.fontSize), maxLines = 1)
+            if (icon != null) DayloIcon(icon, contentDescription = null, size = if (compact) 16.dp else 18.dp)
+            DayloText(
+                text = text,
+                style = Daylo.type.label.merge(fontSize = textSize, fontWeight = FontWeight.SemiBold),
+                maxLines = 1,
+                autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = textSize, stepSize = 0.5.sp),
+            )
         }
     }
 }

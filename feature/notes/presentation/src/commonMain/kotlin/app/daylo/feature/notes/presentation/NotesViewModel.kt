@@ -2,6 +2,7 @@ package app.daylo.feature.notes.presentation
 
 import app.daylo.core.common.udf.BaseUdfStore
 import app.daylo.core.ui.UdfViewModel
+import app.daylo.feature.notes.domain.usecase.DeleteNoteUseCase
 import app.daylo.feature.notes.domain.usecase.ObserveNoteTagsUseCase
 import app.daylo.feature.notes.domain.usecase.ObserveNotesUseCase
 import kotlinx.coroutines.CoroutineScope
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.onEach
 class NotesStore(
     private val observeNotes: ObserveNotesUseCase,
     private val observeTags: ObserveNoteTagsUseCase,
+    private val deleteNote: DeleteNoteUseCase,
 ) : BaseUdfStore<NotesState, NotesIntent, NotesEffect>(NotesState()) {
 
     private val search = MutableStateFlow("")
@@ -31,7 +33,18 @@ class NotesStore(
         combine(typed, tag) { text, chosen -> text.trim() to chosen }
             .distinctUntilChanged()
             .flatMapLatest { (text, chosen) -> observeNotes(text, chosen).map { Triple(text, chosen, it) } }
-            .onEach { (text, chosen, notes) -> reduce { copy(loading = false, notes = notes, search = text, tag = chosen) } }
+            .onEach { (text, chosen, notes) ->
+                reduce {
+                    val stillExists = confirmDeleteId != null && notes.any { it.id == confirmDeleteId }
+                    copy(
+                        loading = false,
+                        notes = notes,
+                        search = text,
+                        tag = chosen,
+                        confirmDeleteId = if (stillExists) confirmDeleteId else null,
+                    )
+                }
+            }
             .launchIn(scope)
 
         observeTags()
@@ -49,6 +62,13 @@ class NotesStore(
             is NotesIntent.ChooseTag -> tag.value = intent.tag
             is NotesIntent.Open -> send(NotesEffect.Open(intent.noteId))
             is NotesIntent.Add -> send(NotesEffect.Add(intent.kind))
+            is NotesIntent.RequestDelete -> reduce { copy(confirmDeleteId = intent.noteId) }
+            NotesIntent.CancelDelete -> reduce { copy(confirmDeleteId = null) }
+            is NotesIntent.ConfirmDelete -> {
+                deleteNote(intent.noteId)
+                reduce { copy(confirmDeleteId = null) }
+                send(NotesEffect.Deleted)
+            }
         }
     }
 
